@@ -18,6 +18,7 @@ import { ProjectCardBody } from "./ProjectCardBody";
 import { ResumeCard, TailorFromMatch } from "./ResumeCard";
 import { card, chip } from "./styles";
 
+const PixelPortrait = dynamic(() => import("@/components/portrait/PixelPortrait"), { ssr: false });
 const ArchitectureDiagram = dynamic(
   () => import("@/components/diagram/ArchitectureDiagram").then((m) => m.ArchitectureDiagram),
   {
@@ -318,9 +319,19 @@ export function PartView({
     case "brief":
       return (
         <section aria-label="Brief" data-grid-card="brief" className={cn(card, "p-4")}>
-          <p className="font-mono text-[11px] tracking-[0.1em] text-muted uppercase">The 30-second brief</p>
-          <p className="mt-1.5 text-[15px] font-medium text-text">{part.who}</p>
-          <p className="mt-0.5 text-sm text-muted">{part.status}</p>
+          <div className="flex items-start gap-3.5">
+            {/* his pixel portrait (docs/PORTRAIT.md); the box is fixed, so the card never moves when it draws */}
+            <div className="grid h-[90px] w-[72px] shrink-0 place-items-center rounded-sm bg-bg">
+              <PixelPortrait size={36} width={72} height={90} label="Vishal B G" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] tracking-[0.1em] text-muted uppercase">
+                The 30-second brief
+              </p>
+              <p className="mt-1.5 text-[15px] font-medium text-text">{part.who}</p>
+              <p className="mt-0.5 text-sm text-muted">{part.status}</p>
+            </div>
+          </div>
           <p className="mt-3.5 font-mono text-[11px] tracking-[0.1em] text-muted uppercase">
             Strongest proof
           </p>

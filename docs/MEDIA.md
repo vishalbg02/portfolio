@@ -61,3 +61,8 @@ The Open Graph card of each case study (`app/work/[slug]/opengraph-image.tsx`) u
 The frames around the captures (browser chrome, phone bezel) are drawn in code, flat, never baked into the images.
 
 > The captured pages carry their own styling (Golden Verdict's site has gradients). The "no gradients" rule is about **this site's** CSS, SVG and canvas, and `pnpm check:gradients` scans code, not photographs of other products.
+
+## Vishal's portrait
+
+`public/media/portrait/` is not a capture: it is made from Vishal's photo by `pnpm portrait` (the small web photo for
+the hero's reveal, and the 64-column squares as a PNG). See [PORTRAIT.md](PORTRAIT.md). `pnpm media` never touches it.

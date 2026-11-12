@@ -55,3 +55,7 @@ next-env.d.ts
 
 # rendered email previews
 .email-preview/
+
+# the portrait's source photo stays out of git (only derived files are committed); review previews
+/assets/portrait/
+/.portrait/

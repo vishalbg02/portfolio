@@ -46,6 +46,8 @@ const EVENTS = [
   "intro_played",
   "intro_skipped",
   "intro_greeting_click",
+  // V5
+  "portrait_reveal",
 ];
 
 function* files(dir: string): Generator<string> {

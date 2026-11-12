@@ -126,7 +126,7 @@ test.describe("hero", () => {
       const { headlineRight, consoleLeft, consoleRight } = await page.evaluate(() => {
         const section = document.querySelector("section[aria-labelledby='hero-title']")!;
         const headline = section.querySelector("p.text-lg")!.getBoundingClientRect();
-        const card = section.querySelector("div.rounded-card")!.getBoundingClientRect();
+        const card = section.querySelector("[data-testid='hero-stack']")!.getBoundingClientRect(); // whoami + console
         return { headlineRight: headline.right, consoleLeft: card.left, consoleRight: card.right };
       });
       expect(headlineRight, `headline overlaps console at ${width}px`).toBeLessThanOrEqual(consoleLeft);

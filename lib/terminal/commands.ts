@@ -1,3 +1,4 @@
+import ascii from "@/generated/portrait-ascii.json";
 import { profile } from "@/content/profile";
 import { workStatus } from "@/lib/content/work-status";
 import { RESUME_FILENAME } from "@/lib/resume/model";
@@ -7,7 +8,8 @@ import { resumeHref, shipped } from "@/lib/site";
  * Terminal brain: pure functions from a command line to output lines plus an optional UI action.
  * Everything it prints comes from profile.ts, so the terminal can never disagree with the site.
  */
-export type Line = { text: string; tone?: "accent" | "muted" | "error"; href?: string };
+/** `art`: a row of ASCII art (the `whoami` portrait). Shown as is, never wrapped, and hidden from screen readers. */
+export type Line = { text: string; tone?: "accent" | "muted" | "error"; href?: string; art?: true };
 export type TerminalAction =
   | { type: "navigate"; href: string }
   | { type: "external"; href: string }
@@ -19,6 +21,8 @@ export type TerminalAction =
   | { type: "clear" }
   | { type: "exit" };
 export type Result = { lines: Line[]; action?: TerminalAction; egg?: string };
+/** Where the output will be shown. `narrow`: the hero's small log, which gets the 24-column portrait. */
+export type RunContext = { narrow?: boolean };
 
 const out = (text: string, tone?: Line["tone"], href?: string): Line => ({
   text,
@@ -53,7 +57,12 @@ export function findProject(query: string) {
   );
 }
 
-type Command = { summary: string; usage?: string; hidden?: boolean; run: (args: string[]) => Result };
+type Command = {
+  summary: string;
+  usage?: string;
+  hidden?: boolean;
+  run: (args: string[], ctx: RunContext) => Result;
+};
 
 const ws = workStatus(profile);
 
@@ -72,8 +81,10 @@ const commands: Record<string, Command> = {
   },
   whoami: {
     summary: "who is this?",
-    run: () => ({
+    // his pixel portrait in ASCII (generated/portrait-ascii.json, made from his photo by scripts/portrait.mts)
+    run: (_args, { narrow }) => ({
       lines: [
+        ...(narrow ? ascii.narrow : ascii.wide).map((text): Line => ({ text, tone: "accent", art: true })),
         out(`${profile.name} — ${profile.shortRole}, ${profile.location}`),
         out(profile.headline, "muted"),
       ],
@@ -290,7 +301,7 @@ const commands: Record<string, Command> = {
   // aliases, hidden from help
   quit: { summary: "", hidden: true, run: () => ({ lines: [], action: { type: "exit" } }) },
   cls: { summary: "", hidden: true, run: () => ({ lines: [], action: { type: "clear" } }) },
-  cv: { summary: "", hidden: true, run: () => commands.resume!.run([]) },
+  cv: { summary: "", hidden: true, run: (_args, ctx) => commands.resume!.run([], ctx) },
   hire: { summary: "", hidden: true, run: () => ({ lines: [out("Try: sudo hire vishal", "muted")] }) },
 };
 
@@ -318,7 +329,7 @@ export const commandHelp = () =>
     .filter(([, c]) => !c.hidden)
     .map(([name, c]) => ({ usage: c.usage ?? name, summary: c.summary }));
 
-export function run(input: string): Result {
+export function run(input: string, ctx: RunContext = {}): Result {
   const tokens = tokenize(input.trim());
   if (tokens.length === 0) return { lines: [] };
   const [name, ...args] = tokens as [string, ...string[]];
@@ -353,7 +364,7 @@ export function run(input: string): Result {
   }
 
   const cmd = Object.hasOwn(commands, lower) ? commands[lower] : undefined;
-  if (cmd) return cmd.run(args);
+  if (cmd) return cmd.run(args, ctx);
 
   const near = COMMAND_NAMES.map((c) => ({ c, d: distance(lower, c) })).sort((a, b) => a.d - b.d)[0];
   return {

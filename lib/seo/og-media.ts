@@ -29,3 +29,19 @@ export async function ogImageFor(slug: string, width = 760): Promise<string | nu
     return null;
   }
 }
+
+/**
+ * Vishal's pixel portrait for the home card: the 64-column grid as squares (public/media/portrait/pixel-64.png,
+ * made by scripts/portrait.mts), as a PNG data URL. Null if it is missing, and the card keeps its text-only layout.
+ */
+export async function ogPortrait(): Promise<{ src: string; width: number; height: number } | null> {
+  try {
+    const file = await readFile(path.join(process.cwd(), "public/media/portrait/pixel-64.png"));
+    const { width, height } = await sharp(file).metadata();
+    if (!width || !height) return null;
+    return { src: `data:image/png;base64,${file.toString("base64")}`, width, height };
+  } catch (err) {
+    console.error("[og] could not read the pixel portrait", (err as Error).message);
+    return null;
+  }
+}

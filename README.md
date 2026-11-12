@@ -47,6 +47,7 @@ No environment variables are required. Every integration degrades gracefully whe
 | `pnpm check:static`     | Fails if any page is dynamic (only `/api/*` may be); reads the build output, so run it after `pnpm build`                 |
 | `pnpm e2e`              | Playwright e2e + axe against the production build                                                                         |
 | `pnpm media`            | Re-captures product stills and clips for Work (see docs/MEDIA.md; never run in the Vercel build)                          |
+| `pnpm portrait`         | Rebuilds the pixel portrait from the photo (see docs/PORTRAIT.md; local only, never in the Vercel build)                  |
 | `pnpm telegram:setup`   | Registers the live-chat webhook with Telegram (see docs/LIVE-CHAT-SETUP.md)                                               |
 | `pnpm resume`           | Validates and builds the résumé PDF (`--open` to view); see docs/UPDATING-RESUME.md                                       |
 | `pnpm embeddings`       | Re-embeds changed content chunks (needs `GEMINI_API_KEY`); commit `generated/embeddings.json`                             |
@@ -77,6 +78,18 @@ The PDF at `/resume.pdf` and the page at `/resume` are generated from `content/p
 - Evaluation questions: [tests/ai-evals.md](tests/ai-evals.md). Unit tests blank all API keys, so they are hermetic.
 
 The full V3 write-up (before/after, numbers, environment variables, what still needs Vishal): [docs/V3-REPORT.md](docs/V3-REPORT.md).
+
+## What V5 added
+
+V5 ("It's me") puts Vishal himself on the site. It ships in phases; this list grows as each one merges.
+
+- **Pixel portrait** (Phase 1, [docs/PORTRAIT.md](docs/PORTRAIT.md)): Vishal's photo redrawn as contribution squares by
+  `pnpm portrait` (run locally; the original photo is never committed). It is in the hero's `whoami` card (hover, focus
+  or tap flips the squares away to show the real photo), the terminal's `whoami` (ASCII), GRID's 30-second brief,
+  beside "Message Vishal" in Contact, and on the home social card. Drawn on a lazy canvas, so it adds nothing to the
+  HTML and never becomes the Largest Contentful Paint.
+- **GRID reads from the top**: an answer taller than the chat (the brief, a job match) now holds at the visitor's
+  question instead of jumping to its end.
 
 ## What V4 added
 
