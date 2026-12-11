@@ -21,7 +21,14 @@ export function BootLine() {
       } catch {
         /* blocked */
       }
-      if (!shouldBoot(storage, window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // the opening sequence has its own boot log: when it played on this load, this line stays quiet (and seen)
+      const intro = document.documentElement.dataset.intro;
+      if (intro && intro !== "skip") {
+        shouldBoot(storage, reduced);
+        return;
+      }
+      if (!shouldBoot(storage, reduced)) return;
       setShow(true);
       hide = window.setTimeout(() => setShow(false), BOOT_MS);
     };

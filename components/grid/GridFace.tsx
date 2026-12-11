@@ -30,6 +30,7 @@ export function GridFace({
   className,
   label,
   still = false,
+  home = false,
 }: {
   state?: FaceState;
   size?: number;
@@ -38,6 +39,8 @@ export function GridFace({
   still?: boolean;
   /** Spoken label; omit when the face sits beside text that says it already (then it is decorative). */
   label?: string;
+  /** GRID's home on this screen (the Omnibar pill, the dock): where the opening sequence's face lands. */
+  home?: boolean;
 }) {
   return (
     <svg
@@ -49,6 +52,7 @@ export function GridFace({
       aria-hidden={label ? undefined : true}
       data-state={state}
       data-still={still ? "" : undefined}
+      data-grid-face-home={home ? "" : undefined}
       className={cn("gf shrink-0", className)}
     >
       {cells.map(({ c, r, on }) => (

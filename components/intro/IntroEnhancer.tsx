@@ -4,63 +4,111 @@ import { useEffect, useRef, useState } from "react";
 import { GridFace } from "@/components/grid/GridFace";
 import { track } from "@/lib/analytics";
 import { openGrid } from "@/lib/grid/events";
-import { play } from "@/lib/sound";
+import { BEATS } from "@/lib/intro/engine/timeline";
+import { initSound, play } from "@/lib/sound";
 import { startTour } from "@/lib/tour/events";
 
 const GREETED = "intro:greeted";
-/** When the greeting appears: as the hand-over ends (1.5 s; 0.8 s on a phone). It stays 6 s. */
-const AT_MS = { wide: 1500, phone: 800 };
 const STAY_MS = 6000;
 
+type IntroState = { t0: number; kind: "full" | "short"; skippedAt?: number };
+const intro = () => (window as Window & { __intro?: IntroState }).__intro;
+const phone = () => window.matchMedia("(max-width: 767.98px)").matches;
+
+/** Which beat a moment falls in (for intro_skipped). */
+export function beatAt(ms: number, kind: "full" | "short", onPhone: boolean): string {
+  const b = kind === "short" ? BEATS.short : onPhone ? BEATS.phone : BEATS.wide;
+  if (kind === "full" && ms < b.rain[0]) return "boot";
+  if (kind === "full" && ms < b.hi[0]) return "rain";
+  if (ms < b.grid[0]) return "hi";
+  if (ms < b.out[0]) return "grid";
+  return "handover";
+}
+
 /**
- * The part of the opening sequence that needs JavaScript (docs/INTRO.md), loaded only when it played:
- *  - analytics: intro_played (not for a replay), intro_skipped (with how long it ran), intro_greeting_click;
- *  - GRID's one-time greeting by its new home (the Omnibar; the dock on a phone), with Ask GRID and Take the tour.
- *    It goes after 6 s or at any interaction, and never comes back in the same session. A personal company link
- *    (?c=) has its own banner, so it gets no greeting.
- *  - a chime with the greeting, only if sound is on AND the visitor has already interacted on this page (the audio
- *    context only runs after a gesture: lib/sound.ts), never otherwise.
+ * The part of the opening sequence that needs JavaScript (docs/INTRO.md), loaded only when it plays (one per run):
+ *  - analytics, no personal data: intro_played {kind, engine} (or intro_replay), intro_skipped {kind, beat, ms},
+ *    intro_completed {kind}, intro_greeting_click;
+ *  - after a full intro only: GRID's one-time greeting by its home (the Omnibar; the dock on a phone), with Ask GRID
+ *    and Take the tour. It goes after 6 s or at any interaction, and never comes back in the same session;
+ *  - sound, only if it is on AND there was a gesture on this page (so in practice on a replay): a soft tick per boot
+ *    line and a chime on "Hi".
  */
 export default function IntroEnhancer() {
   const [show, setShow] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  // analytics
+  // analytics, the greeting and the sound, all from the same clock as the sequence
   useEffect(() => {
     const html = document.documentElement;
+    const I = intro();
+    if (!I) return;
+    const kind = I.kind;
     const replay = html.hasAttribute("data-intro-replay");
-    if (!replay) track("intro_played");
-    const skipped = () => {
-      const ms = (window as Window & { __introSkippedAt?: number }).__introSkippedAt;
-      if (typeof ms === "number") track("intro_skipped", { ms: String(ms), replay: String(replay) });
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) =>
+      timers.push(window.setTimeout(fn, Math.max(0, ms - (Date.now() - I.t0))));
+
+    let reported = false;
+    const reportPlay = () => {
+      if (reported) return;
+      reported = true;
+      if (replay) track("intro_replay");
+      else track("intro_played", { kind, engine: html.dataset.introFx ?? "css" });
     };
-    if (html.dataset.intro === "done") return skipped();
+    // the engine takes the stage within 1.4 s, or the CSS fallback plays
+    at(1500, reportPlay);
+
+    let greeted = false;
+    const greet = () => {
+      if (greeted || kind !== "full") return;
+      greeted = true;
+      try {
+        if (sessionStorage.getItem(GREETED)) return;
+        sessionStorage.setItem(GREETED, "1");
+      } catch {
+        /* blocked: it shows this once anyway */
+      }
+      setShow(true);
+    };
+
+    const settle = () => {
+      const state = html.dataset.intro;
+      if (state === "done") {
+        reportPlay();
+        const ms = I.skippedAt ?? Date.now() - I.t0;
+        track("intro_skipped", { kind, beat: beatAt(ms, kind, phone()), ms });
+        timers.forEach(clearTimeout);
+        return true;
+      }
+      if (state === "ended") {
+        reportPlay();
+        track("intro_completed", { kind });
+        greet();
+        return true;
+      }
+      return false;
+    };
+    if (settle()) return;
     const mo = new MutationObserver(() => {
-      if (html.dataset.intro === "done") {
-        skipped();
-        mo.disconnect();
-      } else if (html.dataset.intro === "ended") mo.disconnect();
+      if (settle()) mo.disconnect();
     });
     mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
-    return () => mo.disconnect();
-  }, []);
 
-  // the greeting: once per session
-  useEffect(() => {
-    const html = document.documentElement;
-    if (html.hasAttribute("data-intro-quiet")) return;
-    try {
-      if (sessionStorage.getItem(GREETED)) return;
-      sessionStorage.setItem(GREETED, "1");
-    } catch {
-      /* blocked: it shows this once anyway */
+    if (kind === "full") {
+      initSound();
+      const b = phone() ? BEATS.phone : BEATS.wide;
+      const line = phone() ? 110 : 120;
+      const soon = (ms: number, cue: "tick" | "chime") => {
+        if (ms >= Date.now() - I.t0) at(ms, () => play(cue)); // never a late burst of past cues
+      };
+      for (let i = 0; i < 5; i++) soon(i * line, "tick");
+      soon(b.hi[0] + 400, "chime");
     }
-    const at = window.matchMedia("(min-width: 768px)").matches ? AT_MS.wide : AT_MS.phone;
-    const t = window.setTimeout(() => {
-      setShow(true);
-      play("chime");
-    }, at);
-    return () => window.clearTimeout(t);
+    return () => {
+      mo.disconnect();
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   // it goes by itself, or at any interaction outside it

@@ -173,7 +173,7 @@ export function MobileDock() {
                 : "border-border-2 text-text hover:border-accent",
             )}
           >
-            <GridFace state={face} size={24} />
+            <GridFace state={face} size={24} home />
             GRID
           </button>
         </div>

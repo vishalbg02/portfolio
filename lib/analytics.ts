@@ -41,6 +41,8 @@ export type AnalyticsEvent =
   | "sound_on"
   | "intro_played"
   | "intro_skipped"
+  | "intro_completed"
+  | "intro_replay"
   | "intro_greeting_click"
   | "portrait_reveal";
 
