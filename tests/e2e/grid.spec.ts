@@ -245,7 +245,7 @@ test.describe("GRID: the conversation", () => {
     await expect(sheet(page).locator('[data-grid-card="diagram"]')).toBeVisible({ timeout: 10_000 });
   });
 
-  test("the newest message stays in view, even right after a tall card", async ({ page }) => {
+  test("the newest answer is in view from its first line, even right after a tall card", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await openSheet(page);
@@ -253,10 +253,28 @@ test.describe("GRID: the conversation", () => {
     await expect(sheet(page).locator('[data-grid-card="project"]')).toBeVisible();
     await ask(page, "How can I contact him?");
     await expect(sheet(page).locator('[data-grid-card="contact"]')).toBeVisible();
+    // the log follows to its end, or (an answer taller than the log) holds the question at its top: either way the
+    // question and the start of its answer are on screen
     const log = sheet(page).getByRole("log");
     await expect
-      .poll(() => log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
-      .toBeLessThan(8);
+      .poll(() =>
+        log.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const asked = [...el.querySelectorAll("[data-asked]")].at(-1)!.getBoundingClientRect();
+          const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+          const held = asked.top - box.top >= 0 && asked.top - box.top < 24;
+          return (atEnd || held) && asked.top >= box.top && asked.bottom <= box.bottom;
+        }),
+      )
+      .toBe(true);
+    const card = sheet(page).locator('[data-grid-card="contact"]');
+    expect(
+      await card.evaluate((el) => {
+        const box = el.closest("[role=log]")!.getBoundingClientRect();
+        const top = el.getBoundingClientRect().top;
+        return top >= box.top && top < box.bottom;
+      }),
+    ).toBe(true);
   });
 
   test("a skill question shows the evidence, each item linking to where it is", async ({ page }) => {

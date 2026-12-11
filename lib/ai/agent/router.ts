@@ -124,6 +124,8 @@ export function briefing(): Routed {
 
 const BRIEF =
   /^(brief me|give me (a )?(quick |short )?(brief|summary|overview|rundown)|(a )?(quick|short) (brief|summary|overview)|in 30 seconds|30 seconds?|tl ?dr|summari[sz]e (him|vishal|this site))\b/;
+/** "Who is Vishal?" asks for the person, so it gets the brief (with his portrait), not a search of the site. */
+const WHO_IS = /^(?:who(?: is| s|'s)|tell me about) (?:vishal(?: b ?g)?|him|he)\.?$/;
 const IDENTITY =
   /^(?:who|what) are you\b|^are you (?:vishal|him|real|a bot|an ai|human|a person|chatgpt)\b|^(?:who|what) is grid\b|\bwhat can you do\b|^(?:help|what do you do)$/;
 const STATS =
@@ -381,7 +383,7 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
 
   if (q.length > 160) return null; // commands are short; anything long is a real question
 
-  if (q === norm(BRIEF_PROMPT) || BRIEF.test(q)) return briefing();
+  if (q === norm(BRIEF_PROMPT) || BRIEF.test(q) || WHO_IS.test(q)) return briefing();
 
   if (IDENTITY.test(q))
     return {

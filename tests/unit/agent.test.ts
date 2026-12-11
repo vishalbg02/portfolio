@@ -125,6 +125,12 @@ describe("the router (obvious commands, no model)", () => {
     });
   });
 
+  it("'who is Vishal?' gets the brief, and 'who are you?' still does not", async () => {
+    for (const q of ["Who is Vishal?", "who's vishal", "Who is Vishal B G?", "tell me about him"])
+      expect((await routeIntent(q))!.parts[0]!.tool, q).toBe("brief_me");
+    expect((await routeIntent("who are you?"))!.parts).toHaveLength(0);
+  });
+
   it("answers 'who are you' honestly: GRID, not Vishal", async () => {
     const r = (await routeIntent("who are you?"))!;
     expect(r.parts).toHaveLength(0);

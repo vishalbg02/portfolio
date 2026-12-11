@@ -23,6 +23,19 @@ describe("terminal commands", () => {
     for (const name of COMMAND_NAMES) expect(t).toContain(name);
   });
 
+  it("whoami draws his portrait in ASCII (48 columns, 24 in the hero's small log) above the facts", () => {
+    const wide = run("whoami").lines;
+    const narrow = run("whoami", { narrow: true }).lines;
+    const art = (lines: typeof wide) => lines.filter((l) => l.art);
+    expect(art(wide).length).toBeGreaterThan(20);
+    expect(Math.max(...art(wide).map((l) => l.text.length))).toBeLessThanOrEqual(48);
+    expect(Math.max(...art(narrow).map((l) => l.text.length))).toBeLessThanOrEqual(24);
+    // the art comes first, and the facts after it are the same either way (screen readers get only those)
+    expect(wide.findIndex((l) => !l.art)).toBe(art(wide).length);
+    expect(wide.filter((l) => !l.art)).toEqual(narrow.filter((l) => !l.art));
+    expect(wide.find((l) => !l.art)!.text).toContain(profile.name);
+  });
+
   it("answers from profile.ts", () => {
     expect(text("whoami")).toContain(profile.name);
     expect(text("contact")).toContain(profile.contact.email);

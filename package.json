@@ -22,6 +22,7 @@
     "resume:diff": "tsx scripts/resume-diff.mts",
     "snapshot:github": "tsx scripts/snapshot-github.mts",
     "media": "tsx scripts/capture-media.mts",
+    "portrait": "tsx scripts/portrait.mts",
     "islands": "tsx scripts/measure-islands.mts",
     "telegram:setup": "tsx scripts/telegram-setup.mts",
     "embeddings": "tsx scripts/build-embeddings.mts",

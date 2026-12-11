@@ -95,24 +95,36 @@ export function GridChat({
 
   // Keep the newest text in view while streaming, unless the visitor has scrolled up to read. "Stuck to the bottom"
   // is remembered from scroll events: measuring after the content grew would call a tall new card "scrolled up".
+  // It never scrolls past the visitor's last question: an answer taller than the log (the brief, a job match) is read
+  // from its first line, so the log holds there instead of jumping to the answer's end.
   const stuck = useRef(true);
+  const held = useRef(-1); // where the log was last put, so holding at a question still counts as following
   const inner = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const follow = useCallback(() => {
     const el = log.current;
-    if (el && stuck.current) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+    if (!el || !stuck.current) return;
+    const bottom = el.scrollHeight - el.clientHeight;
+    // the question when the newest message answers it, otherwise the newest message itself (a later reply)
+    const newest = inner.current?.lastElementChild;
+    const before = newest?.previousElementSibling;
+    const anchor = before?.hasAttribute("data-asked") ? before : newest;
+    const top = anchor
+      ? anchor.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12
+      : bottom;
+    held.current = Math.max(0, Math.min(bottom, top));
+    el.scrollTop = held.current;
+  }, []);
+  useEffect(follow, [messages, follow]);
 
   // Cards that load lazily (a diagram, a job match) grow after they appear: keep following the bottom while stuck to it.
   useEffect(() => {
     const content = inner.current;
     const scroller = log.current;
     if (!content || !scroller || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => {
-      if (stuck.current) scroller.scrollTop = scroller.scrollHeight;
-    });
+    const ro = new ResizeObserver(follow);
     ro.observe(content);
     return () => ro.disconnect();
-  }, []);
+  }, [follow]);
 
   const ask = (q: string) => {
     voice.stopSpeaking();
@@ -275,7 +287,9 @@ export function GridChat({
         ref={log}
         onScroll={(e) => {
           const el = e.currentTarget;
-          stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+          stuck.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 80 ||
+            Math.abs(el.scrollTop - held.current) < 4;
         }}
         role="log"
         aria-live="polite"
@@ -322,7 +336,7 @@ export function GridChat({
           {messages.map((m, i) => {
             if (m.role === "user")
               return (
-                <div key={m.id} className="flex justify-end">
+                <div key={m.id} data-asked="" className="flex justify-end">
                   <p className="max-w-[85%] rounded-card border border-border bg-surface-2 px-3.5 py-2.5 text-[15px] whitespace-pre-wrap text-text">
                     {m.text}
                   </p>

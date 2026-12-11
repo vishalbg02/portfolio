@@ -41,7 +41,8 @@ export type AnalyticsEvent =
   | "sound_on"
   | "intro_played"
   | "intro_skipped"
-  | "intro_greeting_click";
+  | "intro_greeting_click"
+  | "portrait_reveal";
 
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined") return;

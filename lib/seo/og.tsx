@@ -29,6 +29,8 @@ export function renderOg({
   path,
   accent = GREEN,
   image,
+  imageSize = { width: 440, height: 275 },
+  motif = true,
 }: {
   title: string;
   kicker?: string;
@@ -36,6 +38,10 @@ export function renderOg({
   accent?: string;
   /** A real capture (a data URL) shown in a flat frame beside the title. */
   image?: string | null;
+  /** The picture's size in the card (default 440 × 275, a capture's 16:10). */
+  imageSize?: { width: number; height: number };
+  /** The contribution-square motif in the bottom right corner. Off when a tall picture would run into it. */
+  motif?: boolean;
 }) {
   const cols = 16;
   const rows = 6;
@@ -97,8 +103,8 @@ export function renderOg({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
-              width={440}
-              height={275}
+              width={imageSize.width}
+              height={imageSize.height}
               style={{ borderRadius: 8, objectFit: "cover", objectPosition: "top" }}
               alt=""
             />
@@ -123,7 +129,7 @@ export function renderOg({
           <div style={{ display: "flex", color: GREEN }}>$</div>
           <div style={{ display: "flex" }}>{path}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: motif ? "flex" : "none", flexDirection: "column", gap: 6 }}>
           {Array.from({ length: rows }, (_, y) => (
             <div key={y} style={{ display: "flex", gap: 6 }}>
               {Array.from({ length: cols }, (_, x) => (

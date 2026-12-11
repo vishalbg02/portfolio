@@ -9,14 +9,16 @@ import { NightStatus } from "./NightStatus";
 import { Magnetic } from "./Magnetic";
 import { TrailLoader } from "./TrailLoader";
 import { ShipConsole } from "./ShipConsole";
+import { WhoamiCard } from "./WhoamiCard";
 
 /** The quiet links under the two hero buttons: mono, underlined on hover, 44 px tall on touch screens. */
 const quietLink =
   "tap-slop inline-flex min-h-6 items-center gap-1 rounded-sm px-1 text-muted underline-offset-4 transition-colors hover:text-text hover:underline pointer-coarse:min-h-11";
 
 /**
- * Hero. The text column is fully server-rendered and works with JS off; the right column is the
- * "ship console" (live project status). The canvas trail mounts on idle; greeting/clock are tiny islands.
+ * Hero. The text column is fully server-rendered and works with JS off; the right column is Vishal's `whoami` (his
+ * pixel portrait) above the "ship console" (live project status), in one bracket frame (DESIGN-V4: one bracketed
+ * thing per screen). The canvas trail and the portrait mount on idle; greeting/clock are tiny islands.
  */
 export function Hero() {
   const [city] = profile.location.split(",");
@@ -103,7 +105,13 @@ export function Hero() {
         </div>
 
         <div className="min-w-0 lg:self-center">
-          <ShipConsole />
+          <div
+            data-testid="hero-stack"
+            className="brackets flex w-full max-w-[520px] flex-col gap-4 lg:ml-auto"
+          >
+            <WhoamiCard />
+            <ShipConsole />
+          </div>
         </div>
       </div>
 

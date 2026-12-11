@@ -54,8 +54,14 @@ export function HeroPrompt() {
 
   const load = () => (engine.current ??= import("@/lib/terminal/commands"));
 
+  // Show the newest output. An entry taller than the log (the whoami portrait) is read from its first line, so the
+  // log scrolls to where that entry starts rather than to its end. Only the log scrolls, never the page.
   useEffect(() => {
-    logEnd.current?.scrollIntoView({ block: "nearest" });
+    const log = logEnd.current?.parentElement;
+    const last = logEnd.current?.previousElementSibling;
+    if (!log || !last) return;
+    const top = last.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop;
+    log.scrollTop = Math.min(log.scrollHeight - log.clientHeight, top - 12);
   }, [entries]);
 
   const submit = async () => {
@@ -74,7 +80,7 @@ export function HeroPrompt() {
     const first = command.split(/\s+/)[0]!.toLowerCase();
     unlock("command");
     track("hero_terminal_command", { command: COMMAND_NAMES.includes(first) ? first : "unknown" });
-    const result = run(command);
+    const result = run(command, { narrow: true });
     if (result.egg) track("easter_egg_found", { name: result.egg });
     if (result.action?.type !== "clear") {
       setEntries((e) => [...e.slice(-6), { id: nextId.current++, command, lines: result.lines }]);
@@ -118,7 +124,9 @@ export function HeroPrompt() {
           role="log"
           aria-live="polite"
           aria-label="Terminal output"
-          className="mt-3 max-h-44 overflow-y-auto border-t border-border pt-3"
+          // it scrolls once output is long (the whoami portrait): keyboard users can focus it and scroll
+          tabIndex={0}
+          className="mt-3 max-h-52 overflow-y-auto border-t border-border pt-3"
         >
           {entries.map((en) => (
             <div key={en.id} className="mb-2">
@@ -129,9 +137,12 @@ export function HeroPrompt() {
                 {en.command}
               </p>
               {en.lines.map((l, i) => {
-                const cls = cn("break-words whitespace-pre-wrap", l.tone ? tone[l.tone] : "text-muted");
+                // ASCII art keeps its shape (no wrapping) and is hidden from screen readers: the lines after it say the same
+                const cls = l.art
+                  ? "overflow-hidden text-[8px] leading-[1.1] whitespace-pre text-accent"
+                  : cn("break-words whitespace-pre-wrap", l.tone ? tone[l.tone] : "text-muted");
                 return l.href ? (
-                  <p key={i} className={cls}>
+                  <p key={i} className={cls} aria-hidden={l.art}>
                     <a
                       href={l.href}
                       target={l.href.startsWith("http") ? "_blank" : undefined}
@@ -142,7 +153,7 @@ export function HeroPrompt() {
                     </a>
                   </p>
                 ) : (
-                  <p key={i} className={cls}>
+                  <p key={i} className={cls} aria-hidden={l.art}>
                     {l.text}
                   </p>
                 );

@@ -130,6 +130,8 @@ export default function TerminalDialog({
             role="log"
             aria-live="polite"
             aria-label="Terminal output"
+            // it scrolls once output is long (the whoami portrait): keyboard users can focus it and scroll
+            tabIndex={0}
             className="min-h-0 flex-1 overflow-y-auto px-4 py-3 font-mono text-[13px] leading-relaxed"
             onClick={() => inputRef.current?.focus()}
           >
@@ -144,9 +146,12 @@ export default function TerminalDialog({
                   </p>
                 ) : null}
                 {en.lines.map((l, i) => {
-                  const cls = cn("break-words whitespace-pre-wrap", l.tone ? tone[l.tone] : "text-text");
+                  // ASCII art keeps its shape (no wrapping) and is hidden from screen readers: the lines after it say the same
+                  const cls = l.art
+                    ? "overflow-hidden text-[10px] leading-[1.1] whitespace-pre text-accent"
+                    : cn("break-words whitespace-pre-wrap", l.tone ? tone[l.tone] : "text-text");
                   return l.href ? (
-                    <p key={i} className={cls}>
+                    <p key={i} className={cls} aria-hidden={l.art}>
                       <a
                         href={l.href}
                         target={l.href.startsWith("http") ? "_blank" : undefined}
@@ -157,7 +162,7 @@ export default function TerminalDialog({
                       </a>
                     </p>
                   ) : (
-                    <p key={i} className={cls}>
+                    <p key={i} className={cls} aria-hidden={l.art}>
                       {l.text}
                     </p>
                   );
