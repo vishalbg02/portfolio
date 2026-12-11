@@ -88,10 +88,19 @@ test.describe("the opening sequence", () => {
     await status(page);
     await page.goto("/", { waitUntil: "commit" });
     await expect.poll(() => state(page)).toBe("short");
-    // read once the stylesheet has applied (at "commit" it may still be loading)
+    // no boot log on screen: read once the stylesheet has applied (at "commit" it may still be loading). On a slow
+    // runner the stylesheet can land after the 1.0 s version has ended, when the whole overlay is already gone.
     await expect
-      .poll(() => page.locator(".intro-boot").evaluate((el) => getComputedStyle(el).display))
-      .toBe("none");
+      .poll(() =>
+        page.evaluate(() => {
+          const shown = (el: Element | null) => {
+            const cs = el ? getComputedStyle(el) : null;
+            return !!cs && cs.display !== "none" && cs.visibility !== "hidden";
+          };
+          return !shown(document.getElementById("intro")) || !shown(document.querySelector(".intro-boot"));
+        }),
+      )
+      .toBe(true);
     await expect.poll(() => state(page), { timeout: 2500 }).toBe("ended");
     expect(await endedAt(page)).toBeLessThan(1300);
     await page.waitForTimeout(1500);
