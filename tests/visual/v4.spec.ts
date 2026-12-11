@@ -57,7 +57,11 @@ for (const size of SIZES) {
         );
         await page.waitForTimeout(250); // the worker draws the frozen frame
         expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBe("play");
+        await expect(page.getByRole("button", { name: /skip intro/i })).toBeVisible();
         await expect(page).toHaveScreenshot(`intro-v5-${frame.name}-${size.name}.png`, {
+          // "allow": seek has already frozen every animation. The default ("disabled") would fast-forward the
+          // overlay's safety timers to their end and photograph the bare hero instead of the frame.
+          animations: "allow",
           maxDiffPixelRatio: 0.01,
           mask: [page.locator("[data-visual-mask]")],
         });
