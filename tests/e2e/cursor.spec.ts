@@ -13,7 +13,13 @@ async function ready(page: Page, url = "/") {
   await gotoHydrated(page, url);
   await page.mouse.move(300, 300);
   await expect(cursor(page)).toBeAttached({ timeout: 10_000 });
-  await expect(cursor(page)).toHaveCSS("opacity", "1");
+  // on a slow runner the cursor can mount after that move: move again until it has seen the pointer
+  let dx = 0;
+  await expect(async () => {
+    dx = (dx + 3) % 12;
+    await page.mouse.move(300 + dx, 300);
+    await expect(cursor(page)).toHaveCSS("opacity", "1", { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 }
 async function hover(page: Page, el: Locator, dx = 0.5) {
   await el.scrollIntoViewIfNeeded();
