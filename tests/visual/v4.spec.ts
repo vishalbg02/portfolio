@@ -145,6 +145,8 @@ test.describe("@1440 pointer layer", () => {
   });
 
   test("cursor: brackets on a button", async ({ page }) => {
+    // the hero's trail lights squares wherever the pointer goes: hide it (a mask would cover the cursor too)
+    await page.addStyleTag({ content: '[data-testid="hero-trail"] { visibility: hidden !important; }' });
     await page.mouse.move(300, 300);
     await expect(page.getByTestId("signature-cursor")).toHaveCSS("opacity", "1");
     const b = (await page.getByRole("link", { name: "View work" }).first().boundingBox())!;
@@ -153,7 +155,6 @@ test.describe("@1440 pointer layer", () => {
     await page.waitForTimeout(600); // the corners ease onto the edges
     await expect(page).toHaveScreenshot("cursor-brackets-1440.png", {
       clip: { x: b.x - 24, y: b.y - 24, width: b.width + 48, height: b.height + 48 },
-      mask: [page.locator("canvas")],
     });
   });
 
