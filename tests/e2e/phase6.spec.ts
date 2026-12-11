@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { OFFLINE_ONLY, expect, externalServer, test } from "./fixtures";
 import { gotoHydrated, gotoReady, ownClient } from "./helpers";
 
 /** V3 · Phase 6: keyboard navigation, the tour, achievements, sound, night mode, the nav ticker, the visitor wall, personal links. */
@@ -346,6 +346,7 @@ test.describe("visitor wall", () => {
   test("the heartbeat route takes only a random id, refuses anything else, and answers 'not configured' without Redis", async ({
     request,
   }) => {
+    test.skip(externalServer, OFFLINE_ONLY);
     const ok = await request.post("/api/here", { data: { v: "abcdefghij12" } });
     expect(ok.status()).toBe(200);
     expect(await ok.json()).toEqual({ configured: false, count: 0, cells: [] });

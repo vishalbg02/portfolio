@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { OFFLINE_ONLY, expect, externalServer, test } from "./fixtures";
 import { gotoHydrated, settleAnimations, loadIslands } from "./helpers";
 
 const at = new Date().toISOString();
@@ -357,6 +357,7 @@ test.describe("contact", () => {
 });
 
 test.describe("/api/contact", () => {
+  test.skip(externalServer, OFFLINE_ONLY);
   const ok = {
     name: "Asha Rao",
     email: "asha@example.com",

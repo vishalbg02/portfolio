@@ -23,3 +23,13 @@ export const test = base.extend<{ intro: boolean }>({
 });
 
 export { expect };
+
+/**
+ * Tests run against a server they did not start (E2E_BASE_URL). Playwright's own server blanks every key
+ * (playwright.config.ts), so email, AI and Redis run offline there; a server started by hand reads .env.local and
+ * would send real email, call the paid model and write to the real store. Tests that reach those services skip
+ * themselves here: `test.skip(externalServer, OFFLINE_ONLY)`.
+ */
+export const externalServer = Boolean(process.env.E2E_BASE_URL);
+export const OFFLINE_ONLY =
+  "reaches a real service (email, AI or Redis) unless the test server is Playwright's own";
