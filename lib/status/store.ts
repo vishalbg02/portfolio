@@ -18,12 +18,23 @@ function set(next: Snapshot) {
   listeners.forEach((l) => l());
 }
 
+/** The opening sequence starts this request in the head script (lib/intro/script.ts); reuse it, once. */
+function takeIntroRequest(): Promise<StatusResponse | null> | null {
+  const w = window as Window & { __introStatus?: Promise<StatusResponse | null> };
+  const p = w.__introStatus ?? null;
+  w.__introStatus = undefined;
+  return p;
+}
+
 async function load() {
   set({ phase: "loading", statuses: snapshot.statuses });
   try {
-    const res = await fetch("/api/status");
-    if (!res.ok) throw new Error(String(res.status));
-    const data = (await res.json()) as StatusResponse;
+    let data = await takeIntroRequest();
+    if (!data) {
+      const res = await fetch("/api/status");
+      if (!res.ok) throw new Error(String(res.status));
+      data = (await res.json()) as StatusResponse;
+    }
     set({ phase: "ready", statuses: data.statuses });
   } catch {
     set({ phase: "error", statuses: {} });

@@ -284,7 +284,7 @@ export function Omnibar() {
           onBlur={() => setStill(false)}
           className="omni-pill pointer-events-auto flex h-12 w-[min(520px,calc(100vw-48px))] items-center gap-3 rounded-pill border border-border-2 bg-surface pr-3 pl-4 text-left transition-colors hover:border-accent focus-visible:border-accent"
         >
-          <GridFace state={face} size={22} label="" />
+          <GridFace state={face} size={22} label="" home />
           <span
             aria-hidden="true"
             key={hint}

@@ -59,3 +59,5 @@ next-env.d.ts
 # the portrait's source photo stays out of git (only derived files are committed); review previews
 /assets/portrait/
 /.portrait/
+# the intro engine is bundled at build time (scripts/build-intro.mts)
+/public/intro/

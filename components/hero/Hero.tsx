@@ -38,7 +38,8 @@ export function Hero() {
           </div>
           <h1
             id="hero-title"
-            className="mt-5 text-[3rem] leading-none font-semibold tracking-[-0.035em] text-text md:text-7xl"
+            tabIndex={-1}
+            className="mt-5 text-[3rem] leading-none font-semibold tracking-[-0.035em] text-text outline-none md:text-7xl"
           >
             {profile.name}
             <span

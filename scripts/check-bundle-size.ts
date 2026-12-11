@@ -1,12 +1,16 @@
 /**
  * Performance budget: the home route's initial JS (every <script src> in the prerendered
  * HTML, gzipped) must stay ≤ 170 KB. Run after `pnpm build` via `pnpm check:bundle`.
+ *
+ * The intro engine (public/intro, scripts/build-intro.mts) is not initial JS: the head script loads it only while the
+ * intro plays. It has its own budget, reported separately: ≤ 9 KB gz for all its files.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 170);
+const ENGINE_BUDGET_KB = 9;
 const ROUTES: Record<string, string> = { "/": ".next/server/app/index.html" };
 
 export function scriptSources(html: string): string[] {
@@ -43,6 +47,22 @@ function main() {
       console.log(`  ${(size / 1024).toFixed(1).padStart(6)} KB  ${src}`);
     if (kb > BUDGET_KB) {
       console.error(`✕ ${route} exceeds the ${BUDGET_KB} KB budget.`);
+      failed = true;
+    }
+  }
+  const engineDir = "public/intro";
+  if (!existsSync(engineDir)) {
+    console.error(`✕ ${engineDir} not found — the build bundles it (scripts/build-intro.mts).`);
+    failed = true;
+  } else {
+    let engine = 0;
+    for (const f of readdirSync(engineDir)) engine += gzipSync(readFileSync(join(engineDir, f))).length;
+    const kb = engine / 1024;
+    console.log(
+      `Intro engine: ${kb.toFixed(1)} KB gz, loaded only while the intro plays (budget ${ENGINE_BUDGET_KB} KB)`,
+    );
+    if (kb > ENGINE_BUDGET_KB) {
+      console.error(`✕ the intro engine exceeds its ${ENGINE_BUDGET_KB} KB budget.`);
       failed = true;
     }
   }

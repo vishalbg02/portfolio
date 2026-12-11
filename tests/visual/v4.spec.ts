@@ -2,18 +2,22 @@ import { expect, test, type Page } from "@playwright/test";
 import { loadEverything } from "./helpers";
 
 /**
- * V4 visual baselines (Linux CI only, like pages.spec.ts): the opening sequence's three key frames and the hero,
- * at 1440 and 390. The intro needs motion, so this file turns reduced motion off and freezes every CSS animation
- * at a chosen moment (they are all timed from the page load), which makes each frame exact and repeatable.
+ * V4/V5 visual baselines (Linux CI only, like pages.spec.ts): one frame per beat of the opening sequence and the
+ * hero, at 1440 and 390. The intro needs motion, so this file turns reduced motion off and freezes the whole sequence
+ * at a chosen moment with the engine's test hook (`window.__intro.seek`: canvas and CSS together), which makes each
+ * frame exact and repeatable.
  */
 const SIZES = [
   { name: "1440", width: 1440, height: 900, isMobile: false },
   { name: "390", width: 390, height: 844, isMobile: true },
 ];
+/** V5's opening sequence (docs/INTRO.md): one frame per beat, desktop and phone times (lib/intro/engine → BEATS). */
 const FRAMES = [
-  { name: "wake", ms: 120 },
-  { name: "assemble", ms: 760 },
-  { name: "hand-over", ms: 1180 },
+  { name: "boot", ms: { "1440": 560, "390": 520 } },
+  { name: "rain", ms: { "1440": 1700, "390": 1400 } },
+  { name: "hi", ms: { "1440": 3300, "390": 2800 } },
+  { name: "grid", ms: { "1440": 4300, "390": 3650 } },
+  { name: "hand-over", ms: { "1440": 5050, "390": 4300 } },
 ];
 
 // One moment for every run: the hero's availability line and other time-of-day text (IST) change with the clock, and
@@ -41,25 +45,21 @@ for (const size of SIZES) {
       test(`intro: ${frame.name}`, async ({ page }) => {
         await status(page);
         await page.goto("/", { waitUntil: "domcontentloaded" });
-        // the hero's trail canvas mounts lazily, sometimes before this frame and sometimes after: the frames are about
-        // the overlay, so leave it out (on phones the hero shows through the sparse intro)
-        await page.addStyleTag({ content: "canvas { display: none !important; }" });
-        // freeze everything at once, then move every animation to the same moment
-        await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+        // the hero's own canvases (trail, portrait) mount lazily, sometimes before this frame and sometimes after:
+        // the frames are about the intro, so leave them out
+        await page.addStyleTag({ content: "canvas:not(#intro canvas) { display: none !important; }" });
         await page.evaluate(() => document.fonts.ready);
+        // the engine has taken the stage: freeze the canvas and every CSS animation at the same moment
+        await page.waitForFunction(() => document.documentElement.hasAttribute("data-intro-fx"));
         await page.evaluate(
-          (ms) => {
-            for (const a of document.getAnimations()) {
-              a.pause();
-              a.currentTime = ms;
-            }
-          },
-          frame.ms * (size.isMobile ? 0.5 : 1),
-        ); // phones run the sequence at 0.5× (styles/intro.css)
+          (ms) => (window as Window & { __intro?: { seek: (n: number) => void } }).__intro!.seek(ms),
+          frame.ms[size.name as "1440" | "390"],
+        );
+        await page.waitForTimeout(250); // the worker draws the frozen frame
         expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBe("play");
-        await expect(page).toHaveScreenshot(`intro-${frame.name}-${size.name}.png`, {
+        await expect(page).toHaveScreenshot(`intro-v5-${frame.name}-${size.name}.png`, {
           maxDiffPixelRatio: 0.01,
-          mask: [page.locator("[data-visual-mask]"), page.locator("canvas")],
+          mask: [page.locator("[data-visual-mask]")],
         });
       });
     }

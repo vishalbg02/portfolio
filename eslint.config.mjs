@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the intro engine's bundle, built from lib/intro/engine by scripts/build-intro.mts
+    "public/intro/**",
   ]),
 ]);
 
