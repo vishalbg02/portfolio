@@ -17,7 +17,7 @@ export function levelFor(intensity: number): Level {
   return 0;
 }
 
-type Ripple = { cx: number; cy: number; t0: number };
+type Ripple = { cx: number; cy: number; t0: number; max: number };
 
 export class TrailField {
   readonly cols: number;
@@ -57,9 +57,9 @@ export class TrailField {
     }
   }
 
-  /** Start an expanding ring (touch tap). */
-  ripple(cx: number, cy: number, now: number) {
-    this.ripples.push({ cx, cy, t0: now });
+  /** Start an expanding ring (touch tap) that grows to `max` cells over RIPPLE_MS. */
+  ripple(cx: number, cy: number, now: number, max = RIPPLE_MAX_RADIUS) {
+    this.ripples.push({ cx, cy, t0: now, max });
   }
 
   /** Advances the simulation. Returns every cell index that needs redrawing (including cells that just reached 0). */
@@ -74,7 +74,7 @@ export class TrailField {
     this.ripples = this.ripples.filter((rp) => now - rp.t0 < RIPPLE_MS);
     for (const rp of this.ripples) {
       const age = now - rp.t0;
-      const radius = (age / RIPPLE_MS) * RIPPLE_MAX_RADIUS;
+      const radius = (age / RIPPLE_MS) * rp.max;
       const strength = 1 - age / RIPPLE_MS;
       const reach = Math.ceil(radius + RIPPLE_BAND);
       const c0 = Math.floor(rp.cx);

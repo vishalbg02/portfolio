@@ -7,6 +7,7 @@
     "dev": "tsx scripts/build-intro.mts && next dev",
     "build": "tsx scripts/build-intro.mts && next build",
     "start": "next start",
+    "start:e2e": "tsx scripts/start-e2e.mts",
     "lint": "eslint . && pnpm check:gradients && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",

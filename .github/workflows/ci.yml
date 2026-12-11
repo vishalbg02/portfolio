@@ -16,7 +16,8 @@ jobs:
   verify:
     name: Lint · Typecheck · Test · Build · Budget · E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # the e2e suite alone takes about 18 min on a runner (two workers); leave room for one retry
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 

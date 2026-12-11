@@ -71,47 +71,178 @@
   }
 }
 
-/* ── the context cursor ───────────────────────────────────────────────────────────────────────── */
-.ctx-cursor {
+/* ── the signature cursor (components/delight/SignatureCursor.tsx, docs/CURSOR.md) ─────────────────── */
+/* the system cursor is hidden only while the signature cursor is on screen, and never in a field */
+html[data-pointer="signature"],
+html[data-pointer="signature"] * {
+  cursor: none !important;
+}
+html[data-pointer="signature"]
+  :is(
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"]
+    ),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  ),
+html[data-pointer="signature"]
+  :is(
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"]
+    ),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  )
+  * {
+  cursor: text !important;
+}
+html[data-pointer="signature"] select {
+  cursor: auto !important;
+}
+.sc {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   z-index: 100;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  min-width: 8px;
+  transition: opacity 120ms linear;
+}
+.sc > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  will-change: transform;
+}
+.sc-dot {
+  width: 8px;
   height: 8px;
-  border: 1px solid var(--accent);
-  background: transparent;
+  background: var(--accent);
+  transform-origin: 50% 0;
+}
+.sc-c {
+  width: 6px;
+  height: 6px;
+  border: 0 solid var(--accent);
+}
+.sc-c:nth-child(1) {
+  border-width: 1px 0 0 1px;
+}
+.sc-c:nth-child(2) {
+  border-width: 1px 1px 0 0;
+}
+.sc-c:nth-child(3) {
+  border-width: 0 0 1px 1px;
+}
+.sc-c:nth-child(4) {
+  border-width: 0 1px 1px 0;
+}
+.sc[data-state="target"] .sc-c {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+.sc[data-state="target"] .sc-c:nth-child(1) {
+  border-right-width: 0;
+  border-bottom-width: 0;
+}
+.sc[data-state="target"] .sc-c:nth-child(2) {
+  border-left-width: 0;
+  border-bottom-width: 0;
+}
+.sc[data-state="target"] .sc-c:nth-child(3) {
+  border-right-width: 0;
+  border-top-width: 0;
+}
+.sc[data-state="target"] .sc-c:nth-child(4) {
+  border-left-width: 0;
+  border-top-width: 0;
+}
+/* over something you can press the square shrinks to a point: the brackets do the talking */
+.sc[data-state="target"] .sc-dot {
+  width: 4px;
+  height: 4px;
+  margin: 2px 0 0 2px;
+}
+/* reading text: a block caret the height of the line (SignatureCursor scales it) */
+.sc[data-state="prose"] .sc-dot {
+  opacity: 0.85;
+}
+.sc[data-state="prose"] .sc-c {
+  opacity: 0;
+}
+/* a drag target: the square becomes a 2 × 2 grip, held squares close up while grabbing */
+.sc:is([data-state="drag"], [data-state="grabbing"]) .sc-dot {
+  width: 3px;
+  height: 3px;
+  background: var(--accent);
+  box-shadow:
+    5px 0 var(--accent),
+    0 5px var(--accent),
+    5px 5px var(--accent);
+}
+.sc[data-state="grabbing"] .sc-dot {
+  box-shadow:
+    4px 0 var(--accent),
+    0 4px var(--accent),
+    4px 4px var(--accent);
+}
+.sc-chip {
+  padding: 3px 6px;
+  background: var(--accent);
+  color: var(--bg);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--bg);
-  transition:
-    opacity 120ms linear,
-    min-width 120ms steps(3, end),
-    height 120ms steps(3, end),
-    background-color 120ms linear;
-}
-.ctx-cursor[data-hidden="true"] {
-  visibility: hidden;
-}
-.ctx-cursor[data-label]:not([data-label=""]) {
-  min-width: 36px;
-  height: 22px;
-  padding: 0 7px;
-  background: var(--accent);
-}
-.ctx-cursor > span {
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity 120ms linear;
 }
-/* over a labelled element the native cursor steps aside (and only there) */
-html[data-cursor-active] [data-cursor],
-html[data-cursor-active] [data-cursor] * {
-  cursor: none;
+.sc[data-label]:not([data-label=""]) .sc-chip {
+  opacity: 1;
+}
+/* a press: five squares burst out and go, in three steps */
+.sc-burst {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+}
+.sc-burst.on {
+  animation: sc-burst 180ms steps(3, end) forwards;
+}
+@keyframes sc-burst {
+  from {
+    opacity: 1;
+    box-shadow:
+      0 0 0 -2px var(--accent),
+      0 0 0 -2px var(--accent),
+      0 0 0 -2px var(--accent),
+      0 0 0 -2px var(--accent);
+  }
+  to {
+    opacity: 0;
+    box-shadow:
+      -10px 0 0 -2px var(--accent),
+      10px 0 0 -2px var(--accent),
+      0 -10px 0 -2px var(--accent),
+      0 10px 0 -2px var(--accent);
+  }
 }
 
 /* ── the Stack map: a lit wire draws in from the skill to the project (still under reduced motion) ── */
@@ -160,4 +291,18 @@ html[data-cursor-active] [data-cursor] * {
 .rail-tick[data-tour="true"] .rail-tick-dot {
   width: 1.25rem;
   background: var(--accent);
+}
+
+/* LET'S BUILD and the footer wordmark while the pointer plays with their squares (components/fx/pixel-canvas.ts):
+   a canvas over the SVG draws them, and the SVG's lit squares step aside until everything is home again. */
+.px-banner,
+.footer-mark {
+  position: relative;
+}
+.px-fx {
+  position: absolute;
+  pointer-events: none;
+}
+[data-px-live] .px-lit {
+  visibility: hidden;
 }

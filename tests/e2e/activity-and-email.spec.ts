@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { OFFLINE_ONLY, expect, externalServer, test } from "./fixtures";
 import { gotoHydrated } from "./helpers";
 
 /** The activity calendar's role bands and peak days, and the contact form after the email redesign. */
@@ -115,6 +115,7 @@ test.describe("contact form after the email redesign", () => {
   test("not configured → the same graceful mailto fallback; invalid input is still rejected", async ({
     request,
   }) => {
+    test.skip(externalServer, OFFLINE_ONLY);
     const base = { headers: { "Content-Type": "application/json", Origin: "http://localhost:3100" } };
     const bad = await request.post("/api/contact", {
       ...base,

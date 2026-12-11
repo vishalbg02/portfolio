@@ -46,6 +46,9 @@ export function renderText(text: string): string[] {
 }
 export type PixelCell = { col: number; row: number };
 
+/** A lit square's level: only the two brightest, so the letters stand out from the dark squares behind them. */
+export const pixelLevel = (col: number, row: number) => 3 + ((col * 7 + row * 3) % 2);
+
 /** Lit cells and total width (columns) of a line of text, one empty column between glyphs. */
 export function layoutText(text: string): { cells: PixelCell[]; cols: number } {
   const cells: PixelCell[] = [];

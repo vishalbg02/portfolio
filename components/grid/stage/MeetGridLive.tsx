@@ -11,9 +11,7 @@ import {
   type Pipeline,
   type StageSignal,
 } from "@/lib/grid/stages";
-
-/** How far (in face units; a square is 5) the eyes move toward the pointer. */
-const REACH = 1.4;
+import { lookAt, restEyes } from "@/lib/grid/look";
 
 /** The strip's words for what just happened, read politely by screen readers. */
 function noteFor(p: Pipeline): string {
@@ -45,25 +43,9 @@ export function MeetGridLive() {
     const look = (x: number, y: number) => {
       if (still.matches) return;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        for (const f of faces) {
-          const r = f.getBoundingClientRect();
-          if (!r.width) continue;
-          const dx = x - (r.left + r.width / 2);
-          const dy = y - (r.top + r.height / 2);
-          const d = Math.hypot(dx, dy) || 1;
-          const k = Math.min(1, d / 260); // close to the face, the eyes move less
-          f.style.setProperty("--ex", `${((dx / d) * REACH * k).toFixed(2)}px`);
-          f.style.setProperty("--ey", `${((dy / d) * REACH * k).toFixed(2)}px`);
-        }
-      });
+      frame = requestAnimationFrame(() => lookAt(faces, x, y));
     };
-    const rest = () => {
-      for (const f of faces) {
-        f.style.removeProperty("--ex");
-        f.style.removeProperty("--ey");
-      }
-    };
+    const rest = () => restEyes(faces);
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "mouse") look(e.clientX, e.clientY);
     };

@@ -28,6 +28,8 @@ export function Experience() {
 
   const rowVars = (i: number): Vars => ({ "--L": lanes, "--d": delay(i) });
   const at = (k: number, color: string): Vars => ({ "--k": k, "--c": color });
+  // on its lane: placed by --k, and findable by lane (data-k) for the hover effect (components/fx/experience.ts)
+  const lane = (k: number, color: string) => ({ style: at(k, color), "data-k": k });
 
   const gutter = (children: ReactNode) => (
     <div aria-hidden="true" className="git-gutter">
@@ -39,7 +41,7 @@ export function Experience() {
       className="g-at g-line"
       data-from={mode === "head" ? "head" : undefined}
       data-to={mode === "node" ? "node" : undefined}
-      style={at(0, MAIN)}
+      {...lane(0, MAIN)}
     />
   );
 
@@ -62,19 +64,19 @@ export function Experience() {
           <>
             {main()}
             {row.through.map((t) => (
-              <span key={t.lane} className="g-at g-line" style={at(t.lane, laneColor(t.role))} />
+              <span key={t.lane} className="g-at g-line" {...lane(t.lane, laneColor(t.role))} />
             ))}
             {row.kind === "open" ? (
               <>
-                <span className="g-at g-line" data-from="mid" style={at(row.lane, color)} />
-                <span className="g-at g-node animate-pulse-dot rounded-pill" style={at(row.lane, color)} />
+                <span className="g-at g-line" data-from="mid" {...lane(row.lane, color)} />
+                <span className="g-at g-node animate-pulse-dot rounded-pill" {...lane(row.lane, color)} />
               </>
             ) : (
               <>
                 <svg className="g-curve" viewBox={`0 0 ${lanes * 100} 40`} preserveAspectRatio="none">
                   <path d={d} style={{ stroke: color }} pathLength={1} />
                 </svg>
-                <span className="g-at g-node" style={at(0, MAIN)} />
+                <span className="g-at g-node" {...lane(0, MAIN)} />
               </>
             )}
           </>,
@@ -91,7 +93,7 @@ export function Experience() {
       <li
         key={text}
         className="g-commit flex gap-2.5 text-[15px] leading-relaxed text-muted"
-        style={at(row.lane, color)}
+        {...lane(row.lane, color)}
       >
         <code className="shrink-0 pt-px font-mono text-xs text-accent">{commitId(text)}</code>
         <span>{text}</span>
@@ -103,9 +105,9 @@ export function Experience() {
           <>
             {main()}
             {row.through.map((t) => (
-              <span key={t.lane} className="g-at g-line" style={at(t.lane, laneColor(t.role))} />
+              <span key={t.lane} className="g-at g-line" {...lane(t.lane, laneColor(t.role))} />
             ))}
-            <span className="g-at g-line" style={at(row.lane, color)} />
+            <span className="g-at g-line" {...lane(row.lane, color)} />
           </>,
         )}
         <div className="git-body py-4 md:py-5">
@@ -154,7 +156,7 @@ export function Experience() {
       {gutter(
         <>
           {main(where === "head" ? "head" : "node")}
-          <span className="g-at g-node" data-hollow="" style={at(0, MAIN)} />
+          <span className="g-at g-node" data-hollow="" {...lane(0, MAIN)} />
         </>,
       )}
       <div className="git-body py-1.5">

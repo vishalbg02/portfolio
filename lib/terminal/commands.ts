@@ -17,6 +17,7 @@ export type TerminalAction =
   | { type: "copy"; text: string; label: string }
   | { type: "game"; name: "cosmostrike" }
   | { type: "intro" }
+  | { type: "cursor"; style: "classic" | "signature" }
   | { type: "ask"; question?: string }
   | { type: "clear" }
   | { type: "exit" };
@@ -285,6 +286,26 @@ const commands: Record<string, Command> = {
   intro: {
     summary: "replay the opening sequence",
     run: () => ({ lines: [out("waking GRID up again…", "muted")], action: { type: "intro" } }),
+  },
+  cursor: {
+    summary: "your pointer: classic or signature",
+    usage: "cursor classic | signature",
+    run: (args) => {
+      const style = args[0]?.toLowerCase();
+      if (style === "classic" || style === "signature")
+        return {
+          lines: [
+            out(
+              style === "classic"
+                ? "classic cursor on: your system pointer is back."
+                : "signature cursor on.",
+              "muted",
+            ),
+          ],
+          action: { type: "cursor", style },
+        };
+      return { lines: [out("usage: cursor classic | signature", "muted")] };
+    },
   },
   snake: {
     summary: "snake lives on the 404 page",

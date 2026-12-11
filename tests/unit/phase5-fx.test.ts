@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CURSOR_LABELS, snap } from "@/components/delight/ContextCursor";
+import { CURSOR_LABELS, snap } from "@/lib/cursor/geometry";
 import { wire } from "@/components/sections/StackExplorer";
 import { buttonClass } from "@/components/ui/Button";
 import { gridFor, noise } from "@/lib/fx/dissolve";

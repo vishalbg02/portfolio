@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
-import { ROWS, layoutText } from "@/lib/pixel/text";
+import { ROWS, layoutText, pixelLevel } from "@/lib/pixel/text";
 
-/** Only the two brightest levels, so the letters stand out from the dark squares behind them. */
-const level = (col: number, row: number) => 3 + ((col * 7 + row * 3) % 2);
+const level = pixelLevel;
 
 /**
  * A line of text in contribution squares (the pixel font in lib/pixel/text.ts), drawn at the width of its container:
@@ -53,6 +52,9 @@ export function PixelText({
       viewBox={`0 0 ${cols * pitch - gap} ${ROWS * pitch - gap}`}
       className={className}
       data-px-outline={outline ? "" : undefined}
+      data-px-text={text}
+      data-px-cell={cell}
+      data-px-gap={gap}
     >
       {grid ? <path d={grid} fill="var(--grid-0)" stroke="var(--grid-0)" {...round} /> : null}
       {outline ? <path d={lit[3] + lit[4]} fill="none" stroke="var(--grid-2)" strokeWidth={0.6} /> : null}

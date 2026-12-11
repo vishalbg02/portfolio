@@ -4,13 +4,60 @@
  *
  * The intro engine (public/intro, scripts/build-intro.mts) is not initial JS: the head script loads it only while the
  * intro plays. It has its own budget, reported separately: ≤ 9 KB gz for all its files.
+ *
+ * The pointer layer (docs/CURSOR.md) is not initial JS either: each piece is its own lazy chunk. Each is bundled here
+ * on its own (minified, React left out), which is the most its chunk can weigh: the signature cursor ≤ 3 KB gz, each
+ * section effect and the tap ripple ≤ 3 KB gz.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { build } from "esbuild";
 
 const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 170);
 const ENGINE_BUDGET_KB = 9;
+const LAZY_BUDGET_KB = 3;
+/** The pointer layer's lazy pieces, each its own chunk. */
+const LAZY: Record<string, string> = {
+  "signature cursor": "components/delight/SignatureCursor.tsx",
+  "eye follow": "components/delight/EyeFollow.tsx",
+  "tap ripple": "components/delight/TapRipple.tsx",
+  "effects host": "components/fx/SectionFxHost.tsx",
+  "fx: hero": "components/fx/hero.ts",
+  "fx: work": "components/fx/work.ts",
+  "fx: experience": "components/fx/experience.ts",
+  "fx: stack": "components/fx/stack.ts",
+  "fx: activity": "components/fx/activity.ts",
+  "fx: contact": "components/fx/contact.ts",
+  "fx: footer": "components/fx/footer.ts",
+};
+
+/** One lazy piece bundled alone (minified; React, Next and the dynamic imports' targets left out), gzipped, bytes. */
+async function lazySize(entry: string): Promise<number> {
+  const out = await build({
+    entryPoints: [entry],
+    bundle: true,
+    minify: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    jsx: "automatic",
+    logLevel: "silent",
+    external: ["react", "react/*", "react-dom", "next", "next/*"],
+    plugins: [
+      {
+        // the effects host's import()s are other chunks, measured on their own
+        name: "lazy-edges",
+        setup(b) {
+          b.onResolve({ filter: /^\.\/(hero|work|experience|stack|activity|contact|footer)$/ }, (a) =>
+            a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
+          );
+        },
+      },
+    ],
+  });
+  return gzipSync(out.outputFiles[0]!.contents).length;
+}
 const ROUTES: Record<string, string> = { "/": ".next/server/app/index.html" };
 
 export function scriptSources(html: string): string[] {
@@ -24,7 +71,7 @@ export function scriptSources(html: string): string[] {
   return [...srcs];
 }
 
-function main() {
+async function main() {
   let failed = false;
   for (const [route, htmlPath] of Object.entries(ROUTES)) {
     if (!existsSync(htmlPath)) {
@@ -66,8 +113,17 @@ function main() {
       failed = true;
     }
   }
+  console.log(`Pointer layer, lazy chunks (budget ${LAZY_BUDGET_KB} KB gz each):`);
+  for (const [name, entry] of Object.entries(LAZY)) {
+    const kb = (await lazySize(entry)) / 1024;
+    console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
+    if (kb > LAZY_BUDGET_KB) {
+      console.error(`✕ ${name} exceeds its ${LAZY_BUDGET_KB} KB budget.`);
+      failed = true;
+    }
+  }
   process.exit(failed ? 1 : 0);
 }
 
 const isMain = process.argv[1] && /check-bundle-size\.ts$/.test(process.argv[1]);
-if (isMain) main();
+if (isMain) void main();

@@ -133,3 +133,33 @@
     transition: none;
   }
 }
+
+/* The lane nearest the pointer lights up (components/fx/experience.ts sets data-hot): an accent overlay fades in over
+   its line and its commit dots. Opacity only, so nothing moves. */
+.g-line::after,
+.g-commit::after {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms linear;
+}
+.g-line::after {
+  inset: 0;
+}
+.g-commit::after {
+  top: 12px;
+  left: calc((var(--k) + 0.5) / var(--L) * var(--gutter) - var(--gutter) - var(--pad));
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+}
+.git[data-hot="0"] [data-k="0"]::after,
+.git[data-hot="1"] [data-k="1"]::after,
+.git[data-hot="2"] [data-k="2"]::after,
+.git[data-hot="3"] [data-k="3"]::after,
+.git[data-hot="4"] [data-k="4"]::after {
+  opacity: 0.6;
+}

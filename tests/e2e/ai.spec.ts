@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page, type Route } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { OFFLINE_ONLY, expect, externalServer, test } from "./fixtures";
 import { gotoHydrated, gotoReady, settleAnimations, ownClient } from "./helpers";
 
 const mockStatus = (page: Page) =>
@@ -116,6 +116,7 @@ test.describe("GRID: inline section (offline mode: the e2e server has no API key
   });
 
   test("the real server API keeps its promise: grounded, cited, and no AI claims", async ({ request }) => {
+    test.skip(externalServer, OFFLINE_ONLY);
     const res = await request.post("/api/chat", {
       data: { messages: [{ role: "user", content: "Which hackathons has he won?" }] },
       headers: { "x-forwarded-for": "10.50.0.1" },

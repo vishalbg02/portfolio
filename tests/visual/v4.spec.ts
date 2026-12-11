@@ -128,3 +128,45 @@ for (const size of SIZES) {
     }
   });
 }
+
+// V5 · Phase 3 (docs/CURSOR.md): the signature cursor bracketing a button, and LET'S BUILD back at rest after the
+// pointer has pushed its squares (the canvas gone, the SVG exactly as before). Desktop only: phones have neither.
+test.describe("@1440 pointer layer", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+
+  test.beforeEach(async ({ page }) => {
+    await status(page);
+    await page.addInitScript(() => {
+      sessionStorage.setItem("intro:v2", "1");
+      localStorage.setItem("intro:seen", String(Date.now()));
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+  });
+
+  test("cursor: brackets on a button", async ({ page }) => {
+    // the hero's trail lights squares wherever the pointer goes: hide it (a mask would cover the cursor too)
+    await page.addStyleTag({ content: '[data-testid="hero-trail"] { visibility: hidden !important; }' });
+    await page.mouse.move(300, 300);
+    await expect(page.getByTestId("signature-cursor")).toHaveCSS("opacity", "1");
+    const b = (await page.getByRole("link", { name: "View work" }).first().boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+    await expect(page.getByTestId("signature-cursor")).toHaveAttribute("data-state", "target");
+    await page.waitForTimeout(600); // the corners ease onto the edges
+    await expect(page).toHaveScreenshot("cursor-brackets-1440.png", {
+      clip: { x: b.x - 24, y: b.y - 24, width: b.width + 48, height: b.height + 48 },
+    });
+  });
+
+  test("effects at rest: LET'S BUILD after the pointer has passed", async ({ page }) => {
+    const banner = page.locator(".px-banner");
+    await banner.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200); // the Reveal lights the squares
+    const b = (await banner.boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.3, b.y + b.height / 2, { steps: 6 });
+    await expect(banner).toHaveAttribute("data-px-live", "");
+    await page.mouse.move(4, 4, { steps: 2 });
+    await expect(banner).not.toHaveAttribute("data-px-live", { timeout: 3000 });
+    await expect(banner).toHaveScreenshot("lets-build-rest-1440.png", { animations: "disabled" });
+  });
+});

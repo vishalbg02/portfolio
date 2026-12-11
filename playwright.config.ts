@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { HERMETIC_ENV } from "./tests/e2e/hermetic-env";
 
 const PORT = Number(process.env.PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
@@ -32,18 +33,6 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 60_000,
         // Hermetic: blank keys override anything in .env.local, so AI/email/GitHub run in their offline modes.
-        env: {
-          GEMINI_API_KEY: "",
-          GROQ_API_KEY: "",
-          TELEGRAM_BOT_TOKEN: "",
-          TELEGRAM_CHAT_ID: "",
-          TELEGRAM_WEBHOOK_SECRET: "",
-          LIVE_CHAT_SIGNING_SECRET: "",
-          CRON_SECRET: "",
-          RESEND_API_KEY: "",
-          GITHUB_TOKEN: "",
-          UPSTASH_REDIS_REST_URL: "",
-          UPSTASH_REDIS_REST_TOKEN: "",
-        },
+        env: { ...HERMETIC_ENV },
       },
 });

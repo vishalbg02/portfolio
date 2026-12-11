@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { gotoHydrated } from "./helpers";
 
-/** V3 · Phase 5: pixel-dissolve, square button fill, the context cursor, Contact (QR and vCard), Experience monograms. */
+/** V3 · Phase 5: pixel-dissolve, square button fill, Contact (QR and vCard), Experience monograms. */
 const mockStatus = (page: Page) =>
   page.route("**/api/status", (r) => r.fulfill({ json: { checkedAt: "", statuses: {} } }));
 
@@ -102,61 +102,7 @@ test.describe("buttons", () => {
   });
 });
 
-test.describe("context cursor", () => {
-  test("a small square follows the pointer on the 4 px grid and names what you are over: copy, ask, open, drag", async ({
-    page,
-  }) => {
-    await mockStatus(page);
-    await gotoHydrated(page, "/");
-    const cursor = page.getByTestId("context-cursor");
-    await page.mouse.move(300, 300);
-    await expect(cursor).toBeAttached();
-    await expect(cursor).toHaveCSS("opacity", "1");
-    await expect
-      .poll(() => cursor.evaluate((e) => (e as HTMLElement).style.transform))
-      .toMatch(/translate3d\(-?\d+px, -?\d+px, 0px?\)/);
-    const [x, y] = await cursor.evaluate((e) => {
-      const m = (e as HTMLElement).style.transform.match(/translate3d\((-?[\d.]+)px, (-?[\d.]+)px/)!;
-      return [Number(m[1]), Number(m[2])] as const;
-    });
-    expect((x + 4) % 4).toBe(0);
-    expect((y + 4) % 4).toBe(0);
-
-    await page.locator("#contact").scrollIntoViewIfNeeded();
-    const copy = page.getByRole("button", { name: /Email/ }).first();
-    const box = (await copy.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(cursor).toHaveAttribute("data-label", "copy");
-    await expect(cursor).toHaveText("copy");
-    expect(await page.evaluate(() => "cursorActive" in document.documentElement.dataset)).toBe(true);
-    await page.mouse.move(2, 2);
-    await expect(cursor).toHaveAttribute("data-label", "");
-    expect(await page.evaluate(() => "cursorActive" in document.documentElement.dataset)).toBe(false);
-
-    // over a text field it steps aside so the I-beam stays
-    const name = page.getByLabel("Name").first();
-    await name.scrollIntoViewIfNeeded();
-    const nb = (await name.boundingBox())!;
-    await page.mouse.move(nb.x + 20, nb.y + nb.height / 2);
-    await expect(cursor).toHaveAttribute("data-hidden", "true");
-  });
-
-  test("is not mounted for touch or for reduced motion (its code is never fetched)", async ({ browser }) => {
-    for (const opts of [
-      { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } },
-      { reducedMotion: "reduce" as const },
-    ]) {
-      const ctx = await browser.newContext(opts);
-      const page = await ctx.newPage();
-      await mockStatus(page);
-      await gotoHydrated(page, "/");
-      await page.mouse.move(300, 300);
-      await page.waitForTimeout(400);
-      await expect(page.getByTestId("context-cursor")).toHaveCount(0);
-      await ctx.close();
-    }
-  });
-});
+// the cursor's tests live in cursor.spec.ts (V5 replaced the context cursor with the signature cursor)
 
 test.describe("contact card", () => {
   test("serves a static vCard with only what the profile says, inline so a phone offers Add contact", async ({

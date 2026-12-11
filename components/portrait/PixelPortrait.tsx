@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import portrait from "@/generated/portrait.json";
 import { decodeGrid, type PixelGrid, type PortraitSize } from "@/lib/portrait/grid";
-import { REVEAL_MS, drawGrid, fitGrid, flipShown, levelColors, revealOrder } from "@/lib/portrait/canvas";
+import {
+  LEAN_EVENT,
+  REVEAL_MS,
+  drawGrid,
+  fitGrid,
+  flipShown,
+  levelColors,
+  revealOrder,
+} from "@/lib/portrait/canvas";
 
 const ENCODED = { 20: portrait.grids.s20, 36: portrait.grids.s36, 64: portrait.grids.s64 } as const;
 const grids = new Map<PortraitSize, PixelGrid>();
@@ -67,6 +75,8 @@ export default function PixelPortrait({
     raf: 0,
     photo: null as ImageBitmap | null,
     paint: null as (() => void) | null,
+    // where the pointer is (CSS px in the canvas), while the hero's section effect has it leaning; squares only
+    lean: null as { x: number; y: number } | null,
   });
 
   useEffect(() => {
@@ -96,14 +106,30 @@ export default function PixelPortrait({
         shown: state.progress > 0 ? (i) => flipShown(order[i]!, t) : undefined,
         under: state.progress > 0 ? state.photo : null,
         background,
+        lean: state.progress > 0 ? null : state.lean,
       });
     };
     state.paint();
+    // components/fx/hero.ts: lean toward the pointer (client x/y), or stand straight again (null)
+    let leanRaf = 0;
+    const onLean = (e: Event) => {
+      const at = (e as CustomEvent<{ x: number; y: number } | null>).detail;
+      const r = canvas.getBoundingClientRect();
+      state.lean = at ? { x: at.x - r.left, y: at.y - r.top } : null;
+      if (!leanRaf)
+        leanRaf = requestAnimationFrame(() => {
+          leanRaf = 0;
+          state.paint?.();
+        });
+    };
+    canvas.addEventListener(LEAN_EVENT, onLean);
     const mq = window.matchMedia(`(resolution: ${density}dppx)`);
     const onDensity = () => setDpr(window.devicePixelRatio || 1);
     mq.addEventListener("change", onDensity);
     return () => {
       mq.removeEventListener("change", onDensity);
+      canvas.removeEventListener(LEAN_EVENT, onLean);
+      cancelAnimationFrame(leanRaf);
       state.paint = null;
     };
   }, [size, width, height, dpr]);
