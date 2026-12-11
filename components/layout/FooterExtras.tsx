@@ -35,7 +35,7 @@ export function FooterExtras() {
           onClick={() => {
             if (!replayIntro()) toast.info("The intro stays off while your device asks for reduced motion.");
           }}
-          className="absolute -top-2 right-0 inline-flex min-h-8 items-center gap-1.5 rounded-sm px-1 font-mono text-xs text-muted transition-colors hover:text-text"
+          className="absolute -top-2 right-0 inline-flex min-h-8 items-center gap-1.5 rounded-sm px-1 font-mono text-xs text-muted transition-colors hover:text-text pointer-coarse:-top-3.5 pointer-coarse:min-h-11"
         >
           <span aria-hidden="true" className="text-accent">
             ▶
