@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-11T13:48:48.804Z",
+  "generatedAt": "2026-12-11T14:35:30.136Z",
   "url": "https://vishalbg.vercel.app/",
-  "commit": "c226c20",
-  "runUrl": "https://github.com/vishalbg02/portfolio/actions/runs/48795494150",
+  "commit": "a6a27b0",
+  "runUrl": "https://github.com/vishalbg02/portfolio/actions/runs/48803697225",
   "formFactor": "mobile",
   "runs": 3,
   "scores": {
-    "performance": 0.94,
+    "performance": 0.98,
     "accessibility": 1,
     "bestPractices": 1,
     "seo": 1
