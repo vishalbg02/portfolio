@@ -13,7 +13,10 @@ export type PaletteAction =
   | { type: "download"; href: string; filename?: string; event?: AnalyticsEvent }
   | { type: "tel"; href: string }
   | { type: "copy"; text: string; label: string; event?: AnalyticsEvent }
-  | { type: "event"; name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" };
+  | {
+      type: "event";
+      name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" | "toggle-cursor";
+    };
 
 export type PaletteItem = {
   id: string;
@@ -127,6 +130,13 @@ export function buildPaletteGroups(): PaletteGroup[] {
       label: "Replay intro",
       keywords: ["intro", "opening", "animation", "replay", "grid wakes up"],
       action: { type: "event", name: "replay-intro" },
+    } satisfies PaletteItem,
+    {
+      id: "act-cursor",
+      label: "Classic cursor / signature cursor",
+      hint: "toggle",
+      keywords: ["cursor", "pointer", "mouse", "classic", "system cursor", "accessibility"],
+      action: { type: "event", name: "toggle-cursor" },
     } satisfies PaletteItem,
     ...(shipped.resume
       ? [

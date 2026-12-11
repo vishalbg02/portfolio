@@ -271,9 +271,12 @@ html[data-grid-dock="open"] body {
 }
 
 /* ── Meet GRID (components/sections/MeetGrid.tsx) ──────────────────────────────────────────────── */
-/* the big face's eyes look toward the pointer: MeetGridLive sets --ex / --ey (in face units) */
+/* the faces' eyes look toward the pointer: MeetGridLive (the big face) and EyeFollow (the Omnibar and dock faces,
+   site-wide) set --ex / --ey (in face units) */
 .gf-live:not([data-state="thinking"]) rect[data-row="1"][data-on],
-.gf-live[data-state="thinking"] rect[data-row="0"][data-on~="thinking"] {
+.gf-live[data-state="thinking"] rect[data-row="0"][data-on~="thinking"],
+.gf[data-grid-face-home]:not([data-state="thinking"]) rect[data-row="1"][data-on],
+.omni-puck > .gf:not([data-state="thinking"]) rect[data-row="1"][data-on] {
   transform: translate(var(--ex, 0px), var(--ey, 0px));
   transition:
     transform var(--dur-1) var(--ease-out),

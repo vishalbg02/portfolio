@@ -83,6 +83,9 @@ type Placed = { id: string; x: number; y: number; width: number; tier: number; t
  * costs nothing while you read. Arrow keys, + / − and 0 do the same from the keyboard, and under reduced motion the
  * camera jumps instead of flying. Loaded only when the 3D view is switched on.
  */
+/** How far the block under the pointer rises, in blocks. */
+const RISE = 0.6;
+
 export default function CommitCity({
   weeks,
   pins,
@@ -119,6 +122,8 @@ export default function CommitCity({
     home: { ...HOME } as Camera,
     scale: 12,
     hover: null as CityBlock | null,
+    /** The hovered block rises: a mouse is pointing at it and motion is allowed. */
+    rise: false,
     placed: [] as Placed[],
     raf: 0,
     flight: 0,
@@ -169,9 +174,11 @@ export default function CommitCity({
     for (const side of slab.sides) poly(side.pts, shade(P.border, TONE[side.face.tone]), P.bg);
     poly(slab.top, P.bg, P.border, 1);
 
+    // the block under a mouse rises a little (the section effect, docs/CURSOR.md); not for touch or reduced motion
+    const risen = L.hover && L.rise ? { ...L.hover, z: L.hover.z + RISE } : null;
     const order = paintOrder(city.blocks, cam, grid);
     for (const idx of order) {
-      const b = city.blocks[idx]!;
+      const b = risen && city.blocks[idx] === L.hover ? risen : city.blocks[idx]!;
       const base = b.landmark ? (P.identity[b.landmark.color] ?? P.text) : P.levels[b.level]!;
       const { top, sides } = blockPolys(b, cam, view, grid, scale);
       for (const s of sides) poly(s.pts, shade(base, TONE[s.face.tone]), P.bg);
@@ -197,7 +204,7 @@ export default function CommitCity({
     }
 
     if (L.hover) {
-      const { top } = blockPolys(L.hover, cam, view, grid, scale);
+      const { top } = blockPolys(risen ?? L.hover, cam, view, grid, scale);
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = P.text;
       ctx.beginPath();
@@ -402,9 +409,11 @@ export default function CommitCity({
     el.style.visibility = "visible";
     el.style.transform = `translate(${Math.round(Math.min(x + 14, size.w - 230))}px, ${Math.round(Math.max(4, y - 34))}px)`;
   };
-  const setHover = (b: CityBlock | null) => {
-    if (live.current.hover === b) return;
+  const setHover = (b: CityBlock | null, mouse = false) => {
+    const rise = mouse && !reduced();
+    if (live.current.hover === b && live.current.rise === rise) return;
     live.current.hover = b;
+    live.current.rise = rise;
     schedule();
   };
 
@@ -474,7 +483,7 @@ export default function CommitCity({
             }
             if (e.pointerType !== "mouse") return;
             const b = pick(at.x, at.y);
-            setHover(b);
+            setHover(b, true);
             showTip(b, at.x, at.y);
           }}
           onPointerUp={(e) => {

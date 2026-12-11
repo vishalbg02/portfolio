@@ -1,6 +1,7 @@
 import { openChat } from "@/lib/grid/events";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
+import { setCursorStyle } from "@/lib/cursor/prefs";
 import { openCosmoStrike } from "@/lib/delight";
 import type { TerminalAction } from "@/lib/terminal/commands";
 import { replayIntro } from "@/lib/intro/replay";
@@ -52,6 +53,9 @@ export function performAction(action: TerminalAction, ctx: ActionContext): void 
     case "game":
       ctx.beforeOverlay?.();
       window.setTimeout(openCosmoStrike, 150);
+      break;
+    case "cursor":
+      setCursorStyle(action.style);
       break;
     case "intro":
       if (!replayIntro()) toast.info("The intro stays off while your device asks for reduced motion.");

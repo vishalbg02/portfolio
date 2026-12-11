@@ -24,9 +24,9 @@ The 2D calendar stays the default and the accessible data (monthly totals) is al
 
 Buttons (`components/ui/Button.tsx`, `styles/fx.css`) sweep a flat fill from left to right in five steps on hover and focus; the reduced-motion variant is the plain hover colour.
 
-## Context cursor
+## Cursor
 
-`components/delight/CursorHost.tsx` mounts `ContextCursor` only for a mouse or pen with hover and motion allowed. Mark an element with `data-cursor="open | play | drag | copy | ask"` and the square grows into that label over it (the native cursor is hidden only there). It steps aside over text fields.
+V5 replaced the context cursor with the signature cursor: see [CURSOR.md](CURSOR.md). `data-cursor="open | play | drag | copy | ask"` still names what an element does.
 
 ## Stack map
 
