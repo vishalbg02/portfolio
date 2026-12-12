@@ -51,8 +51,10 @@ export function getBaseMdxComponents() {
     blockquote: (p: ComponentProps<"blockquote">) => (
       <blockquote className={`${prose} my-6 border-l-2 border-accent pl-4 text-[17px] text-text`} {...p} />
     ),
+    // a code block can be wider than a phone: focusable, so a keyboard can scroll it (axe: scrollable-region-focusable)
     pre: (p: ComponentProps<"pre">) => (
       <pre
+        tabIndex={0}
         className="my-6 overflow-x-auto rounded-card border border-border bg-surface p-4 font-mono text-[13px] leading-relaxed text-text [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0"
         {...p}
       />

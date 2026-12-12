@@ -111,5 +111,8 @@ a blank box or a spinner.
 
 - Focus is one 2 px green ring with a 2 px offset.
 - Selection is `--grid-2` with `--text`.
-- The context cursor names what you are over.
+- The pointer (V5, [CURSOR.md](CURSOR.md)): on a mouse or pen, an 8 px square on the 4 px grid that snaps four bracket
+  corners to whatever you can press and becomes a caret the height of the line over reading text. It names a few
+  targets (open, play, drag, copy, ask) in a small chip. Text fields keep the native I-beam, embedded pages their own
+  cursor; "Classic cursor" brings the system arrow back, and touch, reduced motion and forced colours never get it.
 - Touch targets are at least 44 px on coarse pointers.

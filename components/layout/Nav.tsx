@@ -51,12 +51,12 @@ export async function Nav() {
               key={link.href}
               href={link.href}
               prefetch={link.href.startsWith("/#") ? false : undefined}
-              className="rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text"
+              className="inline-flex items-center rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text pointer-coarse:min-h-11"
             >
               {link.label}
             </Link>
           ))}
-          <RecruiterToggle className="hidden rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text lg:block" />
+          <RecruiterToggle className="hidden items-center rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text lg:inline-flex pointer-coarse:min-h-11" />
         </nav>
         <div className="flex items-center gap-2">
           <PaletteButton />

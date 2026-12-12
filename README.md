@@ -81,7 +81,9 @@ The full V3 write-up (before/after, numbers, environment variables, what still n
 
 ## What V5 added
 
-V5 ("It's me") puts Vishal himself on the site. It ships in phases; this list grows as each one merges.
+V5 ("It's me") puts Vishal himself on the site: his portrait made of contribution squares, an entrance that boots into
+him, a pointer that belongs to the site, and products a visitor can use from the page. The full report, with numbers and
+before/after pictures, is [docs/V5-REPORT.md](docs/V5-REPORT.md).
 
 - **Pixel portrait** (Phase 1, [docs/PORTRAIT.md](docs/PORTRAIT.md)): Vishal's photo redrawn as contribution squares by
   `pnpm portrait` (run locally; the original photo is never committed). It is in the hero's `whoami` card (hover, focus
@@ -90,6 +92,24 @@ V5 ("It's me") puts Vishal himself on the site. It ships in phases; this list gr
   HTML and never becomes the Largest Contentful Paint.
 - **GRID reads from the top**: an answer taller than the chat (the brief, a job match) now holds at the visitor's
   question instead of jumping to its end.
+- **The opening sequence** (Phase 2, [docs/INTRO.md](docs/INTRO.md)): a first visit to the home page boots (real
+  project count, live status, contribution total), rains the real contribution year, builds the portrait from those
+  squares, turns into GRID's face and hands over to the hero: 5.6 s on a desktop, 4.8 s on a phone, skipped by any input,
+  replayable from the footer, the palette or the terminal. A return visit within 30 days gets a 1 s version. It is drawn
+  by a lazy engine (7 KB gz) in a worker, decided before paint by an inline head script, and never plays for recruiters,
+  shared links, reduced motion, Save-Data or inner pages.
+- **The pointer layer** (Phase 3, [docs/CURSOR.md](docs/CURSOR.md)): a bracket cursor that snaps to what you can press
+  and becomes a caret over text (the native I-beam in every text field; "Classic cursor" in the palette or terminal,
+  remembered), GRID's eyes that follow the pointer, one quiet effect per section (the Work frame tilts, the Experience
+  lane lights, Stack wires bend, Activity squares ripple, LET'S BUILD and the footer wordmark push their squares), and
+  a square ripple for taps on touch screens. Each piece is its own lazy chunk (≤ 3 KB gz), none can take a click or move
+  the layout, and all are off for reduced motion.
+- **Live products** (Phase 4, [docs/MEDIA.md](docs/MEDIA.md)): Golden Verdict's **Try it live** opens the real site in a
+  phone- or desktop-sized window (it cannot be framed; [docs/EMBEDDING-GOLDEN-VERDICT.md](docs/EMBEDDING-GOLDEN-VERDICT.md));
+  the CHRIST Virtual Tour runs live in its scene on a desktop, under a shield that keeps the page scrolling, and is
+  removed when you move on; Talnio's case study has a QR code to install it from a desktop; and LanSymphony's first beat
+  is its protocol to play with: drag the peers together and watch discovery on UDP 9998, the same key on both sides
+  (PBKDF2, no exchange) and a Fernet token crossing on TCP 9999.
 
 ## What V4 added
 
