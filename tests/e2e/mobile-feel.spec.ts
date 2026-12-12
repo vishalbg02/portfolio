@@ -81,9 +81,10 @@ const smallTargets = (page: Page) =>
 
 test.beforeEach(async ({ context }) => ownClient(context));
 
-for (const width of [360, 390, 430]) {
-  test.describe(`@${width}px phone`, () => {
-    test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+// V5 · Phase 5: the tablet too (a touch screen, so the same 44 px rule)
+for (const width of [360, 390, 430, 768]) {
+  test.describe(`@${width}px ${width < 600 ? "phone" : "tablet"}`, () => {
+    test.use({ viewport: { width, height: width < 600 ? 844 : 1024 }, isMobile: true, hasTouch: true });
 
     for (const route of ROUTES) {
       test(`${route}: 44 px tap targets, no sideways scroll`, async ({ page }) => {

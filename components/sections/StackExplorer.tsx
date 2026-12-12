@@ -256,7 +256,7 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
         onClick={() => pinNode(n.id)}
         className={cn(
           "inline-flex items-center gap-2 rounded-sm border text-left font-mono text-xs transition-colors",
-          kind === "node" ? "min-h-14 w-full px-3.5" : "min-h-11 px-3 md:min-h-9",
+          kind === "node" ? "min-h-14 w-full px-3.5" : "min-h-11 px-3 md:pointer-fine:min-h-9",
           on ? "border-accent bg-grid-1/40 text-text" : "border-border-2 text-text hover:border-accent",
         )}
       >

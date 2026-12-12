@@ -170,3 +170,108 @@ test.describe("@1440 pointer layer", () => {
     await expect(banner).toHaveScreenshot("lets-build-rest-1440.png", { animations: "disabled" });
   });
 });
+
+// V5 · Phase 5: the pieces the page shots leave out. The hero shot masks every canvas, so the whoami card's pixel
+// portrait (and the photo it reveals) get their own baselines; and LanSymphony's protocol simulation, connected.
+for (const size of SIZES) {
+  test.describe(`@${size.name} whoami card`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.isMobile,
+      hasTouch: size.isMobile,
+      reducedMotion: "reduce",
+    });
+
+    test("the pixel portrait", async ({ page }) => {
+      await status(page);
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const card = page.getByTestId("whoami-card");
+      const canvas = page.locator("[data-whoami-portrait] canvas");
+      await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
+      // the phone's dock is fixed to the bottom of the screen, over the card: leave it out of the picture
+      await page.addStyleTag({ content: "nav[aria-label='Quick links'] { visibility: hidden !important; }" });
+      await page.mouse.move(0, 0);
+      await expect(card).toHaveScreenshot(`whoami-pixel-${size.name}.png`, {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.01,
+        mask: [card.locator("[data-visual-mask]"), card.getByRole("status")],
+      });
+    });
+  });
+}
+
+test.describe("@1440 V5 reveal and products", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("whoami card: the photo, pinned", async ({ page }) => {
+    let photoLoaded = false;
+    page.on("response", (r) => {
+      if (/\/media\/portrait\/photo-\dx\.(avif|webp)$/.test(r.url()) && r.ok()) photoLoaded = true;
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await status(page);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const portrait = page.locator("[data-whoami-portrait]");
+    await expect
+      .poll(() => portrait.locator("canvas").evaluate((c: HTMLCanvasElement) => c.width !== 300))
+      .toBe(true);
+    await portrait.click();
+    await expect(portrait).toHaveAttribute("data-revealed", "true");
+    // the photo is drawn into the canvas (no <img>), and may have been fetched early, at idle: wait until it arrived
+    await expect.poll(() => photoLoaded).toBe(true);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400); // the squares have flipped away
+    await expect(page.getByTestId("whoami-card")).toHaveScreenshot("whoami-photo-1440.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.01,
+      mask: [page.getByTestId("whoami-card").getByRole("status")],
+    });
+  });
+
+  test("LanSymphony: the simulation, both pairs connected", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await status(page);
+    await page.addInitScript(() => {
+      sessionStorage.setItem("intro:v2", "1");
+      localStorage.setItem("intro:seen", String(Date.now()));
+      localStorage.setItem("cursor:v1", "classic");
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const y = await page.evaluate(() => {
+      const pin = document.querySelector(".work-pin")!;
+      const stick = document.querySelector(".work-stick")!;
+      return (
+        pin.getBoundingClientRect().top +
+        window.scrollY -
+        56 +
+        (2.5 / 4) * (pin.clientHeight - stick.clientHeight)
+      );
+    });
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await expect(page.locator(".scene[data-active]")).toHaveAttribute("data-project", "lansymphony", {
+      timeout: 8000,
+    });
+    // hold the beats (they advance by themselves once the pointer leaves the media)
+    await page.getByRole("button", { name: "Pause the screens" }).click();
+    const sim = page.locator(".scene[data-active] .beat[data-active] [data-lan-sim]");
+    await expect(sim).toBeVisible({ timeout: 8000 });
+    await sim.getByRole("button", { name: "Connect A and B" }).click();
+    await sim.getByRole("button", { name: "Connect C and D" }).click();
+    await expect(sim).toHaveAttribute("data-links", "AB CD");
+    await page.mouse.move(4, 4);
+    await page.waitForTimeout(300);
+    // the rings and packets loop: stop them at their first frame. Not `animations: "disabled"`: that finishes the
+    // beat's tick too, whose end moves the stage on to the next beat. A clip, not an element shot: that would scroll the
+    // element into view, and on the pinned stage scrolling changes the scene.
+    await page.addStyleTag({ content: ".lan-ring, .lan-packet-body { animation: none !important; }" });
+    const b = (await sim.boundingBox())!;
+    await expect(page).toHaveScreenshot("lansim-connected-1440.png", {
+      animations: "allow",
+      maxDiffPixelRatio: 0.01,
+      clip: { x: b.x, y: b.y, width: b.width, height: b.height },
+    });
+  });
+});
