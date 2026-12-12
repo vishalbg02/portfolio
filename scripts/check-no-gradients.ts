@@ -1,7 +1,3 @@
-/**
- * Design rule guard: NO GRADIENTS anywhere (CSS, Tailwind classes, SVG, canvas).
- * Run via `pnpm check:gradients` (part of `pnpm lint`). Exits 1 on any match.
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
 
@@ -18,6 +14,10 @@ const RULES: Array<{ name: string; re: RegExp }> = [
 const SCAN_DIRS = ["app", "components", "content", "lib", "styles", "public", "hooks"];
 const EXTENSIONS = new Set([".css", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".mdx", ".svg", ".html"]);
 const IGNORE = new Set(["node_modules", ".next", ".git", "generated"]);
+export const GRADIENT_HOMES = ["styles/tokens.css", "styles/cinema.css", "lib/cinema/", "components/cinema/"];
+
+export const isGradientHome = (file: string) =>
+  GRADIENT_HOMES.some((home) => file === home || file.startsWith(home));
 
 export function findGradients(content: string, file = "<input>"): GradientMatch[] {
   const matches: GradientMatch[] = [];
@@ -52,6 +52,7 @@ export function scan(root: string): GradientMatch[] {
   for (const dir of SCAN_DIRS) {
     for (const file of walk(join(root, dir))) {
       const rel = relative(root, file).split(sep).join("/");
+      if (isGradientHome(rel)) continue;
       results.push(...findGradients(readFileSync(file, "utf8"), rel));
     }
   }
@@ -62,9 +63,11 @@ const isMain = process.argv[1] && /check-no-gradients\.ts$/.test(process.argv[1]
 if (isMain) {
   const matches = scan(process.cwd());
   if (matches.length > 0) {
-    console.error(`✕ Gradients are not allowed (design rule §2). Found ${matches.length}:`);
+    console.error(
+      `✕ Gradients live only in ${GRADIENT_HOMES.join(", ")}. Found ${matches.length} elsewhere:`,
+    );
     for (const m of matches) console.error(`  ${m.file}:${m.line}  [${m.rule}]  ${m.text}`);
     process.exit(1);
   }
-  console.log("✓ No gradients found.");
+  console.log("✓ Gradients only in their homes.");
 }

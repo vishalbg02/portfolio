@@ -4,7 +4,7 @@ import { StackLoader } from "./StackLoader";
 
 export function Stack() {
   return (
-    <section id="stack" aria-labelledby="stack-label" className="container-page section-y">
+    <section id="stack" data-scene="stack" aria-labelledby="stack-label" className="container-page section-y">
       <SectionHeader
         chapter={3}
         prefix="[ ]"

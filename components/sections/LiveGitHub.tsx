@@ -43,7 +43,12 @@ export async function LiveGitHub() {
   } active days · longest streak ${longest} ${longest === 1 ? "day" : "days"}`;
 
   return (
-    <section id="github" aria-labelledby="github-label" className="container-page section-y">
+    <section
+      id="github"
+      data-scene="github"
+      aria-labelledby="github-label"
+      className="container-page section-y"
+    >
       <SectionHeader
         chapter={4}
         prefix=">_"

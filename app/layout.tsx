@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import { MobileDock } from "@/components/layout/MobileDock";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -12,12 +12,12 @@ import { ProofHost } from "@/components/ProofHost";
 import { IdleHosts } from "@/components/layout/IdleHosts";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { INTRO_SCRIPT } from "@/lib/intro/script";
+import { PREFS_SCRIPT } from "@/lib/prefs";
+import { CinemaLoader } from "@/components/cinema/CinemaLoader";
 import { baseMetadata } from "@/lib/seo/metadata";
 import "./globals.css";
 
-// Self-hosted at build time by next/font (no runtime request to Google), Latin subset only.
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
-// Mono is used for small labels, never the LCP element — don't let it compete with the preload.
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
@@ -25,10 +25,18 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display-face",
+  display: "swap",
+  weight: "variable",
+  adjustFontFallback: true,
+});
+
 export const metadata: Metadata = baseMetadata;
 
 export const viewport: Viewport = {
-  themeColor: "#0d1117",
+  themeColor: "#05070a",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -36,14 +44,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: the head script sets data-intro on <html> before React hydrates (Next's
-    // "preventing flash before hydration" pattern); nothing else on <html> differs.
-    <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en-IN"
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable}`}
+      data-theme="dark"
+      suppressHydrationWarning
+    >
       <head>
-        {/* Decides, before the first paint, whether the opening sequence plays (lib/intro/script.ts, docs/INTRO.md). */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-20">
+        <div className="backdrop" aria-hidden="true" />
+        <div className="scroll-progress" aria-hidden="true" />
         <SkipLink />
         <Nav />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
@@ -58,6 +71,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ToastHost />
         <ClickTracker />
         <VercelAnalytics />
+        <CinemaLoader />
+        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );

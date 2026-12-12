@@ -9,7 +9,7 @@ import { WorkShowcase } from "@/components/work/stage/WorkShowcase";
  */
 export function SelectedWork() {
   return (
-    <section id="work" aria-labelledby="work-label" className="container-page section-y">
+    <section id="work" data-scene="work" aria-labelledby="work-label" className="container-page section-y">
       <SectionHeader
         chapter={1}
         prefix="{ }"

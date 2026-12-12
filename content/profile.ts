@@ -55,7 +55,7 @@ const data = {
 
   experience: [
     {
-      role: "Full-Stack Developer",
+      role: "Freelance Full-Stack Developer",
       company: "Golden Verdict, Bengaluru",
       short: "Golden Verdict",
       period: "Jan 2026 – May 2026",

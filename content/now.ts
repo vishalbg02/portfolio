@@ -13,7 +13,7 @@ export const now = {
   updatedAt: "2026-10-06",
   // Shown only while a role is marked current in profile.ts (the Social Agent internship ended Mar 2026).
   working: ws.currentRole
-    ? `${ws.freelance ? "Freelance " : ""}${ws.currentRole.role} at ${ws.currentRole.company.split(",")[0]} (${ws.currentRole.period}).`
+    ? `${ws.currentRole.role} at ${ws.currentRole.company.split(",")[0]} (${ws.currentRole.period}).`
     : null,
   studying: mca ? `${mca.degree} at ${mca.school}, ${mca.period}.` : null,
   building:

@@ -365,13 +365,16 @@ test.describe("the opening sequence", () => {
     await expect(page.getByTestId("boot-line")).toHaveCount(0);
   });
 
-  test("GRID greets once, after the full intro, by its new home, and the chips work", async ({ page }) => {
+  test("GRID greets once, after the full intro and an idle pause, and the chips work", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await status(page);
     await page.goto("/");
     const hello = page.locator("[data-intro-greeting]");
     await expect(hello).toHaveCount(0);
-    await expect(hello).toBeVisible({ timeout: 8000 });
+    await expect.poll(() => state(page), { timeout: 8000 }).toBe("ended");
+    await page.waitForTimeout(3000);
+    await expect(hello).toHaveCount(0);
+    await expect(hello).toBeVisible({ timeout: 9000 });
     expect(await state(page)).toBe("ended");
     await expect(hello).toContainText("Hi, I'm GRID, Vishal's AI.");
     await hello.getByRole("button", { name: "Ask GRID" }).click();

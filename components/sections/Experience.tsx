@@ -174,7 +174,12 @@ export function Experience() {
   );
 
   return (
-    <section id="experience" aria-labelledby="exp-label" className="container-page section-y">
+    <section
+      id="experience"
+      data-scene="experience"
+      aria-labelledby="exp-label"
+      className="container-page section-y"
+    >
       <SectionHeader
         chapter={2}
         prefix="//"

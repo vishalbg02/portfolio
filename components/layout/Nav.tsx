@@ -10,6 +10,7 @@ import { MobileMenu } from "./MobileMenu";
 import { NavPath } from "./NavPath";
 import { PaletteButton } from "./PaletteButton";
 import { RecruiterToggle } from "./RecruiterToggle";
+import { SettingsMenu } from "@/components/settings/SettingsMenu";
 
 /** The latest GitHub activity for the ticker. Never fails the page: no data, no ticker. */
 async function latestActivity() {
@@ -59,6 +60,7 @@ export async function Nav() {
           <RecruiterToggle className="hidden items-center rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text lg:inline-flex pointer-coarse:min-h-11" />
         </nav>
         <div className="flex items-center gap-2">
+          <SettingsMenu />
           <PaletteButton />
           <a
             href={resumeHref}

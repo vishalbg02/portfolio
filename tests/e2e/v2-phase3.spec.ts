@@ -29,7 +29,7 @@ test.describe("experience as a git history", () => {
     // role headings, newest first, each with its period
     const roles = await list.getByRole("heading", { level: 3 }).allTextContents();
     expect(roles).toEqual([
-      "Full-Stack Developer",
+      "Freelance Full-Stack Developer",
       "Full-Stack & App Developer Intern",
       "Backend Developer Intern",
     ]);

@@ -26,6 +26,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
+      data-scene="hero"
       className="relative flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-hidden"
     >
       <TrailLoader />
