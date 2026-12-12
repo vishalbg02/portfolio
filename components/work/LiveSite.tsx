@@ -5,12 +5,15 @@ import { StatusBadge } from "@/components/work/StatusBadge";
 import { track } from "@/lib/analytics";
 import { embedFor } from "@/lib/security/embeds";
 import { useStatuses } from "@/lib/status/store";
+import { TryLive, TryLiveHint } from "@/components/work/TryLive";
+import { onTryLiveClick } from "@/lib/work/try-live";
 
 /**
  * A project's real, running site, the same way for every project:
  * - the site allows framing (`/api/status` reads its headers: `embeddable`) and its origin is in lib/security/embeds.ts:
  *   "Launch live site" loads it in a sandboxed frame, only after the click, with full screen and "Open in new tab";
- * - it does not (Golden Verdict today): its real captures (`children`) and a prominent "Visit live site" link;
+ * - it does not (Golden Verdict today): its real captures (`children`), "Try it live" (the real site in a sized window
+ *   of its own: lib/work/try-live.ts) and a plain "Visit live site" link;
  * - it is down: the captures and an "offline right now" note. Never a frame the browser would refuse.
  */
 export function LiveSite({
@@ -52,6 +55,9 @@ export function LiveSite({
 
   return (
     <figure
+      onClick={(e) => {
+        onTryLiveClick(e.target, (project, size) => track("try_live", { project, size }));
+      }}
       data-live={slug}
       data-live-site={canEmbed ? "embeddable" : offline ? "offline" : "captures"}
       className="my-8 rounded-card border border-border bg-surface p-3 sm:p-4"
@@ -141,10 +147,23 @@ export function LiveSite({
                       Visit live site <span aria-hidden="true">↗</span>
                       <span className="sr-only"> ({name}, opens in a new tab)</span>
                     </a>
-                    <p className="font-mono text-[11px] text-muted">
-                      {offline
-                        ? "Offline right now: these are real captures."
-                        : "Real captures of the public site."}
+                    {offline ? null : (
+                      <TryLive
+                        project={slug}
+                        url={src}
+                        name={name}
+                        hintId={`live-${slug}-try`}
+                        ownHint={false}
+                      />
+                    )}
+                    <p className="basis-full text-center font-mono text-[11px] text-muted">
+                      {offline ? (
+                        "Offline right now: these are real captures."
+                      ) : (
+                        <>
+                          Real captures of the public site. <TryLiveHint id={`live-${slug}-try`} />
+                        </>
+                      )}
                     </p>
                   </>
                 )}

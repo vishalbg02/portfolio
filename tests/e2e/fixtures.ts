@@ -9,6 +9,14 @@ import { test as base, expect } from "@playwright/test";
 export const test = base.extend<{ intro: boolean }>({
   intro: [false, { option: true }],
   context: async ({ context, intro }, use) => {
+    // the live sites a frame or "Try it live" may open are stubs here: no test loads the real Golden Verdict or tour
+    // (a test's own page.route for them takes precedence)
+    await context.route(/^https:\/\/(virtual-tour-opal\.vercel\.app|(www\.)?goldenverdict\.com)\//, (r) =>
+      r.fulfill({
+        contentType: "text/html",
+        body: "<!doctype html><title>live site stub</title><p>stub</p>",
+      }),
+    );
     if (!intro)
       await context.addInitScript(() => {
         try {

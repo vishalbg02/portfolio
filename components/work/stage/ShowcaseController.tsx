@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import { identityBg } from "../identity";
 import { play } from "@/lib/sound";
 import { useStatuses } from "@/lib/status/store";
+import { onTryLiveClick } from "@/lib/work/try-live";
 
 const MediaViewer = dynamic(() => import("./MediaViewer").then((m) => m.MediaViewer), { ssr: false });
 
@@ -23,6 +24,13 @@ export type SceneInfo = {
 const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 /** Re-checks whether the beats should hold (e.g. the full-screen viewer opened or closed). */
 const HOLD_EVENT = "work:hold";
+/** A site's framing status changed (data-embeddable): the active scene may now load it. */
+const LIVE_EVENT = "work:live";
+/**
+ * Projects whose live site loads by itself when its scene is active on a desktop (no click): the Virtual Tour, and
+ * Golden Verdict the day its site allows framing (until then it never gets data-embeddable, and "Try it live" stays).
+ */
+const AUTO_LIVE = new Set(["virtual-tour", "golden-verdict"]);
 const DECK = "(max-width: 1023.98px)";
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -98,6 +106,53 @@ export function ShowcaseController({
       });
     };
 
+    /**
+     * The Virtual Tour's real site loads by itself while its scene is active on a desktop (pinned, so ≥ 1024 px with
+     * motion allowed), unless the visitor asked to save data; it is removed again (page, memory, connections) as soon
+     * as the scene is left. Any live frame of a scene that is not active goes the same way.
+     */
+    let liveMod: Promise<typeof import("@/lib/work/live-embed")> | null = null;
+    const syncLive = () => {
+      const save =
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+      sceneEls.forEach((card, k) => {
+        const slot = [...card.querySelectorAll<HTMLElement>("[data-live-slot]")].find(
+          (s) => s.parentElement!.offsetParent !== null,
+        );
+        const loaded = card.querySelector("[data-live-slot] iframe") !== null;
+        const want =
+          k === scene &&
+          onScreen &&
+          pinnedMq.matches &&
+          !save &&
+          AUTO_LIVE.has(card.dataset.project ?? "") &&
+          card.dataset.embeddable === "true" &&
+          slot !== undefined;
+        if (!want && !loaded) return;
+        liveMod ??= import("@/lib/work/live-embed");
+        void liveMod.then(({ launchLiveEmbed, unloadLiveEmbed }) => {
+          if (want && slot) {
+            const btn = card.querySelector<HTMLElement>("[data-live-launch]");
+            if (
+              btn &&
+              launchLiveEmbed(
+                slot,
+                btn.dataset.liveLaunch!,
+                btn.dataset.liveTitle ?? "The live site",
+                slot.dataset.liveChip,
+              )
+            ) {
+              card.dataset.liveAuto = "";
+            }
+          } else if (k !== scene || !onScreen || !pinnedMq.matches) {
+            card.querySelectorAll<HTMLElement>("[data-live-slot]").forEach(unloadLiveEmbed);
+            delete card.dataset.liveAuto;
+          }
+          updateHold();
+        });
+      });
+    };
+
     const setBeat = (i: number, j: number) => {
       const card = sceneEls[i];
       if (!card) return;
@@ -120,6 +175,7 @@ export function ShowcaseController({
       });
       setActive(i);
       syncClips();
+      syncLive();
       // what is on screen changed without a scroll: the Omnibar checks it is not now over a control
       // (LAYOUT_EVENT in lib/grid/overlap.ts, written out here: importing that module splits a shared chunk into the
       // home page's critical path, which costs simulated LCP)
@@ -245,6 +301,9 @@ export function ShowcaseController({
         return;
       }
 
+      // "Try it live": the pop-up must open inside this click
+      if (onTryLiveClick(t, (project, size) => track("try_live", { project, size }))) return;
+
       const live = t.closest<HTMLElement>("[data-live-launch]");
       if (live) {
         const card = live.closest<HTMLElement>(".scene")!;
@@ -280,6 +339,14 @@ export function ShowcaseController({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape") {
+        const shield = el.querySelector<HTMLElement>("[data-live-shield][hidden]");
+        if (shield) {
+          shield.hidden = false;
+          shield.focus();
+          return;
+        }
+      }
       const n = scenes.length;
       if (/^[1-9]$/.test(e.key) && Number(e.key) <= n && e.target === stage) {
         e.preventDefault();
@@ -319,6 +386,7 @@ export function ShowcaseController({
     el.addEventListener("animationend", onTickEnd);
     window.addEventListener(WORK_GO_EVENT, onWorkGo);
     window.addEventListener(HOLD_EVENT, updateHold);
+    window.addEventListener(LIVE_EVENT, syncLive);
     document.addEventListener("visibilitychange", updateHold);
     // GRID's panel and the tour mark <html>; dialogs (Radix, the terminal, the viewer) are added to <body>
     const holdMo = new MutationObserver(updateHold);
@@ -343,6 +411,7 @@ export function ShowcaseController({
         listen(onScreen && pinnedMq.matches);
         if (onScreen) onScroll();
         syncClips();
+        syncLive();
         updateHold();
       },
       { rootMargin: "200px 0px" },
@@ -397,6 +466,7 @@ export function ShowcaseController({
       listen(onScreen && pinnedMq.matches);
       if (pinnedMq.matches) onScroll();
       syncClips();
+      syncLive();
     };
     pinnedMq.addEventListener("change", onMode);
     deckMq.addEventListener("change", onMode);
@@ -410,6 +480,7 @@ export function ShowcaseController({
       el.removeEventListener("animationend", onTickEnd);
       window.removeEventListener(WORK_GO_EVENT, onWorkGo);
       window.removeEventListener(HOLD_EVENT, updateHold);
+      window.removeEventListener(LIVE_EVENT, syncLive);
       document.removeEventListener("visibilitychange", updateHold);
       holdMo.disconnect();
       nearIo.disconnect();
@@ -422,6 +493,7 @@ export function ShowcaseController({
       reduceMq.removeEventListener("change", onMode);
       window.removeEventListener("resize", syncClips);
       el.querySelectorAll("video").forEach((v) => v.pause());
+      el.querySelectorAll("[data-live-slot] iframe, [data-live-shield]").forEach((n) => n.remove());
     };
   }, [scenes, viewer]);
 
@@ -438,6 +510,7 @@ export function ShowcaseController({
       if (st?.embeddable === true && st.state !== "offline") card.dataset.embeddable = "true";
       else delete card.dataset.embeddable;
     });
+    window.dispatchEvent(new Event(LIVE_EVENT));
   }, [statuses]);
 
   const close = useCallback(() => {
