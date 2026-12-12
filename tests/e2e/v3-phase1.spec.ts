@@ -194,7 +194,7 @@ test.describe("pinned stage (desktop 1440)", () => {
     await expect(open).toBeFocused();
   });
 
-  test("Virtual Tour: nothing from its origin until Launch live site, then one sandboxed iframe in place", async ({
+  test("Virtual Tour: nothing from its origin until its scene is active, then one sandboxed iframe in place, by itself (V5)", async ({
     page,
   }) => {
     await mockStatus(page);
@@ -206,15 +206,17 @@ test.describe("pinned stage (desktop 1440)", () => {
       r.fulfill({ contentType: "text/html", body: "<title>tour</title><h1>tour</h1>" }),
     );
     await gotoReady(page, "/");
+    await toBeat(page, 2, 0);
+    await page.waitForTimeout(500);
+    expect(requested).toEqual([]);
     await toBeat(page, 3, 0);
     await expect(activeScene(page)).toHaveAttribute("data-project", "virtual-tour", { timeout: 8000 });
-    expect(requested).toEqual([]);
-    await activeScene(page)
-      .getByRole("button", { name: /Launch live site/ })
-      .click();
     const frame = activeScene(page).locator("iframe");
     await expect(frame).toHaveCount(1);
-    await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock");
+    await expect(frame).toHaveAttribute(
+      "sandbox",
+      "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox",
+    );
     await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
     await expect(frame).toHaveAttribute("src", "https://virtual-tour-opal.vercel.app");
     await expect.poll(() => requested.length).toBeGreaterThan(0);

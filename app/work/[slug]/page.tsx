@@ -9,6 +9,7 @@ import { Chip } from "@/components/ui/Chip";
 import { getMdxComponents } from "@/components/mdx/components";
 import { identityBg } from "@/components/work/identity";
 import { ProjectStatus } from "@/components/work/ProjectStatus";
+import { StoreQR } from "@/components/work/StoreQR";
 import { Gallery } from "@/components/work/stage/Gallery";
 import { SceneHero } from "@/components/work/stage/SceneHero";
 import { getAdjacentProjects, getAllCaseStudySlugs, getCaseStudy } from "@/lib/content/work";
@@ -93,17 +94,17 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                 Live site <span aria-hidden="true">↗</span>
               </ButtonLink>
             ) : null}
-            {project.store ? (
-              <ButtonLink href={project.store} external variant="solid" size="sm">
-                Google Play <span aria-hidden="true">↗</span>
-              </ButtonLink>
-            ) : null}
             {project.repo ? (
               <ButtonLink href={project.repo} external variant="ghost" size="sm">
                 Code <span aria-hidden="true">↗</span>
               </ButtonLink>
             ) : null}
           </div>
+          {project.store ? (
+            <div className="mt-5">
+              <StoreQR url={project.store} name={project.name} />
+            </div>
+          ) : null}
 
           <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
             {project.stack.map((s) => (

@@ -44,6 +44,7 @@ export type AnalyticsEvent =
   | "intro_completed"
   | "intro_replay"
   | "cursor_classic"
+  | "try_live"
   | "intro_greeting_click"
   | "portrait_reveal";
 

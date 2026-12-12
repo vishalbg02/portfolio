@@ -30,6 +30,8 @@ const LAZY: Record<string, string> = {
   "fx: activity": "components/fx/activity.ts",
   "fx: contact": "components/fx/contact.ts",
   "fx: footer": "components/fx/footer.ts",
+  // V5 phase 4: LanSymphony's protocol to play with, loaded when its scene is near
+  "LanSymphony sim": "components/work/stage/illustrations/LanSim.tsx",
 };
 
 /** One lazy piece bundled alone (minified; React, Next and the dynamic imports' targets left out), gzipped, bytes. */
@@ -113,7 +115,7 @@ async function main() {
       failed = true;
     }
   }
-  console.log(`Pointer layer, lazy chunks (budget ${LAZY_BUDGET_KB} KB gz each):`);
+  console.log(`Lazy chunks (pointer layer, LanSymphony sim) (budget ${LAZY_BUDGET_KB} KB gz each):`);
   for (const [name, entry] of Object.entries(LAZY)) {
     const kb = (await lazySize(entry)) / 1024;
     console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);

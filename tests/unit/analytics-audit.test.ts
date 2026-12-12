@@ -48,6 +48,7 @@ const EVENTS = [
   "intro_completed",
   "intro_replay",
   "cursor_classic",
+  "try_live",
   "intro_greeting_click",
   // V5
   "portrait_reveal",

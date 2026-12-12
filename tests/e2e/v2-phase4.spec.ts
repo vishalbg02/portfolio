@@ -221,7 +221,11 @@ test.describe("virtual tour: the live site only on click", () => {
     const frame = page.locator("iframe");
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute("src", TOUR);
-    await expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock");
+    // V5: pop-ups that escape the sandbox, so "Enter VR Tour" can open SeekBeak in a tab
+    await expect(frame).toHaveAttribute(
+      "sandbox",
+      "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox",
+    );
     await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
     await expect(frame).toHaveAttribute("loading", "lazy");
     await expect(frame).toHaveAttribute("title", /Virtual Tour/);

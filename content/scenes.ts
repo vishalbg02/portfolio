@@ -102,8 +102,9 @@ const scenes: Scene[] = [
       {
         id: "discover",
         label: "Peers find each other",
-        caption: "No server: each peer announces itself by UDP broadcast, and the others list it.",
-        media: { type: "illustration", id: "ls-discover" },
+        caption:
+          "No server: each peer announces itself by UDP broadcast, and the others list it. Drag the peers.",
+        media: { type: "illustration", id: "ls-sim" },
       },
       {
         id: "encrypt",

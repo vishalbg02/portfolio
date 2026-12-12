@@ -8,7 +8,7 @@ described in one place: [`content/media.ts`](../content/media.ts) (what each fil
 | Golden Verdict | Public pages of `goldenverdict.com`: home, the "four steps" section, the GST Registration page, and a scroll of the home page (never an open menu) | **A client's production site.** The script never logs in and never visits `/dashboard`, `/login`, `/api` and the other paths its `robots.txt` disallows. A unit test fails if a source URL points at one.                                |
 | Virtual Tour   | The app's own pages: landing, About, Meet the Team                                                                                                 | "Enter VR Tour" opens a **third-party** 360° viewer (seekbeak.com), so that is not captured.                                                                                                                                             |
 | Talnio         | The screenshots on the app's own Google Play listing, cropped to the app screen                                                                    | The listing images are marketing frames; the site draws the phone bezel in code. If the listing can't be read the script writes `public/media/talnio/README.md` (a `TODO(vishal)`) and the site falls back to the code-drawn phone demo. |
-| LanSymphony    | none                                                                                                                                               | No public UI. Its scene is the protocol diagram drawn in code.                                                                                                                                                                           |
+| LanSymphony    | none                                                                                                                                               | No public UI. Its scene is the protocol drawn in code; the first desktop beat is the protocol to play with (`ls-sim`, below).                                                                                                            |
 
 ## Capturing
 
@@ -66,3 +66,20 @@ The frames around the captures (browser chrome, phone bezel) are drawn in code, 
 
 `public/media/portrait/` is not a capture: it is made from Vishal's photo by `pnpm portrait` (the small web photo for
 the hero's reveal, and the 64-column squares as a PNG). See [PORTRAIT.md](PORTRAIT.md). `pnpm media` never touches it.
+
+## Live sites and code-drawn demos (V5)
+
+- **Virtual Tour:** on a desktop (≥ 1024 px, motion allowed, no Save-Data) the real site loads in the frame by itself
+  while its scene is active, and is removed when the scene is left (`launchLiveEmbed` / `unloadLiveEmbed` in
+  `lib/work/live-embed.ts`, driven by `ShowcaseController`). A clear shield keeps the wheel scrolling the page; the chip
+  says "This is the live site — click to take control". Its sandbox allows pop-ups that escape it, so "Enter VR Tour"
+  opens SeekBeak (which cannot be framed) in a new tab. Phones keep the captures and "Launch live site".
+- **Golden Verdict:** captures, plus "Try it live" (the real site in a window of its own; see
+  `docs/EMBEDDING-GOLDEN-VERDICT.md`).
+- **Talnio:** the case study has a QR code for its Google Play page from `lg` up (`components/work/StoreQR.tsx`, drawn at
+  build time), next to a plain "Open on Google Play ↗" button. No store badge artwork.
+- **LanSymphony:** `ls-sim` (`components/work/stage/illustrations/LanSim.tsx`, model in `lib/work/lan-sim.ts`) is four
+  peers to drag. In range they list each other (UDP broadcast on 9998, every 3 s, sped up and labelled so), both locks
+  close at once (the same passphrase gives the same key with PBKDF2: there is no key exchange) and a Fernet token
+  (`gAAAAA…`) crosses on TCP 9999. Buttons do the same from the keyboard; with reduced motion it starts connected. It
+  loads when its scene is near; until then, and without JS, the still `ls-discover` drawing stands in.

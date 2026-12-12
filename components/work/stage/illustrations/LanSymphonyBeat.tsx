@@ -5,7 +5,7 @@ const mono = { fontFamily: "var(--font-mono)" } as CSSProperties;
 const L = ["var(--grid-1)", "var(--grid-2)", "var(--grid-3)", "var(--grid-4)"];
 
 /** A laptop-in-a-circle peer, drawn at (x, y) and scaled for the 960 × 600 canvas. */
-function Peer({ x, y, label }: { x: number; y: number; label?: string }) {
+export function Peer({ x, y, label }: { x: number; y: number; label?: string }) {
   return (
     <g>
       <g transform={`translate(${x} ${y}) scale(1.5)`}>

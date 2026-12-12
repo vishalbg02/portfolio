@@ -1,3 +1,4 @@
+import { TryLive } from "@/components/work/TryLive";
 import { ViewTransition, type CSSProperties } from "react";
 import { Chip } from "@/components/ui/Chip";
 import type { Project } from "@/lib/content/profile-schema";
@@ -176,6 +177,10 @@ export function Scene({
             live={false}
             className="flex flex-wrap items-center gap-x-5 gap-y-2"
           />
+          {/* the real site in a window of its own, while it cannot be shown in the frame (hidden once it can) */}
+          {project.live ? (
+            <TryLive project={project.slug} url={project.live} name={project.name} hintId={`${id}-try`} />
+          ) : null}
         </div>
       </div>
 
@@ -199,7 +204,18 @@ export function Scene({
                     <Content media={b.media} />
                   </div>
                 ))}
-                {embeddable ? <div data-live-slot hidden className="absolute inset-0 z-10 bg-bg" /> : null}
+                {embeddable ? (
+                  <div
+                    data-live-slot
+                    data-live-chip={
+                      project.slug === "virtual-tour"
+                        ? "This is the live site — click to take control"
+                        : "This is the real site — scroll, click, explore"
+                    }
+                    hidden
+                    className="absolute inset-0 z-10 bg-bg"
+                  />
+                ) : null}
               </Framed>
               {openable && scene.frame === "phone" ? (
                 <Expand slug={project.slug} name={project.name} />

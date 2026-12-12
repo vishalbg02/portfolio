@@ -575,3 +575,99 @@ img[data-src] {
     display: none;
   }
 }
+
+/* "Try it live" is for a site the frame cannot show: once it can (data-embeddable), the frame shows it instead */
+.scene[data-embeddable="true"] [data-try-live-group] {
+  display: none;
+}
+
+/* A live site in the frame lies under a clear shield (lib/work/live-embed.ts): the page still scrolls over it, and a
+   click hands the site over. The chip says what it is. */
+.live-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 14px;
+  background: transparent;
+  cursor: pointer;
+}
+.live-shield[hidden] {
+  display: none;
+}
+.live-chip {
+  border: 1px solid var(--accent);
+  border-radius: 9999px;
+  background: var(--bg);
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+.live-shield:hover .live-chip,
+.live-shield:focus-visible .live-chip {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* LanSymphony's protocol to play with (components/work/stage/illustrations/LanSim.tsx): CSS motion only, running
+   only where the illustrations run (the active beat); with reduced motion it is still, in its final state. */
+.lan-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lan-ring 1.2s calc(var(--i) * 0.3s) ease-out infinite paused;
+}
+.lan-packet-body {
+  animation: lan-packet 1.6s calc(var(--i) * 0.4s) ease-in-out infinite paused;
+}
+.beat[data-active] :is(.lan-ring, .lan-packet-body) {
+  animation-play-state: running;
+}
+@keyframes lan-ring {
+  from {
+    transform: scale(0.25);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes lan-packet {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.lan-btn {
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  background: var(--bg);
+  padding: 4px 10px;
+  color: var(--text);
+}
+.lan-btn:hover {
+  border-color: var(--id-lansymphony);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lan-ring,
+  .lan-packet-body {
+    animation: none;
+  }
+  .lan-ring {
+    opacity: 0.5;
+  }
+}
+
+/* the site loaded by itself (data-live-auto, ShowcaseController): "Launch" has nothing left to do, and "Visit live
+   site" comes back as the way to open it in a tab */
+.scene[data-embeddable="true"][data-live-auto] .scene-actions [data-live-launch] {
+  display: none;
+}
+.scene[data-embeddable="true"][data-live-auto] [data-visit-live] {
+  display: inline-flex;
+}
