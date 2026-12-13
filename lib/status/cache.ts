@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { profile } from "@/content/profile";
+import { recordProbe } from "./history";
 import { checkProject } from "./ping";
 import type { ProjectStatus } from "./types";
 
@@ -9,7 +10,11 @@ import type { ProjectStatus } from "./types";
  * /api/status and by GRID's get_site_stats tool, so both always agree and neither probes more often.
  */
 const cachedCheck = unstable_cache(
-  (slug: string, url: string | null) => checkProject(slug, url),
+  async (slug: string, url: string | null) => {
+    const result = await checkProject(slug, url);
+    await recordProbe(result).catch(() => null);
+    return result;
+  },
   ["project-status-v2"],
   { revalidate: 300, tags: ["project-status"] },
 );

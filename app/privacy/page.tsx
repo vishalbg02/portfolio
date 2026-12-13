@@ -91,6 +91,13 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     ],
   },
   {
+    id: "pixel-wall",
+    title: "Pixel wall",
+    body: [
+      "When you place a pixel on the shared wall, only its position and colour are sent and stored. The waiting time between pixels is enforced with a salted hash of your IP address (never the address itself) that expires after two minutes and is not stored with the pixel. There are no names, text or uploads, and the wall can be cleared or switched off at any time.",
+    ],
+  },
+  {
     id: "abuse",
     title: "Abuse protection",
     body: [
@@ -101,7 +108,7 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     id: "device",
     title: "On your device",
     body: [
-      "A few small conveniences use your browser's local storage or session storage: your GRID conversation and the width of the chat panel, your best score in the games, whether you have already tried the hero terminal, whether the intro line has played, which hidden things you have found (the footer\u2019s \u201cdiscovered\u201d count), and whether you turned sound on (it is off unless you do). They never leave your browser and you can clear them any time.",
+      "A few small conveniences use your browser's local storage or session storage: your GRID conversation and the width of the chat panel, your best score in the games, whether you have already tried the hero terminal, whether the intro line has played, which hidden things you have found (the footer\u2019s Collection) and the cursor or theme you picked from it, your daily puzzle streak, when you last visited and the last page you read (so the site can say what is new and offer to take you back), and whether you turned sound on (it is off unless you do). They never leave your browser and you can clear them any time.",
     ],
   },
   {

@@ -11,13 +11,19 @@ export type Prefs = {
   motion: Motion;
   transparency: Transparency;
   contrast: Contrast;
+  tint: Toggle;
+  season: Toggle;
 };
+
+export type Toggle = "on" | "off";
 
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark",
   motion: "system",
   transparency: "system",
   contrast: "system",
+  tint: "on",
+  season: "on",
 };
 
 const THEMES: readonly Theme[] = ["dark", "day", "ink"];
@@ -32,6 +38,8 @@ export function parsePrefs(raw: string | null): Prefs {
       motion: MOTIONS.includes(v.motion as Motion) ? (v.motion as Motion) : DEFAULT_PREFS.motion,
       transparency: v.transparency === "reduce" ? "reduce" : "system",
       contrast: v.contrast === "more" ? "more" : "system",
+      tint: v.tint === "off" ? "off" : "on",
+      season: v.season === "off" ? "off" : "on",
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -67,7 +75,11 @@ export function applyPrefs(p: Prefs, root: HTMLElement = document.documentElemen
   set("data-transparency", p.transparency === "reduce", "reduce");
   set("data-contrast", p.contrast === "more", "more");
   root.setAttribute("data-tod", dayPhase(new Date().getHours()));
+  set("data-tint", p.tint === "off", "off");
+  set("data-season", p.season !== "off" && isDecember(new Date()), "december");
 }
+
+export const isDecember = (d: Date) => d.getMonth() === 11;
 
 export function savePrefs(next: Prefs) {
   try {
@@ -94,4 +106,4 @@ export function motionAllowed(): boolean {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}")||{}}catch(e){}var t=p.theme==="day"||p.theme==="ink"?p.theme:"dark";d.setAttribute("data-theme",t);if(t==="day")d.style.colorScheme="light";if(p.motion==="reduce"||p.motion==="full")d.setAttribute("data-motion",p.motion);if(p.transparency==="reduce")d.setAttribute("data-transparency","reduce");if(p.contrast==="more")d.setAttribute("data-contrast","more");var n=new Date(),h=n.getHours();d.setAttribute("data-tod",h>=5&&h<8?"dawn":h>=8&&h<17?"day":h>=17&&h<20?"dusk":"night")}catch(e){}})();`;
+export const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}")||{}}catch(e){}var t=p.theme==="day"||p.theme==="ink"?p.theme:"dark";d.setAttribute("data-theme",t);if(t==="day")d.style.colorScheme="light";if(p.motion==="reduce"||p.motion==="full")d.setAttribute("data-motion",p.motion);if(p.transparency==="reduce")d.setAttribute("data-transparency","reduce");if(p.contrast==="more")d.setAttribute("data-contrast","more");var n=new Date(),h=n.getHours();d.setAttribute("data-tod",h>=5&&h<8?"dawn":h>=8&&h<17?"day":h>=17&&h<20?"dusk":"night");if(p.tint==="off")d.setAttribute("data-tint","off");if(p.season!=="off"&&n.getMonth()===11)d.setAttribute("data-season","december")}catch(e){}})();`;

@@ -29,7 +29,17 @@ describe("palette registry", () => {
       .map((i) => i.action)
       .filter((a): a is { type: "route"; href: string } => a.type === "route")
       .map((a) => a.href);
-    const allowed = ["/", "/#work", "/#experience", "/#contact"];
+    const allowed = [
+      "/",
+      "/#work",
+      "/#experience",
+      "/#contact",
+      "/daily",
+      "/labs",
+      "/mission",
+      "/changelog",
+      "/wall",
+    ];
     if (shipped.resume) allowed.push("/resume", "/resume#match");
     for (const href of internal) {
       if (allowed.includes(href)) continue;

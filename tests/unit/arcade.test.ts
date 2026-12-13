@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "@/content/profile";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { ACHIEVEMENTS } from "@/lib/achievement-info";
 import {
   newBranch,
   placeConflict,
@@ -28,7 +28,7 @@ import {
   trapOf,
 } from "@/lib/arcade/packet";
 import { applyResult, parseProgress } from "@/lib/arcade/progress";
-import { REWARDS } from "@/lib/arcade/rewards";
+import { REWARDS, rewardLine } from "@/lib/collection";
 import { routeArcade } from "@/lib/ai/agent/router";
 import { routeSlash } from "@/lib/ai/agent/slash";
 import { run as runTerminal } from "@/lib/terminal/commands";
@@ -419,15 +419,16 @@ describe("arcade progress", () => {
 });
 
 describe("arcade discoveries", () => {
-  it("adds four discoveries (12 in all), each new one revealing something true from the profile", () => {
-    expect(ACHIEVEMENTS).toHaveLength(12);
-    for (const id of ["arcade", "highscore", "packet", "ink"] as const) {
+  it("the arcade's discoveries each reveal something, and the facts come from the profile", () => {
+    for (const id of ["arcade", "highscore", "packet", "daily", "ink"] as const) {
       expect(ACHIEVEMENTS.some((a) => a.id === id)).toBe(true);
-      expect(REWARDS[id]).toBeTruthy();
+      expect(rewardLine(REWARDS[id]).length).toBeGreaterThan(10);
     }
-    expect(REWARDS.arcade).toContain(profile.recognition.find((r) => /gamecraft/i.test(r.event))!.place);
-    for (const lang of profile.languages) expect(REWARDS.highscore).toContain(lang);
-    expect(REWARDS.packet).toContain("LanSymphony");
+    expect(rewardLine(REWARDS.cosmostrike)).toContain(
+      profile.recognition.find((r) => /gamecraft/i.test(r.event))!.place,
+    );
+    for (const lang of profile.languages) expect(rewardLine(REWARDS.highscore)).toContain(lang);
+    expect(rewardLine(REWARDS.packet)).toContain("LanSymphony");
   });
 });
 

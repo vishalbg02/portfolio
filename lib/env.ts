@@ -27,6 +27,8 @@ const ServerEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: optional,
   UPSTASH_REDIS_REST_TOKEN: optional,
   AI_DAILY_LIMIT: z.coerce.number().int().positive().max(100_000).optional().catch(undefined),
+  PIXEL_WALL: z.enum(["on", "frozen", "off"]).optional().catch(undefined),
+  WALL_ADMIN_TOKEN: optional,
   SHOW_RECOGNITION: z
     .enum(["true", "false"])
     .optional()
@@ -50,6 +52,8 @@ export const env = ServerEnvSchema.parse({
   UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
   AI_DAILY_LIMIT: process.env.AI_DAILY_LIMIT,
+  PIXEL_WALL: process.env.PIXEL_WALL || undefined,
+  WALL_ADMIN_TOKEN: process.env.WALL_ADMIN_TOKEN,
   SHOW_RECOGNITION: process.env.SHOW_RECOGNITION,
 });
 

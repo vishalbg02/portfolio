@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { AmbientHost } from "@/components/ambient/AmbientHost";
 import { ArcadeHost } from "@/components/arcade/ArcadeHost";
+import { CollectionHost } from "@/components/collection/CollectionHost";
+import { VisitHost } from "@/components/collection/VisitHost";
 import { CompanyLinkHost } from "@/components/links/CompanyLinkHost";
 import { CursorHost } from "@/components/delight/CursorHost";
 import { DelightHost } from "@/components/delight/DelightHost";
@@ -34,6 +37,9 @@ export default function LateHosts({ handOver }: { handOver: () => Replay[] }) {
       <CursorHost />
       <TourHost />
       <CompanyLinkHost />
+      <CollectionHost />
+      <VisitHost />
+      <AmbientHost />
     </>
   );
 }

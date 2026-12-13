@@ -19,7 +19,15 @@ export type PaletteAction =
   | { type: "arcade"; game: GameId | null }
   | {
       type: "event";
-      name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" | "toggle-cursor";
+      name:
+        | "open-terminal"
+        | "open-grid"
+        | "open-live"
+        | "start-tour"
+        | "replay-intro"
+        | "toggle-cursor"
+        | "open-collection"
+        | "open-ambient";
     };
 
 export type PaletteItem = {
@@ -145,6 +153,61 @@ export function buildPaletteGroups(): PaletteGroup[] {
           action: { type: "arcade", game: id },
         }) satisfies PaletteItem,
     ),
+    {
+      id: "nav-daily",
+      label: "Today's daily route",
+      hint: "puzzle",
+      keywords: ["daily", "puzzle", "packet", "streak", "wordle", "today"],
+      action: { type: "route", href: "/daily" },
+    } satisfies PaletteItem,
+    {
+      id: "act-collection",
+      label: "Open your collection",
+      keywords: [
+        "collection",
+        "secrets",
+        "achievements",
+        "found",
+        "discovered",
+        "explorer",
+        "visit card",
+        "cursor",
+      ],
+      action: { type: "event", name: "open-collection" },
+    } satisfies PaletteItem,
+    {
+      id: "act-ambient",
+      label: "Ambient mode",
+      hint: "calm full screen",
+      keywords: ["ambient", "screensaver", "calm", "relax", "focus", "zen"],
+      action: { type: "event", name: "open-ambient" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-labs",
+      label: "Labs: small experiments",
+      keywords: ["labs", "experiments", "regex", "palette", "colors", "flow", "generative", "art"],
+      action: { type: "route", href: "/labs" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-mission",
+      label: "Mission Control",
+      hint: "live status",
+      keywords: ["mission", "status", "uptime", "dashboard", "deploys", "health"],
+      action: { type: "route", href: "/mission" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-changelog",
+      label: "What's new on this site",
+      hint: "changelog",
+      keywords: ["changelog", "new", "release", "version", "updates"],
+      action: { type: "route", href: "/changelog" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-wall",
+      label: "Pixel wall",
+      keywords: ["wall", "pixel", "canvas", "draw", "place"],
+      action: { type: "route", href: "/wall" },
+    } satisfies PaletteItem,
     {
       id: "act-intro",
       label: "Replay intro",

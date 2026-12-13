@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArcadeIndex } from "@/components/arcade/ArcadeIndex";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -29,8 +30,24 @@ export default function ArcadePage() {
         route a packet. Scores stay in this browser. Every game pauses with Esc or P and works with a keyboard
         or touch.
       </p>
+      <Link
+        href="/daily"
+        className="mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-4 transition-colors hover:border-border-2"
+      >
+        <span>
+          <span className="block font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
+            New every day
+          </span>
+          <span className="mt-1 block text-text">
+            Daily route: one Packet Router network, the same for everyone
+          </span>
+        </span>
+        <span aria-hidden="true" className="font-mono text-sm text-accent">
+          Play →
+        </span>
+      </Link>
       <h2 className="sr-only">Games</h2>
-      <div className="mt-10">
+      <div className="mt-8">
         <ArcadeIndex />
       </div>
       <noscript>

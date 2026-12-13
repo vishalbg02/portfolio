@@ -328,3 +328,31 @@ html[data-pointer="custom"] :is([data-cursor-hide], [data-cursor-native]) * {
     opacity: 1;
   }
 }
+
+html[data-cursor-skin="block"] .cur[data-mode="default"] .cur-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+html[data-cursor-skin="hollow"] .cur[data-mode="default"] .cur-dot {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  background: transparent;
+}
+html[data-cursor-skin="frame"] .cur[data-mode="default"] .cur-ring {
+  border-radius: 7px;
+}
+html[data-cursor-skin="orbit"] .cur[data-mode="default"] .cur-ring {
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-cursor-skin="orbit"]:not([data-motion="reduce"]) .cur[data-mode="default"] .cur-ring {
+    animation: cur-orbit 9s linear infinite;
+  }
+}
+@keyframes cur-orbit {
+  to {
+    rotate: 360deg;
+  }
+}

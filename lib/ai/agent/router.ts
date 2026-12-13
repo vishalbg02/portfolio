@@ -35,6 +35,7 @@ import { SourceRegistry } from "./sources";
 import { routeSlash } from "./slash";
 import { buildStackGroups, buildUseNodes } from "@/lib/stack/usage";
 import type { SkillGroup } from "@/lib/content/profile-schema";
+import { latestRelease } from "@/content/changelog";
 
 export { looksLikeJobDescription, norm };
 
@@ -416,9 +417,38 @@ const GAMES_Q =
 const PLAY_LEAD =
   /^(?:(?:let ?s|let's|lets|can (?:we|i)|i want to|i wanna|wanna|want to|time to|i d like to|i'd like to) )?play\b(.*)$/;
 const PLAY_ANYTHING = /^(?:(?:an?|some|the) )?(?:games?|something|round|with you|in the arcade)?[ .!?]*$/;
-const ARCADE_ASK = /^(?:open|show me|take me to|go to|launch) (?:the )?arcade\b|^i(?:'m| m| am) bored\b|^(?:arcade|take a break)$/;
+const ARCADE_ASK =
+  /^(?:open|show me|take me to|go to|launch) (?:the )?arcade\b|^i(?:'m| m| am) bored\b|^(?:arcade|take a break)$/;
+
+const DAILY_Q = /\b(daily (puzzle|route|challenge|game)|today'?s (puzzle|route))\b/i;
+const NEW_Q = /\b(what'?s new|changelog|release notes|what changed)\b.*\b(site|portfolio|here)?/i;
+
+export function routeExtras(q: string): Routed | null {
+  if (DAILY_Q.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("daily", "Daily route", "/daily");
+    return {
+      parts: [],
+      text: `There's a new Packet Router network every day at midnight UTC, the same for everyone. Route the packet with as few cables as you can, keep a streak, and share your result. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  if (NEW_Q.test(q) && !/\b(vishal|he|his)\b/i.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("changelog", "Changelog", "/changelog");
+    const r = latestRelease;
+    return {
+      parts: [],
+      text: `The latest version of this site is v${r.version}, "${r.title}": ${r.notes[0]!.replace(/\.$/, "")}. The changelog has every release. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  return null;
+}
 
 export function routeArcade(q: string): Routed | null {
+  const extra = routeExtras(q);
+  if (extra) return extra;
   if (GAMES_Q.test(q)) {
     const reg = new SourceRegistry();
     const n = reg.addLink("arcade", "Arcade", "/arcade");

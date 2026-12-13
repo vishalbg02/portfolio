@@ -20,10 +20,22 @@ export type Insights = { asked: Ranked; unanswered: Ranked; projects: Ranked };
 export interface InsightStore {
   bump(key: string, member: string, ttlSec: number): Promise<void>;
   top(key: string, n: number): Promise<Ranked>;
+  incr(key: string, ttlSec: number): Promise<void>;
+  count(key: string): Promise<number>;
 }
+
+export const answeredKey = (day: string) => `vishalbg:grid:answered:${day}`;
+const DAY_TTL_SEC = 3 * 86_400;
 
 export class MemoryInsightStore implements InsightStore {
   private sets = new Map<string, Map<string, number>>();
+  private counts = new Map<string, number>();
+  async incr(key: string) {
+    this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
+  }
+  async count(key: string) {
+    return this.counts.get(key) ?? 0;
+  }
   async bump(key: string, member: string) {
     const set = this.sets.get(key) ?? new Map<string, number>();
     set.set(member, (set.get(member) ?? 0) + 1);
@@ -39,6 +51,13 @@ export class MemoryInsightStore implements InsightStore {
 
 class UpstashInsightStore implements InsightStore {
   private redis = Redis.fromEnv();
+  async incr(key: string, ttlSec: number) {
+    await this.redis.incr(key);
+    await this.redis.expire(key, ttlSec);
+  }
+  async count(key: string) {
+    return Number((await this.redis.get<number>(key)) ?? 0);
+  }
   async bump(key: string, member: string, ttlSec: number) {
     await this.redis.zincrby(key, 1, member);
     await this.redis.expire(key, ttlSec);
@@ -82,12 +101,18 @@ export async function recordInsight(
   s: InsightStore,
 ): Promise<void> {
   const q = input.q ? scrubQuestion(input.q) : null;
+  if (input.answered) await s.incr(answeredKey(new Date().toISOString().slice(0, 10)), DAY_TTL_SEC);
   if (q) {
     await s.bump(KEYS.asked, q, INSIGHT_TTL_SEC);
     if (!input.answered) await s.bump(KEYS.unanswered, q, INSIGHT_TTL_SEC);
   }
   for (const slug of new Set(input.projects))
     if (SLUGS.has(slug)) await s.bump(KEYS.projects, slug, INSIGHT_TTL_SEC);
+}
+
+export async function publicGridStats(s: InsightStore, day: string) {
+  const [answeredToday, projects] = await Promise.all([s.count(answeredKey(day)), s.top(KEYS.projects, 3)]);
+  return { answeredToday, topics: projects.filter((p) => SLUGS.has(p.value)) };
 }
 
 export async function readInsights(s: InsightStore): Promise<Insights> {

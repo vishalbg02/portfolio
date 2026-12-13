@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { now } from "@/content/now";
 import { formatIsoDate } from "@/lib/utils/format-date";
+import { Shard } from "@/components/collection/Shard";
 
 export const NOW_ROWS = [
   { key: "building", label: "Building", glyph: "▸" },
@@ -19,6 +20,7 @@ export function NowSection() {
         <h2 className="text-3xl font-semibold md:text-4xl">What I&apos;m doing now</h2>
         <p className="font-mono text-xs text-muted">
           Updated <time dateTime={now.updatedAt}>{formatIsoDate(now.updatedAt)}</time>
+          <Shard id="now" className="-my-2 ml-1" />
           <span aria-hidden="true"> · </span>
           <Link
             href="/now"

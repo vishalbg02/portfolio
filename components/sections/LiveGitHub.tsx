@@ -10,6 +10,7 @@ import { computeStreaks } from "@/lib/github/streaks";
 import { nowMs } from "@/lib/utils/now";
 import { relativeTime } from "@/lib/utils/relative-time";
 import { ActivityLoader } from "./ActivityLoader";
+import { Shard } from "@/components/collection/Shard";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -121,6 +122,7 @@ export async function LiveGitHub() {
         >
           github.com/{data.login} <span aria-hidden="true">↗</span>
         </a>
+        <Shard id="activity" className="ml-2" />
       </p>
     </section>
   );

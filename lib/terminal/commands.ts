@@ -5,6 +5,7 @@ import { RESUME_FILENAME } from "@/lib/resume/model";
 import { CURSOR_CONFIRM, parseCursorStyle, type CursorStyle } from "@/lib/cursor/styles";
 import { resumeHref, shipped } from "@/lib/site";
 import { GAMES, GAME_IDS, findGame, type GameId } from "@/lib/arcade/games";
+import type { AchievementId } from "@/lib/achievements";
 
 /**
  * Terminal brain: pure functions from a command line to output lines plus an optional UI action.
@@ -20,11 +21,13 @@ export type TerminalAction =
   | { type: "game"; name: "cosmostrike" }
   | { type: "arcade"; game: GameId | null }
   | { type: "intro" }
+  | { type: "ambient" }
+  | { type: "collection" }
   | { type: "cursor"; style: CursorStyle }
   | { type: "ask"; question?: string }
   | { type: "clear" }
   | { type: "exit" };
-export type Result = { lines: Line[]; action?: TerminalAction; egg?: string };
+export type Result = { lines: Line[]; action?: TerminalAction; egg?: string; found?: AchievementId };
 /** Where the output will be shown. `narrow`: the hero's small log, which gets the 24-column portrait. */
 export type RunContext = { narrow?: boolean };
 
@@ -117,12 +120,34 @@ const commands: Record<string, Command> = {
   },
   ls: {
     summary: "list sections",
-    run: () => ({
+    run: (args) => ({
       lines: [
-        out("projects/  experience  skills  education  awards  certs  contact  " + RESUME_FILENAME),
+        out(
+          (args.some((x) => /^-\w*a/.test(x)) ? ".secret  " : "") +
+            "projects/  experience  skills  education  awards  certs  contact  " +
+            RESUME_FILENAME,
+        ),
         out("Try: projects, open talnio, skills, contact.", "muted"),
       ],
     }),
+  },
+  cat: {
+    summary: "",
+    hidden: true,
+    run: ([file]) =>
+      file === ".secret"
+        ? {
+            lines: [
+              out("You read the hidden file. It says:", "muted"),
+              out(
+                "Most of this site is hidden in plain sight. Press ◆ in the footer to see what you've found.",
+                "accent",
+              ),
+            ],
+            egg: "dotfile",
+            found: "dotfile",
+          }
+        : { lines: [out(file ? `cat: ${file}: not a file here. Try ls.` : "usage: cat <file>", "error")] },
   },
   projects: {
     summary: "what he has shipped",
@@ -134,7 +159,12 @@ const commands: Record<string, Command> = {
     summary: "open a project or page",
     usage: "open <name>",
     run: ([target]) => {
-      if (!target) return { lines: [out("usage: open <project|resume|recruiter|now|log|home>", "error")] };
+      if (!target)
+        return {
+          lines: [
+            out("usage: open <project|resume|recruiter|now|log|daily|labs|mission|changelog|home>", "error"),
+          ],
+        };
       const t = target.toLowerCase();
       const pages: Record<string, string | null> = {
         home: "/",
@@ -142,6 +172,11 @@ const commands: Record<string, Command> = {
         recruiter: "/recruiter",
         now: "/now",
         log: shipped.log ? "/log" : null,
+        daily: "/daily",
+        labs: "/labs",
+        mission: "/mission",
+        changelog: "/changelog",
+        wall: "/wall",
       };
       if (t in pages) {
         const href = pages[t];
@@ -338,6 +373,24 @@ const commands: Record<string, Command> = {
         };
       return { lines: [out("usage: cursor standard | minimal | native", "muted")] };
     },
+  },
+  daily: {
+    summary: "today's Packet Router puzzle",
+    run: () => ({
+      lines: [out("loading today's route…", "muted")],
+      action: { type: "navigate", href: "/daily" },
+    }),
+  },
+  ambient: {
+    summary: "a calm full-screen view",
+    run: () => ({
+      lines: [out("dimming the lights. Esc to come back.", "muted")],
+      action: { type: "ambient" },
+    }),
+  },
+  collection: {
+    summary: "what you've found so far",
+    run: () => ({ lines: [out("opening your collection…", "muted")], action: { type: "collection" } }),
   },
   snake: {
     summary: "snake lives on the 404 page",

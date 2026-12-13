@@ -138,3 +138,22 @@ html[data-transparency="reduce"] {
     --border: var(--border-2);
   }
 }
+
+html[data-tod="dawn"]:not([data-tint="off"]) {
+  --bg: #0f1116;
+}
+html[data-tod="dusk"]:not([data-tint="off"]) {
+  --bg: #110f0e;
+}
+html[data-tod="night"]:not([data-tint="off"]) {
+  --bg: #0a0d12;
+}
+html[data-theme="day"][data-tod="dawn"]:not([data-tint="off"]) {
+  --bg: #f6f1ea;
+}
+html[data-theme="day"][data-tod="dusk"]:not([data-tint="off"]) {
+  --bg: #f3ece2;
+}
+html[data-theme="day"][data-tod="night"]:not([data-tint="off"]) {
+  --bg: #efebe4;
+}

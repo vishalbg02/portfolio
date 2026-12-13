@@ -4,6 +4,7 @@ import { profile } from "@/content/profile";
 import { branchName, buildGraph, commitId, educationTag, type GraphRow } from "@/lib/content/history";
 import { monogram } from "@/lib/content/monogram";
 import { GraphReveal } from "./GraphReveal";
+import { Shard } from "@/components/collection/Shard";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -211,6 +212,9 @@ export function Experience() {
           {tagsBelow.map((e, n) => tagRow(e, rows.length + 1 + n, "root"))}
         </ol>
       </GraphReveal>
+      <p className="mt-2 flex justify-end">
+        <Shard id="experience" />
+      </p>
     </section>
   );
 }

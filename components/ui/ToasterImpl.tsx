@@ -8,13 +8,16 @@ import type { ToastRequest } from "@/lib/toast";
  * Sonner toaster, styled flat. Lazy-loaded by ToastHost on the first toast;
  * flushes any toasts that were requested while it was loading.
  */
+const readingTime = (message: string) => Math.min(9000, Math.max(2500, message.length * 45));
+
 export default function ToasterImpl({ queue, onFlushed }: { queue: ToastRequest[]; onFlushed: () => void }) {
   useEffect(() => {
     if (queue.length === 0) return;
     for (const t of queue) {
-      if (t.kind === "success") toast.success(t.message);
-      else if (t.kind === "error") toast.error(t.message);
-      else toast(t.message);
+      const options = { duration: readingTime(t.message) };
+      if (t.kind === "success") toast.success(t.message, options);
+      else if (t.kind === "error") toast.error(t.message, options);
+      else toast(t.message, options);
     }
     onFlushed();
   }, [queue, onFlushed]);

@@ -99,7 +99,7 @@ describe("achievements", () => {
     expect(parse("not json")).toEqual([]);
     expect(parse('{"a":1}')).toEqual([]);
     expect(parse('["grid","grid","nope",3,"terminal"]')).toEqual(["terminal", "grid"]);
-    expect(ACHIEVEMENT_IDS).toHaveLength(12);
+    expect(ACHIEVEMENT_IDS).toHaveLength(20);
   });
 
   it("unlocks once: stores it, tells the page and counts it anonymously, and does nothing the second time", async () => {
@@ -128,7 +128,7 @@ describe("achievements", () => {
   });
 
   it("every achievement has a label and a hint that tells you how to find it", async () => {
-    const { ACHIEVEMENTS } = await import("@/lib/achievements");
+    const { ACHIEVEMENTS } = await import("@/lib/achievement-info");
     expect(new Set(ACHIEVEMENTS.map((x) => x.id)).size).toBe(ACHIEVEMENTS.length);
     for (const x of ACHIEVEMENTS) {
       expect(x.label.length).toBeGreaterThan(5);

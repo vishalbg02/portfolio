@@ -2,27 +2,36 @@ import { track } from "@/lib/analytics";
 
 /**
  * Explorer achievements: finding the site's hidden features lights squares on the Grid Rail and counts toward
- * "N/12 discovered" in the footer. Stored in this browser's localStorage only (every access in try/catch: private
+ * "N/20 found" in the footer. Stored in this browser's localStorage only (every access in try/catch: private
  * windows, blocked storage); the only thing that leaves the browser is the anonymous `secret_found` event with the
  * achievement's id, the same kind of event the easter eggs already send.
  */
-export const ACHIEVEMENTS = [
-  { id: "terminal", label: "Opened the terminal", hint: "Press ~ (the key under Esc)" },
-  { id: "command", label: "Ran a terminal command", hint: "Open the terminal and type help" },
-  { id: "snake", label: "Played Snake", hint: "It lives on the 404 page" },
-  { id: "cosmostrike", label: "Found CosmoStrike", hint: "The Konami code opens it" },
-  { id: "tour", label: "Took the tour", hint: "Press t, or choose the tour in the Omnibar" },
-  { id: "grid", label: "Asked GRID", hint: "Press / and ask anything" },
-  { id: "city", label: "Turned the 3D city", hint: "Activity's skyline can be dragged" },
-  { id: "omnibar", label: "Ran a command from the Omnibar", hint: "Press ⌘K, then pick a command" },
-  { id: "arcade", label: "Played in the arcade", hint: "Arcade is in the menu" },
-  { id: "highscore", label: "Beat a par score", hint: "Every arcade game has a par" },
-  { id: "packet", label: "Routed every packet", hint: "Finish all ten Packet Router levels" },
-  { id: "ink", label: "Found the hidden theme", hint: "Some things reward holding on" },
+export const ACHIEVEMENT_IDS = [
+  "terminal",
+  "command",
+  "dotfile",
+  "snake",
+  "cosmostrike",
+  "arcade",
+  "highscore",
+  "packet",
+  "daily",
+  "grid",
+  "credits",
+  "tour",
+  "omnibar",
+  "ink",
+  "return",
+  "city",
+  "shard-experience",
+  "shard-stack",
+  "shard-activity",
+  "shard-now",
 ] as const;
 
-export type AchievementId = (typeof ACHIEVEMENTS)[number]["id"];
-export const ACHIEVEMENT_IDS = ACHIEVEMENTS.map((a) => a.id) as readonly AchievementId[];
+export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+export const ACHIEVEMENT_COUNT = ACHIEVEMENT_IDS.length;
+
 export const STORAGE_KEY = "ach:v1";
 export const ACH_EVENT = "app:achievement";
 
@@ -81,3 +90,10 @@ export function subscribe(cb: () => void) {
     window.removeEventListener("storage", cb);
   };
 }
+
+export const OPEN_COLLECTION_EVENT = "app:collection-open";
+export const openCollection = () => window.dispatchEvent(new CustomEvent(OPEN_COLLECTION_EVENT));
+
+const SHARDS = ["shard-experience", "shard-stack", "shard-activity", "shard-now"] as const;
+export type ShardId = (typeof SHARDS)[number];
+export const isShard = (v: unknown): v is ShardId => SHARDS.includes(v as ShardId);

@@ -1,3 +1,4 @@
+import { latestRelease } from "@/content/changelog";
 import { profile } from "@/content/profile";
 import { site } from "@/lib/site";
 import { PixelText } from "@/components/ui/PixelText";
@@ -26,6 +27,14 @@ const footerLinks = [
   { label: "Now", href: "/now", external: false },
   { label: "Arcade", href: "/arcade", external: false },
   { label: "Privacy", href: "/privacy", external: false },
+];
+
+const extraLinks = [
+  { label: "Daily route", href: "/daily", since: null },
+  { label: "Labs", href: "/labs", since: null },
+  { label: "Mission Control", href: "/mission", since: null },
+  { label: "Pixel wall", href: "/wall", since: null },
+  { label: "Changelog", href: "/changelog", since: latestRelease.date },
 ];
 
 export function Footer() {
@@ -72,6 +81,7 @@ export function Footer() {
           <span aria-hidden="true" className="text-accent">
             ●
           </span>
+          <span className="season-mark text-muted"> · happy holidays</span>
         </p>
 
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -94,6 +104,23 @@ export function Footer() {
             Bengaluru · <LocalTime />
           </p>
         </div>
+
+        <ul aria-label="Extras" className="-mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
+          <li aria-hidden="true" className="text-muted">
+            extras:
+          </li>
+          {extraLinks.map((l) => (
+            <li key={l.href}>
+              <a
+                href={l.href}
+                data-since={l.since ?? undefined}
+                className="transition-colors hover:text-text"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
 
         <LighthouseStrip />
 

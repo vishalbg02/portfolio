@@ -16,6 +16,7 @@
 @import "../styles/hero.css";
 @import "../styles/cursor.css";
 @import "../styles/arcade.css";
+@import "../styles/collection.css";
 
 @theme inline {
   --color-*: initial;

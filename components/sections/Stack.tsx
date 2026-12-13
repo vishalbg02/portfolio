@@ -1,6 +1,7 @@
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { buildStackGroups, buildUseNodes } from "@/lib/stack/usage";
 import { StackLoader } from "./StackLoader";
+import { Shard } from "@/components/collection/Shard";
 
 export function Stack() {
   return (
@@ -14,6 +15,9 @@ export function Stack() {
         ask="What are his strongest skills, and where is the proof?"
       />
       <StackLoader groups={buildStackGroups()} nodes={buildUseNodes()} />
+      <p className="mt-2 flex justify-end">
+        <Shard id="stack" />
+      </p>
     </section>
   );
 }

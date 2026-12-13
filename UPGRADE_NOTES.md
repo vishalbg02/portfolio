@@ -655,9 +655,155 @@ The gradient guard passes (still only the three functional masks). The games use
 There is no glow, no coloured shadow, no screen flash and no confetti; the discovery mark is a single turn of an
 accent glyph. Share cards are drawn from the current theme's tokens, so a day-mode share is warm paper.
 
+## Phase 7: Reasons to come back
+
+Nothing in this phase is in the first load. Each feature is its own lazy chunk or its own page. Everything stored
+about a visitor stays in their browser. The two exceptions are the pixel wall (a pixel they choose to place) and
+the GRID stats (only from visitors who already opted in to the existing insights). Work, résumé and contact stay
+one tap away on every new page: the header, and the bottom dock on phones.
+
+### What changed
+
+1. **Return visits.** `localStorage` (`visit:v1`) keeps the first and last visit, a visit count, the number of
+   distinct days and the last content page read. Nothing leaves the browser.
+   - A visitor away for more than 30 minutes sees a small welcome card (bottom left, above the dock on phones). It
+     says when they were last here and what changed since: GitHub contributions, new Ship Log posts and site
+     releases, from `/api/pulse`, which reads the same data the site already shows.
+   - The card has links to continue on the last page, read the newest post, see what's new in the latest version,
+     or play today's daily route. Esc, ✕ or 20 seconds close it, and it shows once per session.
+   - Elements carrying `data-since` (post titles, changelog entries, the footer's Changelog link) get a small "new"
+     pill when they are newer than the last visit.
+   - GRID's empty state greets by local time ("Good evening", "Up late?"), adds "Welcome back" for a returning
+     visitor and offers "Continue where you left off: <page>".
+2. **Daily route** (`/daily`). One Packet Router network a day, generated from the UTC date with a seeded
+   generator, so everyone gets the same one.
+   - Every candidate is solved before it is used. It needs a par of at least 3, the budget is par + 2, and
+     candidates whose shortest route runs through an unstable node are preferred. A unit test solves a year of days.
+   - The page shows route number, date, streak, best streak and a countdown to midnight UTC. Streak and results are
+     kept locally (`daily:v1`).
+   - After solving, "Share result" gives a Wordle-style result: route number, stars, cables against par, a 🟩⬜⬛
+     grid of the route, and a link to `/daily`. The Web Share sheet is used on phones; elsewhere it copies.
+   - There are links from the arcade, the footer, the Omnibar, the terminal (`daily`, `open daily`) and GRID ("is
+     there a daily puzzle?").
+3. **Collection.** The "discovered N/12" counter is now a collection of 20 items, grouped by where they hide:
+   around the page, in the games, in the terminal, in GRID, and across the site.
+   - Four are new shards: small diamonds tucked at the end of the timeline, under the stack, beside the GitHub link
+     in Activity, and next to the Now date. They are 24 px, or 44 px on touch screens.
+   - The rest are new secrets: `ls -a` and `cat .secret` in the terminal, the hidden `/credits` in GRID, the daily
+     route, and coming back on another day.
+   - Each find plays a short tap sound if sound is on, shows a toast and unlocks a reward. Rewards are four cosmetic
+     cursors (Block, Hollow, Frame, and Orbit for the full set), the Ink theme, three facts from
+     `content/profile.ts`, and build notes on how something was made. Every note was checked against the code.
+   - The Collection panel (footer, Omnibar, terminal `collection`) shows progress, hints for what is still missing,
+     each reward with its Use button, and the final reward.
+4. **Notes and changelog.** The brief's "Notes" are the existing Ship Log: MDX posts, RSS at `/log/rss.xml` and
+   reading time were already there.
+   - New: the post title morphs between the list and the post with the View Transitions API (`ViewTransition`), and
+     the list, posts and changelog slide in the direction you are going.
+   - New `/changelog`: release notes for the site itself, versions 1.0 to 6.7, each written from real commit and PR
+     titles (`content/changelog.ts`).
+   - The three posts are still drafts from Phase 5 and need rewriting in your voice (see placeholders).
+5. **Mission Control** (`/mission`, refreshed every 5 minutes):
+   - **Production sites:** state, response time and uptime over the last 24 hours, from the existing status checks.
+     Each real probe is now recorded in Upstash (400 kept, 2 days). The page says plainly that probes only run when
+     someone loads a page that shows status, so the count varies with traffic. Golden Verdict is labelled "client
+     site, handed over".
+   - **This site:** version, deploy time and commit.
+   - **GitHub:** 30 days of contributions, 7- and 30-day totals, streak and latest push. When the data is the saved
+     snapshot, the heading names the snapshot's end date rather than claiming "the last 30 days".
+   - **GRID today:** questions answered today and the three most asked project topics. It appears only when the
+     insights store exists, counts only visitors who opted in, and never shows a question.
+6. **Pixel wall** (`/wall`). Built, because it can be made safe:
+   - A 32×20 board and five muted colours plus Clear. Nothing else is accepted: the server takes `{x, y, c}` through
+     a strict zod schema and a range check.
+   - One pixel per visitor every 2 minutes (salted IP hash) and 600 an hour across everyone. The endpoint also
+     checks same-origin and a 200-byte body limit.
+   - No text, no uploads, no names. The board is a fixed dark square in both themes.
+   - **Kill-switch:** `PIXEL_WALL=frozen` keeps it visible but read-only; `PIXEL_WALL=off` hides it. **Reset:**
+     `DELETE /api/wall` with `Authorization: Bearer $WALL_ADMIN_TOKEN`.
+   - Without Upstash (local and hermetic builds) the wall says it is resting and accepts nothing.
+   - Keyboard: arrows move, Enter places, 1–5 pick a colour.
+7. **Visit card.** "Make my visit card" in the Collection panel draws a 750×1050 trading card in the current
+   theme: rank (Visitor to Full set), the 20 squares of the collection, best game score, daily streak and the date.
+   It is shared as a PNG or downloaded. It contains no name and no personal data.
+8. **Labs** (`/labs`). Three experiments, each labelled "Experiment" and loaded only on its own page:
+   - **Flow field:** thin lines on a slow noise wind; the pointer stirs a whirl. 260 particles on phones, 700 on
+     desktop, and a still frame under reduced motion.
+   - **Calm palette:** one colour becomes a ten-step scale and a neutral, with contrast ratios and CSS variables.
+     Saturation is capped so it stays calm.
+   - **Regex tester:** matches and groups highlighted. It runs in a worker that is stopped after 600 ms, so a
+     catastrophic pattern cannot freeze the page.
+   - The **shader playground was not built.** Live shaders are mostly gradients, glows and saturated colour, which
+     the colour direction rules out. The palette tool and the regex tester take its place.
+9. **Time and season.** The background shifts very slightly with the visitor's local time (dawn, day, dusk,
+   night), in both themes. Every text colour still passes 4.5:1, and the lowest day-mode accent ratio is 4.76.
+   - GRID's greeting and ambient mode follow the time. In December, "happy holidays" appears in the footer, in
+     GRID's greeting and as slow square snow in ambient mode.
+   - Both have switches in Settings ("Time of day", "Seasonal touches").
+10. **Ambient mode** (Settings → Ambient mode, the Omnibar, or `ambient` in the terminal). Off by default.
+    - A full-screen field of breathing squares in the accent at 30 fps, with a clock and a greeting. It pauses when
+      the tab is hidden and is a still image under reduced motion.
+    - An optional soundscape: soft brown noise and slow sine pads, off until pressed.
+    - Full screen, and Leave (Esc). Focus is trapped while it is open, and the pointer hides when idle.
+
+### What you need to set
+
+- **Upstash** (already used for the leaderboard). It also powers the pixel wall, uptime history and GRID stats;
+  without it those panels say they are not recorded yet.
+- `PIXEL_WALL` (`on`, `frozen` or `off`; unset means `on` when Upstash exists) and `WALL_ADMIN_TOKEN` (a long random
+  string, for reset) in Vercel. Both are documented in `.env.example`.
+- When this branch is merged, set the 6.7 date in `content/changelog.ts` to the merge date.
+
+### Verification
+
+- Unit tests (new, `tests/unit/return-visits.test.ts`, 29 tests), with no rendering needed:
+  - the collection: 20 items, hints, places, rewards, cursor unlocks and the full-set reward. The facts in rewards
+    are pinned to `content/profile.ts`.
+  - the daily route: same day gives the same network; a year of days, each solved within its budget with no cable
+    through another node; most hide a trap; numbering, countdown, streak rules, junk storage, and a share text that
+    carries no personal data.
+  - visit counting, remembered pages, "since your last visit" lines and the tint and season switches.
+  - changelog order, wall validation and fixed canvas size, regex and palette tools, ambient noise range, visit-card
+    rank and best game, the terminal dotfile, GRID's `/credits`, daily and what's-new answers, GRID stats, and
+    24-hour uptime.
+- E2E (new, `tests/e2e/overhaul-phase7.spec.ts`, 12 tests, all pass):
+  - solving today's daily route by keyboard: three stars, streak 1, the secret, a copied share text, and axe;
+  - the welcome for a returning visitor (axe, Esc, "new" badges, once per session), and no welcome on a first visit;
+  - a shard and the Collection panel (axe);
+  - the terminal dotfile; Mission Control's labels (axe); the wall resting and refusing writes without a store;
+  - Labs (regex, error and palette; axe); ambient mode (axe, Esc); the tint and season switches;
+  - on a phone, the dock still offers Work, Résumé and Contact while the welcome shows, shards are 44 px, and five
+    new pages have no sideways scroll at 375 px.
+- Two bugs found in the browser and fixed:
+  - The welcome never appeared: a lazy sibling suspended on first mount, React ran the visit's `useState`
+    initializer twice, and the second run saw the session the first had just started. The start is now computed
+    once per page load.
+  - Day one of the daily route was numbered #0 in time zones still on the previous UTC day.
+- Checked by hand at 375, 768 and 1440 px, dark and day: `/daily`, `/mission`, `/wall`, `/labs`, `/labs/palette`,
+  `/changelog`, the welcome card, the Collection panel and ambient mode.
+- Lint, typecheck, 1,290 unit tests, the static check (36 prerendered routes), the embeddings check (66 passages,
+  unchanged) and the production build pass.
+- Home initial JS: 168.7 KB (+0.1 KB, budget 170). `pnpm check:bundle` now also budgets each new lazy piece at
+  30 KB gz. The Collection panel weighed 121 KB at first, because rewards imported the profile and with it zod.
+  The labels now live in their own module and the facts are literals pinned by a test, which brought it to 24.6 KB.
+  The other pieces: daily 11.4, visit card 6.0, ambient 2.7, wall 2.5, labs 1.8 to 2.3, welcome 1.5.
+- The full e2e suite was still running at commit time (no failures in the first 136 of 651). Its result is
+  reported with Phase 8.
+
+### Colour audit (start and end of the phase)
+
+The gradient guard passes (still only the three functional masks). Every new colour is a palette token or one of
+the palette's own hex values: the accent, its darker moss, and the neutral scale. The wall's five
+colours are chalk, stone, slate, leaf and moss. The time-of-day tints move the background by a few units at most.
+There is no glow, no coloured shadow, no gradient, no confetti and no flashing. The collection animation is a single
+turn of the shard, and it is off under reduced motion.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.
 
+- `content/log/*.mdx`: the three Ship Log posts are drafts written from the repository. Rewrite each in your own
+  voice and set `draft: false`; until then `/log` shows no posts in production and the welcome card never reports a
+  new post.
 - `content/now.ts` → `reading`: a book or paper you are reading (shown on `/now` once set). Also check `learning`
   and `elsewhere` still read the way you want; both appear on the home page's Now section or the `/now` page.

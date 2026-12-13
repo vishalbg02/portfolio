@@ -81,6 +81,12 @@ export function routeSlash(text: string, brief: () => Routed): Routed | null {
         sources: [],
       };
     }
+    case "/credits":
+      return {
+        parts: [],
+        text: `Rolling the credits. ${profile.name} designed and built this site with Next.js, React, TypeScript and Tailwind CSS, hosted on Vercel. I answer from an embedding index of the site's own content and cite every passage I use. You found a hidden command, so it's in your collection now.`,
+        sources: [],
+      };
     default:
       return {
         parts: [],

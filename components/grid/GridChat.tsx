@@ -19,10 +19,12 @@ import { toTranscript } from "@/lib/grid/export";
 import { useGridStore } from "@/lib/grid/use-store";
 import { copyText } from "@/lib/clipboard";
 import { toast } from "@/lib/toast";
+import { unlock } from "@/lib/achievements";
 import { cn } from "@/lib/utils/cn";
 import { CitedAnswer } from "./Citations";
 import { Trace } from "./Trace";
 import { ModeKit } from "./ModeKit";
+import { GridHello } from "./GridHello";
 import { PartView } from "./cards/PartView";
 import { GridFace, type FaceState } from "./GridFace";
 import { usePresence } from "@/lib/live/use-presence";
@@ -185,6 +187,7 @@ export function GridChat({
       field.current?.focus();
       return;
     }
+    if (q.trim().toLowerCase() === "/credits") unlock("credits");
     ask(q);
   };
 
@@ -387,6 +390,7 @@ export function GridChat({
         <div ref={inner} className={cn("space-y-5", inline && "mx-auto max-w-[720px]")}>
           {empty ? (
             <div className="space-y-4">
+              <GridHello />
               <p className="text-sm text-muted">
                 I&apos;m GRID, Vishal&apos;s AI. Ask about his work, skills or experience (answers come only
                 from this site, with sources), or ask me to show you something: a project, an architecture

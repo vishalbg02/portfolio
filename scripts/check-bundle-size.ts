@@ -77,6 +77,19 @@ const ARCADE: Record<string, string> = {
   "global board": "components/arcade/Board.tsx",
 };
 
+const EXTRAS_BUDGET_KB = 30;
+const EXTRAS: Record<string, string> = {
+  "collection panel": "components/layout/CollectionDialog.tsx",
+  "welcome back": "components/collection/WelcomeBack.tsx",
+  "visit card": "lib/visit-card.ts",
+  "ambient mode": "components/ambient/Ambient.tsx",
+  "daily route": "components/daily/DailyRoute.tsx",
+  "pixel wall": "components/wall/PixelWall.tsx",
+  "lab: flow field": "components/labs/FlowField.tsx",
+  "lab: calm palette": "components/labs/PaletteLab.tsx",
+  "lab: regex tester": "components/labs/RegexLab.tsx",
+};
+
 export function scriptSources(html: string): string[] {
   const srcs = new Set<string>();
   for (const m of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
@@ -148,6 +161,15 @@ async function main() {
     console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
     if (kb > GAME_BUDGET_KB) {
       console.error(`✕ ${name} exceeds the ${GAME_BUDGET_KB} KB budget.`);
+      failed = true;
+    }
+  }
+  console.log(`Return-visit extras, each loaded only when opened (budget ${EXTRAS_BUDGET_KB} KB gz each):`);
+  for (const [name, entry] of Object.entries(EXTRAS)) {
+    const kb = (await lazySize(entry)) / 1024;
+    console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
+    if (kb > EXTRAS_BUDGET_KB) {
+      console.error(`✕ ${name} exceeds the ${EXTRAS_BUDGET_KB} KB budget.`);
       failed = true;
     }
   }

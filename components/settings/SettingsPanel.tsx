@@ -1,5 +1,6 @@
 "use client";
 
+import { openAmbient } from "@/lib/ambient";
 import { inkUnlocked } from "@/lib/delight";
 import { useId, useSyncExternalStore } from "react";
 import { parsePrefs, prefsSnapshot, savePrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
@@ -158,6 +159,33 @@ export default function SettingsPanel() {
           on={prefs.contrast === "more"}
           onChange={(v) => set({ contrast: v ? "more" : "system" })}
         />
+        <Toggle
+          label="Time of day"
+          hint="A slightly warmer or deeper background for dawn, dusk and night"
+          on={prefs.tint === "on"}
+          onChange={(v) => set({ tint: v ? "on" : "off" })}
+        />
+        <Toggle
+          label="Seasonal touches"
+          hint="Small notes for the time of year, like a holiday line in December"
+          on={prefs.season === "on"}
+          onChange={(v) => set({ season: v ? "on" : "off" })}
+        />
+        <button
+          type="button"
+          onClick={openAmbient}
+          className="flex min-h-11 w-full items-center justify-between gap-4 rounded-sm px-1 text-left"
+        >
+          <span>
+            <span className="block text-sm text-text">Ambient mode</span>
+            <span className="block text-xs text-muted">
+              A calm full-screen view to leave open. Esc leaves it
+            </span>
+          </span>
+          <span aria-hidden="true" className="font-mono text-xs text-muted">
+            Enter ↗
+          </span>
+        </button>
       </div>
     </div>
   );

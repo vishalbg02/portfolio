@@ -8,6 +8,8 @@ import { toast } from "@/lib/toast";
 import { openArcade } from "@/lib/arcade/events";
 import { ACT_EVENT } from "@/lib/grid/events";
 import type { PaletteAction } from "@/components/palette/commands";
+import { openCollection } from "@/lib/achievements";
+import { openAmbient } from "@/lib/ambient";
 
 /** Carries out a command from the Omnibar (route, external link, download, call, copy, or an app event). */
 export async function runAction(action: PaletteAction, router: ReturnType<typeof useRouter>) {
@@ -67,6 +69,14 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
         const next = toggledCursorStyle(cursorStyle());
         setCursorStyle(next);
         toast.success(CURSOR_CONFIRM[next]);
+        break;
+      }
+      if (action.name === "open-collection") {
+        openCollection();
+        break;
+      }
+      if (action.name === "open-ambient") {
+        openAmbient();
         break;
       }
       if (action.name === "replay-intro") {

@@ -84,7 +84,7 @@ test.describe("new states: accessibility", () => {
     await expect(page.getByTestId("here-wall")).toContainText("5 people here now");
     expect(await axe(page, "footer")).toEqual([]);
     await page.getByTestId("ach-count").click();
-    await expect(page.getByRole("dialog", { name: /Explorer/ })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: /Collection/ })).toBeVisible();
     expect(await axe(page, "[role=dialog]")).toEqual([]);
   });
 
@@ -158,7 +158,7 @@ for (const [width, height] of WIDTHS) {
       await expect(banner).toHaveCount(0);
     });
 
-    test("the footer (visitor wall, discovered count, sound) fits and keeps its size", async ({ page }) => {
+    test("the footer (visitor wall, found count, sound) fits and keeps its size", async ({ page }) => {
       await mockStatus(page);
       await gotoReady(page, "/");
       await page.locator("footer").scrollIntoViewIfNeeded();
@@ -166,7 +166,7 @@ for (const [width, height] of WIDTHS) {
       const w = (await wall.boundingBox())!;
       expect(w.x + w.width).toBeLessThanOrEqual(width + 0.5);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-      for (const name of [/discovered/, /^Sound/]) {
+      for (const name of [/ found$/, /^Sound/]) {
         const r = (await page.getByRole("button", { name }).boundingBox())!;
         expect(r.height).toBeGreaterThanOrEqual(width < 768 ? 44 : 32);
       }
@@ -198,7 +198,7 @@ test.describe("no console errors and no CSP violations in any new flow", () => {
     await page.locator("footer").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: /^Sound/ }).click();
     await page.getByTestId("ach-count").click();
-    await expect(page.getByRole("dialog", { name: /Explorer/ })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: /Collection/ })).toBeVisible();
     await page.keyboard.press("Escape");
     await page.keyboard.press("t");
     await expect(page.getByTestId("tour")).toBeVisible();

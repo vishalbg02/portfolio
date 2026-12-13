@@ -2,14 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ACHIEVEMENTS, ACH_EVENT, type AchievementId } from "@/lib/achievements";
 import { track } from "@/lib/analytics";
 import { BREAK_KEY, shouldOfferBreak } from "@/lib/arcade/break";
 import { OPEN_ARCADE_EVENT, type OpenArcadeDetail } from "@/lib/arcade/events";
 import { isGameId, type GameId } from "@/lib/arcade/games";
-import { REWARDS } from "@/lib/arcade/rewards";
 import { isTypingTarget } from "@/lib/shortcuts";
-import { toast } from "@/lib/toast";
 
 const ArcadeOverlay = dynamic(() => import("./ArcadeOverlay"), { ssr: false });
 const BreakPrompt = dynamic(() => import("./BreakPrompt"), { ssr: false });
@@ -69,20 +66,11 @@ export function ArcadeHost() {
       track("easter_egg_found", { name: "arcade-word" });
       show(null);
     };
-    const onFound = (e: Event) => {
-      const id = (e as CustomEvent<{ id: AchievementId; count: number }>).detail?.id;
-      const a = ACHIEVEMENTS.find((x) => x.id === id);
-      if (!a || !REWARDS[a.id]) return;
-      const count = (e as CustomEvent<{ count: number }>).detail.count;
-      toast.success(`Discovered: ${a.label} (${count}/${ACHIEVEMENTS.length}). ${REWARDS[a.id]}`);
-    };
     window.addEventListener(OPEN_ARCADE_EVENT, onOpen);
     window.addEventListener("keydown", onKey);
-    window.addEventListener(ACH_EVENT, onFound);
     return () => {
       window.removeEventListener(OPEN_ARCADE_EVENT, onOpen);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(ACH_EVENT, onFound);
     };
   }, [show]);
 
