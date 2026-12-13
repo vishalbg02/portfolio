@@ -42,6 +42,8 @@ test.describe("signature cursor", () => {
   }) => {
     await ready(page);
     expect(await page.evaluate(() => document.documentElement.dataset.pointer)).toBe("signature");
+    await page.mouse.move(6, 420, { steps: 2 });
+    await expect(cursor(page)).not.toHaveAttribute("data-state", /text|target/);
     const dot = await cursor(page).evaluate(
       (s) => (s.querySelector(".sc-dot") as HTMLElement).style.transform,
     );

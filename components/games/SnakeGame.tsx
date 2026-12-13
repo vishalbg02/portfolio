@@ -12,7 +12,7 @@ const SIZE = COLS * CELL;
 const BEST_KEY = "snake-best";
 
 // Flat design-token colors (no gradients).
-const C = { bg: "#0d1117", grid: "#161b22", snake: "#3fb950", head: "#39d353", food: "#e6edf3" };
+const C = { bg: "#0d1117", grid: "#161b22", snake: "#2c8443", head: "#45ad5c", food: "#e3e9ef" };
 
 const KEYS: Record<string, Dir> = {
   ArrowUp: "up",

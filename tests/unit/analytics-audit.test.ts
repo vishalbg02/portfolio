@@ -29,7 +29,6 @@ const EVENTS = [
   "scene_view",
   "media_fullscreen",
   "hero_terminal_command",
-  "hero_row_expand",
   "dock_tap",
   "milestone_open",
   "demo_launch",
@@ -52,6 +51,7 @@ const EVENTS = [
   "intro_greeting_click",
   // V5
   "portrait_reveal",
+  "path_choice",
 ];
 
 function* files(dir: string): Generator<string> {

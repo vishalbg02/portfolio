@@ -22,7 +22,7 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("relative mb-8 md:mb-12", !!chapter && "pt-6 md:pt-10", className)}>
+    <header className={cn("relative mb-8 md:mb-10", className)}>
       {chapter ? (
         <span
           aria-hidden="true"
@@ -73,8 +73,8 @@ export function SectionHeader({
       </div>
       {title ? (
         chapter ? (
-          <div data-reveal="rise" className="mt-5 max-w-[22ch]">
-            <h2 data-weight="" className="display-lg text-balance text-text">
+          <div data-reveal="rise" className="mt-5">
+            <h2 data-weight="" className="max-w-[22ch] display-lg text-balance text-text">
               <Decode text={title} />
             </h2>
           </div>

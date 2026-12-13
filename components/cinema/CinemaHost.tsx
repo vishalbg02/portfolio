@@ -2,9 +2,24 @@
 
 import { useEffect } from "react";
 import { motionAllowed } from "@/lib/prefs";
-import { sceneColors, setScene } from "@/lib/cinema/scenes";
 
 const SECTION_IDS = new Set(["work", "experience", "stack", "github", "now", "ask", "arcade", "contact"]);
+
+function settleReveals() {
+  const strip = (root: ParentNode) =>
+    root.querySelectorAll("[data-reveal]").forEach((el) => el.removeAttribute("data-reveal"));
+  strip(document);
+  const mo = new MutationObserver((records) => {
+    for (const r of records)
+      for (const n of r.addedNodes) {
+        if (!(n instanceof Element)) continue;
+        n.removeAttribute("data-reveal");
+        strip(n);
+      }
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  return () => mo.disconnect();
+}
 
 function armReveals() {
   const io = new IntersectionObserver(
@@ -58,8 +73,7 @@ function armScenes() {
     }
     if (!best || best === current) return;
     current = best;
-    const id = best.getAttribute("data-scene") ?? "hero";
-    setScene(sceneColors(id, best));
+    document.documentElement.setAttribute("data-scene", best.getAttribute("data-scene") ?? "hero");
     const anchor = best.closest("section[id]")?.id ?? best.id;
     const hash = SECTION_IDS.has(anchor) ? `#${anchor}` : "";
     if (location.pathname === "/" && location.hash !== hash) {
@@ -108,7 +122,7 @@ function armLight(animate: boolean) {
   });
   const watched = new WeakSet<Element>();
   const scan = () =>
-    document.querySelectorAll<HTMLElement>("[data-lit],[data-tilt]").forEach((el) => {
+    document.querySelectorAll<HTMLElement>("[data-edge],[data-tilt]").forEach((el) => {
       if (watched.has(el)) return;
       watched.add(el);
       io.observe(el);
@@ -127,17 +141,22 @@ function armLight(animate: boolean) {
     root.style.setProperty("--mx", `${x.toFixed(0)}px`);
     root.style.setProperty("--my", `${y.toFixed(0)}px`);
     for (const el of lit) {
-      if (!el.hasAttribute("data-lit")) continue;
+      if (!el.hasAttribute("data-edge")) continue;
       const r = el.getBoundingClientRect();
       el.style.setProperty("--lx", `${(x - r.left).toFixed(0)}px`);
       el.style.setProperty("--ly", `${(y - r.top).toFixed(0)}px`);
     }
   };
 
+  const drift = coarse && animate;
+  const request = () => {
+    if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
+  };
   const tick = (now: number) => {
-    raf = requestAnimationFrame(tick);
+    raf = 0;
     if (document.hidden) return;
-    if (coarse && animate) {
+    if (drift) {
+      raf = requestAnimationFrame(tick);
       frame++;
       if (frame % 3) return;
       const s = now / 1000;
@@ -155,10 +174,13 @@ function armLight(animate: boolean) {
     x = e.clientX;
     y = e.clientY;
     dirty = true;
+    request();
   };
   const onScroll = () => {
     dirty = true;
+    request();
   };
+  const onVisibility = () => request();
 
   const tiltOf = (t: EventTarget | null) =>
     t instanceof Element ? t.closest<HTMLElement>("[data-tilt]") : null;
@@ -176,16 +198,12 @@ function armLight(animate: boolean) {
     el.setAttribute("data-tilting", "");
     el.style.setProperty("--ry", `${((px - 0.5) * max * 2).toFixed(2)}deg`);
     el.style.setProperty("--rx", `${((0.5 - py) * max * 2).toFixed(2)}deg`);
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-    el.style.setProperty("--go", "1");
   };
   const untilt = () => {
     if (!tilted) return;
     tilted.removeAttribute("data-tilting");
     tilted.style.setProperty("--rx", "0deg");
     tilted.style.setProperty("--ry", "0deg");
-    tilted.style.setProperty("--go", "0");
     tilted = null;
   };
   const onLeave = (e: PointerEvent) => {
@@ -196,7 +214,8 @@ function armLight(animate: boolean) {
   window.addEventListener("pointermove", onTilt, { passive: true });
   window.addEventListener("pointerout", onLeave, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
-  raf = requestAnimationFrame(tick);
+  document.addEventListener("visibilitychange", onVisibility);
+  request();
   return () => {
     cancelAnimationFrame(raf);
     io.disconnect();
@@ -205,34 +224,19 @@ function armLight(animate: boolean) {
     window.removeEventListener("pointermove", onTilt);
     window.removeEventListener("pointerout", onLeave);
     window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("visibilitychange", onVisibility);
   };
-}
-
-function weakDevice() {
-  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return (
-    (n.hardwareConcurrency ?? 8) <= 4 ||
-    (n.deviceMemory ?? 8) <= 4 ||
-    matchMedia("(max-width: 767.98px)").matches
-  );
-}
-
-function canWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!c.getContext("webgl");
-  } catch {
-    return false;
-  }
 }
 
 export default function CinemaHost() {
   useEffect(() => {
     const animate = motionAllowed();
-    const offs: Array<() => void> = [armReveals(), armScenes(), armLight(animate)];
+    const offs: Array<() => void> = [
+      animate ? armReveals() : settleReveals(),
+      armScenes(),
+      armLight(animate),
+    ];
     let alive = true;
-    const n = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const saveData = !!n.connection?.saveData;
 
     const fine = matchMedia("(pointer: fine)").matches;
     if (animate && fine) {
@@ -250,22 +254,6 @@ export default function CinemaHost() {
         });
         (window as Window & { __lenis?: unknown }).__lenis = lenis;
         offs.push(() => lenis.destroy());
-      });
-    }
-
-    const host = document.querySelector<HTMLElement>(".backdrop");
-    if (host && !saveData && canWebGL()) {
-      const canvas = document.createElement("canvas");
-      canvas.setAttribute("aria-hidden", "true");
-      host.appendChild(canvas);
-      void import("@/lib/cinema/aurora").then(({ startAurora }) => {
-        if (!alive) return;
-        const stop = startAurora({ canvas, animate, weak: weakDevice() });
-        offs.push(() => {
-          stop?.();
-          canvas.remove();
-        });
-        if (!stop) canvas.remove();
       });
     }
 

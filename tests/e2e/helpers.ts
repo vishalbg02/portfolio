@@ -40,7 +40,7 @@ export async function gotoReady(page: Page, url: string) {
 export async function loadIslands(page: Page) {
   for (const island of await page.locator("[data-island]").all()) {
     await island.scrollIntoViewIfNeeded();
-    await expect(island.locator(".skel")).toHaveCount(0);
+    await expect(island.locator("[aria-busy=true]")).toHaveCount(0);
   }
   await page.evaluate("window.scrollTo(0, 0)");
 }

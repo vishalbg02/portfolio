@@ -9,10 +9,10 @@ export const contentType = OG_TYPE;
 export const alt = "Case study — Vishal B G";
 
 const ACCENT: Record<string, string> = {
-  "golden-verdict": "#ffbe4d",
-  talnio: "#ff7a59",
-  lansymphony: "#6f8cff",
-  "virtual-tour": "#c78bff",
+  "golden-verdict": "#b4a27c",
+  talnio: "#b38c80",
+  lansymphony: "#8296b2",
+  "virtual-tour": "#9d91b3",
 };
 
 export function generateStaticParams() {

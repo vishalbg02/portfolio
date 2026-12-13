@@ -1,7 +1,7 @@
 export const PREFS_KEY = "prefs:v1";
 export const PREFS_EVENT = "app:prefs";
 
-export type Theme = "dark" | "day" | "matrix";
+export type Theme = "dark" | "day" | "ink";
 export type Motion = "system" | "reduce" | "full";
 export type Transparency = "system" | "reduce";
 export type Contrast = "system" | "more";
@@ -11,7 +11,6 @@ export type Prefs = {
   motion: Motion;
   transparency: Transparency;
   contrast: Contrast;
-  seasonal: boolean;
 };
 
 export const DEFAULT_PREFS: Prefs = {
@@ -19,10 +18,9 @@ export const DEFAULT_PREFS: Prefs = {
   motion: "system",
   transparency: "system",
   contrast: "system",
-  seasonal: true,
 };
 
-const THEMES: readonly Theme[] = ["dark", "day", "matrix"];
+const THEMES: readonly Theme[] = ["dark", "day", "ink"];
 const MOTIONS: readonly Motion[] = ["system", "reduce", "full"];
 
 export function parsePrefs(raw: string | null): Prefs {
@@ -34,7 +32,6 @@ export function parsePrefs(raw: string | null): Prefs {
       motion: MOTIONS.includes(v.motion as Motion) ? (v.motion as Motion) : DEFAULT_PREFS.motion,
       transparency: v.transparency === "reduce" ? "reduce" : "system",
       contrast: v.contrast === "more" ? "more" : "system",
-      seasonal: v.seasonal !== false,
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -61,10 +58,6 @@ export function dayPhase(hour: number): DayPhase {
   return "night";
 }
 
-export function season(month: number): "festive" | "none" {
-  return month === 11 ? "festive" : "none";
-}
-
 export function applyPrefs(p: Prefs, root: HTMLElement = document.documentElement) {
   root.setAttribute("data-theme", p.theme);
   root.style.colorScheme = p.theme === "day" ? "light" : "dark";
@@ -73,9 +66,7 @@ export function applyPrefs(p: Prefs, root: HTMLElement = document.documentElemen
   set("data-motion", p.motion !== "system", p.motion);
   set("data-transparency", p.transparency === "reduce", "reduce");
   set("data-contrast", p.contrast === "more", "more");
-  const now = new Date();
-  root.setAttribute("data-tod", dayPhase(now.getHours()));
-  set("data-season", p.seasonal && season(now.getMonth()) !== "none", season(now.getMonth()));
+  root.setAttribute("data-tod", dayPhase(new Date().getHours()));
 }
 
 export function savePrefs(next: Prefs) {
@@ -103,4 +94,4 @@ export function motionAllowed(): boolean {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}")||{}}catch(e){}var t=p.theme==="day"||p.theme==="matrix"?p.theme:"dark";d.setAttribute("data-theme",t);if(t==="day")d.style.colorScheme="light";if(p.motion==="reduce"||p.motion==="full")d.setAttribute("data-motion",p.motion);if(p.transparency==="reduce")d.setAttribute("data-transparency","reduce");if(p.contrast==="more")d.setAttribute("data-contrast","more");var n=new Date(),h=n.getHours();d.setAttribute("data-tod",h>=5&&h<8?"dawn":h>=8&&h<17?"day":h>=17&&h<20?"dusk":"night");if(p.seasonal!==false&&n.getMonth()===11)d.setAttribute("data-season","festive")}catch(e){}})();`;
+export const PREFS_SCRIPT = `(function(){try{var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}")||{}}catch(e){}var t=p.theme==="day"||p.theme==="ink"?p.theme:"dark";d.setAttribute("data-theme",t);if(t==="day")d.style.colorScheme="light";if(p.motion==="reduce"||p.motion==="full")d.setAttribute("data-motion",p.motion);if(p.transparency==="reduce")d.setAttribute("data-transparency","reduce");if(p.contrast==="more")d.setAttribute("data-contrast","more");var n=new Date(),h=n.getHours();d.setAttribute("data-tod",h>=5&&h<8?"dawn":h>=8&&h<17?"day":h>=17&&h<20?"dusk":"night")}catch(e){}})();`;

@@ -97,7 +97,7 @@ export default function SettingsPanel() {
   const themes: Option<Prefs["theme"]>[] = [
     { value: "dark", label: "Night" },
     { value: "day", label: "Paper" },
-    ...(hidden || prefs.theme === "matrix" ? [{ value: "matrix" as const, label: "Phosphor" }] : []),
+    ...(hidden || prefs.theme === "ink" ? [{ value: "ink" as const, label: "Ink" }] : []),
   ];
 
   return (
@@ -117,7 +117,12 @@ export default function SettingsPanel() {
         }}
       />
       <div className="grid gap-1 border-t border-border pt-4">
-        <Toggle label="Sound" hint="Soft clicks and a boot chime" on={sound} onChange={(v) => setSound(v)} />
+        <Toggle
+          label="Sound"
+          hint="Soft clicks and a boot chime, off by default"
+          on={sound}
+          onChange={(v) => setSound(v)}
+        />
         <Toggle
           label="Solid panels"
           hint="Less transparency and blur"
@@ -129,12 +134,6 @@ export default function SettingsPanel() {
           hint="Brighter text and borders"
           on={prefs.contrast === "more"}
           onChange={(v) => set({ contrast: v ? "more" : "system" })}
-        />
-        <Toggle
-          label="Seasonal touches"
-          hint="A festive accent in December"
-          on={prefs.seasonal}
-          onChange={(v) => set({ seasonal: v })}
         />
       </div>
     </div>

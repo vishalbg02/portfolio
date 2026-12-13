@@ -14,10 +14,10 @@ const RULES: Array<{ name: string; re: RegExp }> = [
 const SCAN_DIRS = ["app", "components", "content", "lib", "styles", "public", "hooks"];
 const EXTENSIONS = new Set([".css", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".mdx", ".svg", ".html"]);
 const IGNORE = new Set(["node_modules", ".next", ".git", "generated"]);
-export const GRADIENT_HOMES = ["styles/tokens.css", "styles/cinema.css", "lib/cinema/", "components/cinema/"];
+export const MASK_FILES = ["styles/cinema.css"];
 
-export const isGradientHome = (file: string) =>
-  GRADIENT_HOMES.some((home) => file === home || file.startsWith(home));
+export const isFunctionalMask = (file: string, text: string) =>
+  MASK_FILES.includes(file) && /^\s*--[a-z-]*mask:\s*radial-gradient\(/.test(text);
 
 export function findGradients(content: string, file = "<input>"): GradientMatch[] {
   const matches: GradientMatch[] = [];
@@ -52,8 +52,9 @@ export function scan(root: string): GradientMatch[] {
   for (const dir of SCAN_DIRS) {
     for (const file of walk(join(root, dir))) {
       const rel = relative(root, file).split(sep).join("/");
-      if (isGradientHome(rel)) continue;
-      results.push(...findGradients(readFileSync(file, "utf8"), rel));
+      results.push(
+        ...findGradients(readFileSync(file, "utf8"), rel).filter((m) => !isFunctionalMask(rel, m.text)),
+      );
     }
   }
   return results;
@@ -64,10 +65,10 @@ if (isMain) {
   const matches = scan(process.cwd());
   if (matches.length > 0) {
     console.error(
-      `✕ Gradients live only in ${GRADIENT_HOMES.join(", ")}. Found ${matches.length} elsewhere:`,
+      `✕ Gradients are not allowed (only the cursor-light masks in ${MASK_FILES.join(", ")}). Found ${matches.length}:`,
     );
     for (const m of matches) console.error(`  ${m.file}:${m.line}  [${m.rule}]  ${m.text}`);
     process.exit(1);
   }
-  console.log("✓ Gradients only in their homes.");
+  console.log("✓ No gradients (only the functional cursor-light masks).");
 }

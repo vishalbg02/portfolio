@@ -13,11 +13,20 @@ test.describe("pixel dissolve", () => {
     await mockStatus(page);
     await gotoHydrated(page, "/");
     await page.waitForTimeout(1800); // the effect's code is fetched when the browser is idle
-    const seen = page.waitForSelector("[data-pixel-reveal]", { state: "attached", timeout: 5000 });
+    const seen = page
+      .waitForFunction(
+        () => {
+          const e = document.querySelector("[data-pixel-reveal]");
+          return e && { hidden: e.getAttribute("aria-hidden"), events: getComputedStyle(e).pointerEvents };
+        },
+        null,
+        { timeout: 5000, polling: "raf" },
+      )
+      .then((h) => h.jsonValue());
     await page.locator("header").getByRole("link", { name: "Log", exact: true }).first().click();
     const layer = await seen;
-    expect(await layer.getAttribute("aria-hidden")).toBe("true");
-    expect(await layer.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    expect(layer?.hidden).toBe("true");
+    expect(layer?.events).toBe("none");
     await expect(page).toHaveURL(/\/log$/);
     await expect(page.locator("[data-pixel-reveal]")).toHaveCount(0, { timeout: 3000 });
   });
@@ -85,7 +94,9 @@ test.describe("buttons", () => {
   }) => {
     await mockStatus(page);
     await gotoHydrated(page, "/");
-    const view = page.getByRole("link", { name: "View work" }).first();
+    const view = page
+      .locator("section[aria-labelledby='hero-title']")
+      .getByRole("link", { name: "Ask GRID" });
     const before = await view.evaluate((e) => getComputedStyle(e, "::before").animationName);
     expect(before).toBe("none");
     await view.hover();

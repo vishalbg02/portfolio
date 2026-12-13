@@ -159,17 +159,10 @@ test.describe("work cards & status", () => {
     expect(await axe(page)).toEqual([]);
   });
 
-  test("hero ship console links to case studies and shows live status", async ({ page }) => {
+  test("the hero status terminal shows each live site's status", async ({ page }) => {
     await mockStatus(page);
     await page.goto("/");
-    const hero = page.locator("section[aria-labelledby='hero-title']");
-    const row = hero.locator("details", { hasText: "Golden Verdict" });
-    await expect(row.locator("summary").getByText("Live · 142 ms")).toBeVisible();
-    await row.locator("summary").click();
-    await expect(row.getByRole("link", { name: /Case study/ })).toHaveAttribute(
-      "href",
-      "/work/golden-verdict",
-    );
+    await expect(page.getByTestId("live-status").getByText("Live · 142 ms")).toBeVisible();
   });
 
   test("palette lists case studies and live sites", async ({ page }) => {

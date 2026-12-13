@@ -38,7 +38,7 @@ test.describe("résumé", () => {
     page,
   }) => {
     await page.goto("/resume");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vishal B G");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vishal B G");
     const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
     expect(headings.map((h) => h.replace(/^#\s*/, ""))).toEqual([
       "Professional Summary",

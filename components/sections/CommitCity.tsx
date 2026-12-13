@@ -59,13 +59,13 @@ function readPalette(): Palette {
     surface: tok("--surface", "#161b22"),
     border: tok("--border", "#30363d"),
     text: tok("--text", "#e6edf3"),
-    accent: tok("--accent", "#3fb950"),
+    accent: tok("--accent", "#45ad5c"),
     levels: [
       tok("--grid-0", "#161b22"),
-      tok("--grid-1", "#0e4429"),
-      tok("--grid-2", "#006d32"),
-      tok("--grid-3", "#26a641"),
-      tok("--grid-4", "#39d353"),
+      tok("--grid-1", "#12361f"),
+      tok("--grid-2", "#19572f"),
+      tok("--grid-3", "#2c8443"),
+      tok("--grid-4", "#45ad5c"),
     ],
     identity: Object.fromEntries(Object.entries(IDENTITY).map(([k, v]) => [k, tok(v, "#e6edf3")])),
   };

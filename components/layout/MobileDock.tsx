@@ -63,13 +63,18 @@ export function MobileDock() {
         // The page got taller or shorter (a lazy section swapped in): scroll anchoring may have nudged the
         // position, and that is not the visitor scrolling. Take the new position as the baseline instead.
         const h = document.documentElement.scrollHeight;
-        if (height.current && h !== height.current) {
-          height.current = h;
+        const grew = height.current ? h - height.current : 0;
+        height.current = h;
+        if (y < 80) {
+          setHidden(false);
           last.current = y;
           return;
         }
-        height.current = h;
-        if (y < 80 || dy < -6) setHidden(false);
+        if (grew && Math.abs(dy) <= Math.abs(grew) + 6) {
+          last.current = y;
+          return;
+        }
+        if (dy < -6) setHidden(false);
         else if (dy > 6) setHidden(true);
         last.current = y;
       });

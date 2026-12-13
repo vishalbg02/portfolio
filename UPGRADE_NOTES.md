@@ -11,6 +11,82 @@ Branch `visual-overhaul`, one commit per phase. Every phase passes `pnpm lint`, 
 | Production Lighthouse, mobile | 0.94 / 1 / 1 / 1 (perf / a11y / best practices / SEO) |
 | Intro                         | 5.6 s desktop, 4.8 s phone                            |
 
+## Colour direction: calm, one accent
+
+The first draft of Phase 0 used an acid-green to cyan gradient, a WebGL aurora and per-section colour. That direction
+was dropped. The impact now comes from layout, type, motion, depth and craft. The palette stays close to the original
+site: dark base, one restrained green.
+
+### Final palette tokens (`styles/tokens.css`)
+
+| Token          | Night (default)       | Paper (day)           | Use                                              |
+| -------------- | --------------------- | --------------------- | ------------------------------------------------ |
+| `--bg`         | `#0d1117`             | `#f5f2eb`             | page                                             |
+| `--surface`    | `#151a21`             | `#fbf9f5`             | cards, panels                                    |
+| `--surface-2`  | `#1b2129`             | `#efebe2`             | raised step                                      |
+| `--surface-3`  | `#222932`             | `#e6e0d4`             | pressed, hover                                   |
+| `--border`     | `#2d333b`             | `#d8d1c4`             | hairlines                                        |
+| `--border-2`   | `#3b424b`             | `#c3baa9`             | stronger hairlines                               |
+| `--text`       | `#e3e9ef`             | `#1c1b18`             | body text (never pure white)                     |
+| `--muted`      | `#8b949e`             | `#5a554c`             | secondary text                                   |
+| `--subtle`     | `#6e7681`             | `#8a8374`             | decorative only, never body text                 |
+| `--accent`     | `#45ad5c`             | `#2a753d`             | links, status dots, primary buttons, focus rings |
+| `--accent-ink` | `#0d1117`             | `#fbf9f5`             | text on accent                                   |
+| `--danger`     | `#d9625b`             | `#a8362f`             | errors, hazards                                  |
+| `--warning`    | `#c39233`             | `#7d5a12`             | warnings                                         |
+| `--grid-0…4`   | `#161b22` → `#45ad5c` | `#e6e0d4` → `#2c7a3f` | single-hue activity scale                        |
+
+Per-project tints, used only on tiny details (index number, a 2 px rule, chip borders): Golden Verdict `#b4a27c`,
+Talnio `#b38c80`, LanSymphony `#8296b2`, Virtual Tour `#9d91b3` (darker equivalents in Paper).
+
+Shadows are neutral: a soft black drop (`--shadow-soft`, `--px-shadow`) plus a 1 px inset highlight. No coloured
+shadow, glow or bloom anywhere.
+
+### Contrast (WCAG 2.x)
+
+| Pair                         | Night              | Paper              |
+| ---------------------------- | ------------------ | ------------------ |
+| text on bg / surface / s-2   | 15.5 / 14.3 / 13.3 | 15.4 / 16.4 / 14.5 |
+| muted on bg / surface / s-2  | 6.2 / 5.7 / 5.3    | 6.6 / 7.0 / 6.2    |
+| accent on bg / surface / s-2 | 6.7 / 6.2 / 5.7    | 5.1 / 5.4 / 4.8    |
+| text on accent button        | 6.7                | 5.4                |
+| danger on bg                 | 5.3                | 5.8                |
+
+All text pairs pass 4.5:1. `--subtle` (3.5–4.1) is held to the 3:1 UI threshold and is not used for text.
+
+### Removed in the audit
+
+- All gradients: the accent gradient, gradient text, gradient borders and buttons, the backdrop gradient, the
+  skeleton shimmer gradient, marquee edge fades and the tilt glare.
+- The WebGL aurora background (`lib/cinema/aurora.ts`) and the per-section colour grading (`lib/cinema/scenes.ts`).
+- Time-of-day hue shifts and the seasonal accents (including the settings toggle).
+- Coloured glows: the cursor spotlight is now neutral white at low opacity, the pulse dots and the rail pulse are
+  opacity/scale pulses, and the scroll progress bar is a solid accent line.
+- The second brand colour (`--accent-2`) and `--scene-accent`.
+- The hidden "Phosphor" theme. The hidden theme is now "Ink", a monochrome variant.
+- Saturated colours in the OG images, favicon, manifest and email templates.
+
+### Functional gradients that remain (reported as required)
+
+All three are alpha masks in `styles/cinema.css` (black to transparent), not colours:
+
+- `--light-mask`: brightens the dot grid behind the page within 260 px of the cursor.
+- `--lit-mask`: limits the 1 px edge highlight on `[data-edge]` cards to the area near the cursor.
+- `--lens-mask`: the hero lens, a soft 84 px circle of the clear photo around the cursor in pixel mode.
+
+`pnpm check:gradients` fails the build on any other `gradient(`, SVG gradient or Tailwind gradient class.
+
+### Decisions for you to confirm
+
+- The accent is softened from GitHub's `#3fb950` to `#45ad5c` so it reads calmer on large buttons. Say if you want
+  the original back.
+- `--link` maps to the accent. Links are also underlined, so colour is never the only cue.
+- The hidden theme is "Ink" (monochrome, unlocked after 4 achievements) instead of a coloured one.
+- `html[data-tod]` (morning/day/evening/night) is still set, but only GRID's greeting reads it. Nothing changes hue.
+- The project tints are my picks: muted, desaturated versions of each product's own colour.
+- The two existing games (Snake, Cosmo Strike) and the canvas fallbacks used GitHub's bright greens and red; they now
+  use the calm accent, grid scale and danger tokens. The games get a full pass in Phase 6.
+
 ## Phase 0: fixes and foundations
 
 ### Fixed
@@ -20,55 +96,39 @@ Branch `visual-overhaul`, one commit per phase. Every phase passes `pnpm lint`, 
   the composer). The same skeleton is the `dynamic()` loading fallback, so the gap between "near" and "chunk arrived"
   never renders empty. Each island's code starts downloading on the visitor's first scroll, touch or key press
   (idle-time, never during the Lighthouse run), and mounts 2,600 px before it reaches the viewport.
-- **Clock.** `--:-- -- IST` is gone: until the client knows the time, a shimmer of the same width holds the place.
+- **Clock.** `--:-- -- IST` is gone: until the client knows the time, a skeleton of the same width holds the place.
 - **Golden Verdict role** reads "Freelance Full-Stack Developer" in Experience, Work, the case study and the résumé.
   GRID's embeddings were regenerated for the new wording.
 - **GRID greeting** after the intro now waits for the visitor to sit idle for 7 s, never appears once they have
   scrolled past half the hero, and still shows only once per session.
-- **Share previews.** Every project already had its own Open Graph image; they now use the new palette.
+- **Share previews.** Every project already had its own Open Graph image; they now use the calm palette.
 
-### New design system
+### Design system
 
-- **Palette** (`styles/tokens.css`): near-black base `#05070a`, acid-green `#b4ff39` → cyan `#2ee6ff` accent gradient,
-  per-project accents (Golden Verdict amber, Talnio coral, LanSymphony indigo, Virtual Tour violet) and a
-  `--scene-accent` pair that follows the section in view. A "Paper" day theme and a hidden "Phosphor" theme share
-  the same token names.
 - **Type**: Space Grotesk (variable, via `next/font`) for display headings, Geist for body, Geist Mono for terminal
   details. Chapter titles use a fluid display size, rise in through a mask, and gain weight as they scroll in
   (variable-font axis, CSS scroll timeline).
 - **Motion tokens**: one cinematic curve (`--ease-cine`), one spring, five durations and one stagger.
-- **Gradients** were banned outright in V3–V5. They are now allowed only in the token and cinema files
-  (`scripts/check-no-gradients.ts` became an allow-list), so they stay deliberate.
+- **Themes**: Night (default), Paper (warm off-white, accent darkened), hidden Ink. All share the same token names.
 
-### The cinematic layer (`components/cinema`, `lib/cinema`, `styles/cinema.css`)
+### The cinematic layer (`components/cinema`, `styles/cinema.css`)
 
-- **Living background.** A WebGL fragment shader (flowing aurora plus a faint pixel grid) behind the page, rendered
-  at 22–40 % resolution and capped at 20–30 fps. It fades its colours toward the section in view, leans toward the
-  cursor and pauses when the tab is hidden. It is skipped on Save-Data or when WebGL is unavailable, and the CSS
-  gradient backdrop underneath is the fallback. Under reduced motion it draws one still frame.
-- **One light source.** The cursor lights a soft spotlight on the grid lines behind the page and an edge highlight on
-  any element marked `data-lit`. On touch screens a slow drifting light stands in.
+- **Quiet background.** A solid base, a faint dot grid and film grain at 3.5 % opacity. Near the cursor the grid
+  brightens slightly (neutral white). On touch screens a slow drifting light stands in.
+- **Edge light.** Elements marked `data-edge` get a 1 px neutral highlight on the edge nearest the cursor.
 - **Scroll as camera.** CSS scroll-driven timelines (no JS) handle depth parallax (`data-depth`), camera tilt on exit
-  (`data-camera`), font-weight change (`data-weight`) and outline-to-fill text. A top progress bar uses the scroll
-  timeline too.
+  (`data-camera`), font-weight change (`data-weight`) and outline-to-fill text. A thin top progress line uses the
+  scroll timeline too.
 - **Signature reveals.** `data-reveal="wipe | rise | focus | tilt | iris"`: clip-path wipes, mask rises, blur-to-sharp
   focus pulls. Anything already on screen when the layer arms is shown at once, so nothing flashes.
-- **Tactile.** `data-tilt` gives any card a 3D tilt with moving glare.
+- **Tactile.** `data-tilt` gives any card a small 3D tilt.
 - **Smooth scroll.** Lenis, loaded on idle, fine pointers only, never under reduced motion. Dialogs, code blocks and
   text areas keep native scroll.
-- **Film grain and glass**: a static SVG noise layer and a `glass` utility that falls back to solid panels under
-  reduced transparency.
+- **Glass** utility that falls back to solid panels under reduced transparency.
 - **Section anchors** update the URL as you scroll (`#work`, `#experience` …) and clear it at the top.
-- **Settings popover** (nav): theme, motion (System / Calm / Full), sound, solid panels, higher contrast and seasonal
-  touches. Choices live in this browser only and apply before the first paint (a 0.6 KB head script). The panel's
-  code loads only when it opens.
-
-### Numbers
-
-| Measure                | Before   | After Phase 0                                                                           |
-| ---------------------- | -------- | --------------------------------------------------------------------------------------- |
-| Home initial JS (gzip) | 164.3 KB | 165.9 KB                                                                                |
-| New lazy chunks        | none     | cinema host, aurora, Lenis (1.3.30) and the settings panel, all after idle or on demand |
+- **Settings popover** (nav): theme, motion (System / Calm / Full), sound, solid panels and higher contrast. Choices
+  live in this browser only and apply before the first paint (a small head script). The panel's code loads only when
+  it opens.
 
 ### New dependency
 
@@ -76,8 +136,50 @@ Branch `visual-overhaul`, one commit per phase. Every phase passes `pnpm lint`, 
 
 GSAP and React Three Fiber were left out on purpose. They would cost about 40 KB and 150 KB gzip respectively, and
 the home page already sits close to its 170 KB budget. Scroll work uses CSS scroll timelines, IntersectionObserver and
-the `motion` package the site already ships. The background, particles and 3D use raw WebGL and canvas.
+the `motion` package the site already ships. Particles use canvas 2D.
+
+## Phase 1: hero
+
+- **Name as the headline.** "Vishal B G" set in display type up to 8.5 rem, with a blinking block cursor. After the
+  intro the letters resolve from a brief character scramble. Screen readers get the plain name.
+- **Pixel portrait field.** The real photo sits in a framed card. A canvas of off-white pixels (a few early ones in
+  the accent) assembles into the pixel-art version of the portrait once per session, then releases. Pixels move away
+  from the cursor and spring back. Clicking the portrait toggles photo and pixel mode. Capped at 1,700 pixels on
+  desktop and 1,150 on phones, paused off screen, skipped under reduced motion (the static pixel image remains).
+- **Live status terminal** (`status --live`): uptime badge for each live product, the last commit and the last
+  deploy, all from data the site already collects. Nothing invented.
+- **Availability pill** with the local time in Bengaluru.
+- **"I'm here to" chooser**: hire → `/recruiter`, read the code → `/work`, explore → GRID (switches to the arcade
+  once it exists in Phase 6).
+- **Lens reveal.** In pixel mode the clear photo shows through a soft circle that follows the cursor (it replaces
+  the old hover squares). Fixes the reported bug where hovering the photo left an empty frame: the field now draws
+  through a transparent frame instead of behind an opaque one.
+- **Touch.** A tap in the hero pushes the pixels away from the finger for a moment; the page-wide tap ripple stays
+  out of the hero so each tap gets one answer.
+- **Calm on the CPU.** The field sleeps once its pixels settle and wakes on pointer, tap, toggle, resize or when it
+  scrolls back into view; the cursor light only paints when the pointer or scroll moves (the slow drift on touch
+  screens is the one continuous loop). The field's code loads 0.7 s after the intro ends, never during its fade.
+- **Intro under 4 s**: 3.8 s desktop, 3.5 s phone (was 5.6 s and 4.8 s). "Skip intro" stays visible throughout.
+- **Header.** Chapter titles set on one line (60 px max) so the home page stays within its 11,000 px rhythm budget.
+  "Recruiter mode" shows in the header from 1280 px (it wrapped to two lines and overflowed at 1024); below that it
+  is in the footer and the mobile menu.
+- Removed: the whoami card, the ship console and the cursor trail canvas from the earlier hero.
+
+### Verification
+
+- Type check, lint (including the gradient guard), 1,114 unit tests and the production build pass.
+- E2E: see the numbers below. Five intro "skip in ≤ 150 ms" timing tests fail on this Mac's headless Chromium (no
+  GPU, software compositing) for both this branch and the live site on `main` (450–650 ms). In a real browser the
+  skip measures 135 ms. CI runs them on Linux with its own 300 ms bound.
+- Visual baselines for the hero (`tests/visual/v4.spec.ts`: portrait frame and pixel field) must be regenerated on
+  Linux CI; the old whoami baselines were deleted.
+
+### Numbers
+
+| Measure                | Before   | Phase 0  | Phase 1  |
+| ---------------------- | -------- | -------- | -------- |
+| Home initial JS (gzip) | 164.3 KB | 165.9 KB | 166.5 KB |
 
 ## Placeholders you need to fill in
 
-Tracked as the phases add them (see the end of this file).
+Tracked as the phases add them.

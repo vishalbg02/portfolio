@@ -27,7 +27,7 @@ export const REPLAY_KEY = "intro:replay";
 export const SEEN_FOR_MS = 30 * 24 * 3600 * 1000;
 /** When each kind ends (ms after the first paint), and when the CSS fallback ends if the engine never arrives. */
 export const INTRO_TIMES = {
-  full: { wide: 5600, phone: 4800, fallback: { wide: 3400, phone: 3000 } },
+  full: { wide: 3800, phone: 3500, fallback: { wide: 2600, phone: 2400 } },
   short: { wide: 1000, phone: 1000, fallback: { wide: 600, phone: 600 } },
 } as const;
 /** Changes with every engine build (next.config.ts), so a cached engine is never stale. */

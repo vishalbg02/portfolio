@@ -37,7 +37,7 @@ export function PixelMark({ size, padding = 0 }: { size: number; padding?: numbe
   const inner = size - padding * 2;
   const cell = inner / 13;
   return (
-    <div style={{ display: "flex", width: size, height: size, background: "#05070a", position: "relative" }}>
+    <div style={{ display: "flex", width: size, height: size, background: "#0d1117", position: "relative" }}>
       {CELLS.map(([x, y]) => (
         <div
           key={`${x}-${y}`}
@@ -47,7 +47,7 @@ export function PixelMark({ size, padding = 0 }: { size: number; padding?: numbe
             top: padding + y * cell,
             width: cell,
             height: cell,
-            background: "#b4ff39",
+            background: "#45ad5c",
             display: "flex",
           }}
         />

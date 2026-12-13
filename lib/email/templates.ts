@@ -17,9 +17,9 @@ const C = {
   border: "#30363d",
   text: "#e6edf3",
   muted: "#8b949e",
-  accent: "#3fb950",
-  link: "#58a6ff",
-  grid: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+  accent: "#45ad5c",
+  link: "#45ad5c",
+  grid: ["#161b22", "#12361f", "#19572f", "#2c8443", "#45ad5c"],
 } as const;
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";

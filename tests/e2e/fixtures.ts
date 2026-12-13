@@ -3,7 +3,7 @@ import { test as base, expect } from "@playwright/test";
 
 /**
  * Every e2e test starts as a visitor who has already seen the opening sequence this session (it plays once per
- * session; lib/intro/script.ts), so a test of something else is not waiting 5.6 s behind it or measuring the hero
+ * session; lib/intro/script.ts), so a test of something else is not waiting 3.8 s behind it or measuring the hero
  * mid-hand-over. The intro's own tests opt in with `test.use({ intro: true })`.
  */
 export const test = base.extend<{ intro: boolean }>({

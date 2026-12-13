@@ -27,7 +27,7 @@ describe("owner email (what Vishal receives)", () => {
     expect(m.text).toContain("We have an SDE role.");
   });
   it("wears the site's theme: dark GitHub palette, one green accent, contribution squares, and no gradients, images or web fonts", () => {
-    for (const c of ["#0d1117", "#161b22", "#3fb950", "#39d353", "#26a641"]) expect(m.html).toContain(c);
+    for (const c of ["#0d1117", "#161b22", "#45ad5c", "#2c8443"]) expect(m.html).toContain(c);
     expect(m.html).not.toMatch(/gradient|<img|@font-face|url\(/i);
     expect(m.html).toContain('name="color-scheme"');
     expect((m.html.match(/<td width="14"/g) ?? []).length).toBeGreaterThanOrEqual(20); // the square row
@@ -52,7 +52,7 @@ describe("visitor email (confirmation)", () => {
     expect(m.text).toContain("You're getting this once");
   });
   it("is themed the same way", () => {
-    for (const c of ["#0d1117", "#161b22", "#3fb950"]) expect(m.html).toContain(c);
+    for (const c of ["#0d1117", "#161b22", "#45ad5c"]) expect(m.html).toContain(c);
     expect(m.html).not.toMatch(/gradient|<img|@font-face/i);
   });
 });

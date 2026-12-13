@@ -13,6 +13,7 @@
 @import "../styles/system.css";
 @import "../styles/intro.css";
 @import "../styles/cinema.css";
+@import "../styles/hero.css";
 
 @theme inline {
   --color-*: initial;
@@ -25,10 +26,8 @@
   --color-muted: var(--muted);
   --color-surface-3: var(--surface-3);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-accent-dim: var(--accent-dim);
   --color-accent-ink: var(--accent-ink);
-  --color-scene: var(--scene-accent);
   --color-ok: var(--ok);
   --color-link: var(--link);
   --color-danger: var(--danger);
@@ -119,12 +118,14 @@
   }
 
   @keyframes pulse-dot {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-    }
-    70%,
+    0%,
     100% {
-      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.8);
     }
   }
 }
@@ -167,7 +168,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    background-color: color-mix(in srgb, var(--accent) 30%, var(--bg));
     color: var(--text);
   }
 
@@ -232,13 +233,13 @@
     inset: -7px;
     pointer-events: none;
     border: 8px solid transparent;
-    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%232a3442' d='M0 0h8v2H2v6H0zM16 0h8v8h-2V2h-6zM0 16h2v6h6v2H0zM22 16h2v8h-8v-2h6z'/%3E%3C/svg%3E")
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%233b424b' d='M0 0h8v2H2v6H0zM16 0h8v8h-2V2h-6zM0 16h2v6h6v2H0zM22 16h2v8h-8v-2h6z'/%3E%3C/svg%3E")
       8;
   }
 }
 @utility brackets-on {
   &::before {
-    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%23b4ff39' d='M0 0h8v2H2v6H0zM16 0h8v8h-2V2h-6zM0 16h2v6h6v2H0zM22 16h2v8h-8v-2h6z'/%3E%3C/svg%3E")
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%2345ad5c' d='M0 0h8v2H2v6H0zM16 0h8v8h-2V2h-6zM0 16h2v6h6v2H0zM22 16h2v8h-8v-2h6z'/%3E%3C/svg%3E")
       8;
   }
 }

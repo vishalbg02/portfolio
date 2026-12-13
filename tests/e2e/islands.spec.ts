@@ -24,14 +24,15 @@ test("at load every island is a placeholder, and none of their code has been req
   await page.waitForLoadState("networkidle");
   for (const name of ISLANDS) {
     const island = page.locator(`[data-island="${name}"]`);
-    await expect(island.locator(".skel")).toHaveCount(1);
+    await expect(island.locator("[aria-busy=true]")).toHaveCount(1);
     await expect(island.getByRole("status")).toHaveAccessibleName(/^Loading /);
   }
   const before = scripts.length;
   await loadIslands(page);
   await page.waitForLoadState("networkidle");
   expect(scripts.length, "loading the islands fetches their chunks").toBeGreaterThan(before);
-  for (const name of ISLANDS) await expect(page.locator(`[data-island="${name}"] .skel`)).toHaveCount(0);
+  for (const name of ISLANDS)
+    await expect(page.locator(`[data-island="${name}"] [aria-busy=true]`)).toHaveCount(0);
 });
 
 for (const width of [360, 390, 640, 768, 1024, 1280, 1440]) {

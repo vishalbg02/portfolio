@@ -36,7 +36,7 @@ const display = Space_Grotesk({
 export const metadata: Metadata = baseMetadata;
 
 export const viewport: Viewport = {
-  themeColor: "#05070a",
+  themeColor: "#0d1117",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,

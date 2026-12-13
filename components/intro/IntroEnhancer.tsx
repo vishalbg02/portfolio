@@ -58,7 +58,7 @@ export default function IntroEnhancer() {
       else track("intro_played", { kind, engine: html.dataset.introFx ?? "css" });
     };
     // the engine takes the stage within 1.4 s, or the CSS fallback plays
-    at(1500, reportPlay);
+    at(1000, reportPlay);
 
     let greeted = false;
     let idleTimer = 0;
@@ -112,7 +112,7 @@ export default function IntroEnhancer() {
     if (kind === "full") {
       initSound();
       const b = phone() ? BEATS.phone : BEATS.wide;
-      const line = phone() ? 110 : 120;
+      const line = phone() ? 90 : 100;
       const soon = (ms: number, cue: "tick" | "chime") => {
         if (ms >= Date.now() - I.t0) at(ms, () => play(cue)); // never a late burst of past cues
       };

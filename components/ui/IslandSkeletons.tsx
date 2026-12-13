@@ -23,7 +23,7 @@ function FieldShape({ label, tall }: { label: string; tall?: boolean }) {
 
 export function FormSkeleton() {
   return (
-    <Frame label="Preparing the contact form">
+    <Frame label="Loading the contact form">
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <FieldShape label="Name" />
@@ -32,7 +32,7 @@ export function FormSkeleton() {
         <FieldShape label="Role / company (optional)" />
         <FieldShape label="Message" tall />
         <div className="flex items-center gap-3 pt-1">
-          <div className="inline-flex h-11 items-center rounded-sm bg-accent px-5 font-medium text-accent-ink opacity-60">
+          <div className="inline-flex h-11 items-center rounded-sm border border-border bg-surface-2 px-5 font-medium text-muted">
             Send message
           </div>
           <Bar className="w-40" />
@@ -45,7 +45,7 @@ export function FormSkeleton() {
 export function StackSkeleton() {
   const chips = [72, 96, 64, 88, 110, 70, 84, 58, 92, 76, 66, 104, 80, 62];
   return (
-    <Frame label="Drawing the stack map" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <Frame label="Loading the stack map" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="grid content-start gap-6">
         {[0, 1, 2, 3].map((g) => (
           <div key={g} className="grid gap-3">

@@ -13,11 +13,14 @@ export const SETTINGS_ID = "site-settings";
 export function SettingsMenu() {
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const onToggle = (e: Event) => {
-      if ((e as ToggleEvent).newState === "open") setOpen(true);
+      const on = (e as ToggleEvent).newState === "open";
+      setShown(on);
+      if (on) setOpen(true);
     };
     el.addEventListener("toggle", onToggle);
     return () => el.removeEventListener("toggle", onToggle);
@@ -48,8 +51,8 @@ export function SettingsMenu() {
         ref={box}
         id={SETTINGS_ID}
         popover="auto"
-        role="dialog"
-        aria-label="Settings"
+        role={shown ? "dialog" : undefined}
+        aria-label={shown ? "Settings" : undefined}
         className="fixed inset-auto top-[calc(var(--nav-height)+8px)] right-3 m-0 w-[min(340px,calc(100vw-24px))] rounded-panel glass p-5 text-text shadow-[var(--px-shadow)]"
         data-scroll-native=""
       >

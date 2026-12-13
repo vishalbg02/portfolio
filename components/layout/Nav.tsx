@@ -52,12 +52,12 @@ export async function Nav() {
               key={link.href}
               href={link.href}
               prefetch={link.href.startsWith("/#") ? false : undefined}
-              className="inline-flex items-center rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text pointer-coarse:min-h-11"
+              className="inline-flex items-center rounded-sm px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text lg:px-3 pointer-coarse:min-h-11"
             >
               {link.label}
             </Link>
           ))}
-          <RecruiterToggle className="hidden items-center rounded-sm px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-text lg:inline-flex pointer-coarse:min-h-11" />
+          <RecruiterToggle className="hidden items-center rounded-sm px-3 py-1.5 text-sm whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-text xl:inline-flex pointer-coarse:min-h-11" />
         </nav>
         <div className="flex items-center gap-2">
           <SettingsMenu />

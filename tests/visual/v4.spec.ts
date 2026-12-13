@@ -145,8 +145,7 @@ test.describe("@1440 pointer layer", () => {
   });
 
   test("cursor: brackets on a button", async ({ page }) => {
-    // the hero's trail lights squares wherever the pointer goes: hide it (a mask would cover the cursor too)
-    await page.addStyleTag({ content: '[data-testid="hero-trail"] { visibility: hidden !important; }' });
+    await page.addStyleTag({ content: '[data-testid="hero-field"] { visibility: hidden !important; }' });
     await page.mouse.move(300, 300);
     await expect(page.getByTestId("signature-cursor")).toHaveCSS("opacity", "1");
     const b = (await page.getByRole("link", { name: "View work" }).first().boundingBox())!;
@@ -171,10 +170,8 @@ test.describe("@1440 pointer layer", () => {
   });
 });
 
-// V5 · Phase 5: the pieces the page shots leave out. The hero shot masks every canvas, so the whoami card's pixel
-// portrait (and the photo it reveals) get their own baselines; and LanSymphony's protocol simulation, connected.
 for (const size of SIZES) {
-  test.describe(`@${size.name} whoami card`, () => {
+  test.describe(`@${size.name} portrait frame`, () => {
     test.use({
       viewport: { width: size.width, height: size.height },
       isMobile: size.isMobile,
@@ -182,20 +179,24 @@ for (const size of SIZES) {
       reducedMotion: "reduce",
     });
 
-    test("the pixel portrait", async ({ page }) => {
+    test("the photo and its pixel version", async ({ page }) => {
       await status(page);
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
-      const card = page.getByTestId("whoami-card");
-      const canvas = page.locator("[data-whoami-portrait] canvas");
-      await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
-      // the phone's dock is fixed to the bottom of the screen, over the card: leave it out of the picture
       await page.addStyleTag({ content: "nav[aria-label='Quick links'] { visibility: hidden !important; }" });
+      const frame = page.locator("[data-portrait-frame]");
+      await frame.scrollIntoViewIfNeeded();
       await page.mouse.move(0, 0);
-      await expect(card).toHaveScreenshot(`whoami-pixel-${size.name}.png`, {
+      await expect(frame).toHaveScreenshot(`portrait-photo-${size.name}.png`, {
         animations: "disabled",
         maxDiffPixelRatio: 0.01,
-        mask: [card.locator("[data-visual-mask]"), card.getByRole("status")],
+      });
+      await frame.click();
+      await expect(frame).toHaveAttribute("data-pixel", "");
+      await page.mouse.move(0, 0);
+      await expect(frame).toHaveScreenshot(`portrait-pixel-${size.name}.png`, {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.01,
       });
     });
   });
@@ -203,32 +204,6 @@ for (const size of SIZES) {
 
 test.describe("@1440 V5 reveal and products", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("whoami card: the photo, pinned", async ({ page }) => {
-    let photoLoaded = false;
-    page.on("response", (r) => {
-      if (/\/media\/portrait\/photo-\dx\.(avif|webp)$/.test(r.url()) && r.ok()) photoLoaded = true;
-    });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await status(page);
-    await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    const portrait = page.locator("[data-whoami-portrait]");
-    await expect
-      .poll(() => portrait.locator("canvas").evaluate((c: HTMLCanvasElement) => c.width !== 300))
-      .toBe(true);
-    await portrait.click();
-    await expect(portrait).toHaveAttribute("data-revealed", "true");
-    // the photo is drawn into the canvas (no <img>), and may have been fetched early, at idle: wait until it arrived
-    await expect.poll(() => photoLoaded).toBe(true);
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(400); // the squares have flipped away
-    await expect(page.getByTestId("whoami-card")).toHaveScreenshot("whoami-photo-1440.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.01,
-      mask: [page.getByTestId("whoami-card").getByRole("status")],
-    });
-  });
 
   test("LanSymphony: the simulation, both pairs connected", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

@@ -25,7 +25,6 @@ export type AnalyticsEvent =
   | "scene_view"
   | "media_fullscreen"
   | "hero_terminal_command"
-  | "hero_row_expand"
   | "dock_tap"
   | "milestone_open"
   | "demo_launch"
@@ -46,7 +45,8 @@ export type AnalyticsEvent =
   | "cursor_classic"
   | "try_live"
   | "intro_greeting_click"
-  | "portrait_reveal";
+  | "portrait_reveal"
+  | "path_choice";
 
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined") return;

@@ -1,25 +1,20 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
-import { ButtonLink, buttonClass } from "@/components/ui/Button";
-import { StatusDot } from "@/components/ui/Chip";
+import { buttonClass } from "@/components/ui/Button";
 import { LocalTime } from "@/components/layout/LocalTime";
-import { resumeHref } from "@/lib/site";
-import { Greeting } from "./Greeting";
 import { NightStatus } from "./NightStatus";
 import { Magnetic } from "./Magnetic";
-import { TrailLoader } from "./TrailLoader";
-import { ShipConsole } from "./ShipConsole";
-import { WhoamiCard } from "./WhoamiCard";
+import { HeroFieldLoader } from "./HeroFieldLoader";
+import { KineticName } from "./KineticName";
+import { LiveStatus } from "./LiveStatus";
+import { PortraitFrame } from "./PortraitFrame";
+import { PathChooser } from "./PathChooser";
+import { Greeting } from "./Greeting";
+import { resumeHref } from "@/lib/site";
 
-/** The quiet links under the two hero buttons: mono, underlined on hover, 44 px tall on touch screens. */
 const quietLink =
   "tap-slop inline-flex min-h-6 items-center gap-1 rounded-sm px-1 text-muted underline-offset-4 transition-colors hover:text-text hover:underline pointer-coarse:min-h-11";
 
-/**
- * Hero. The text column is fully server-rendered and works with JS off; the right column is Vishal's `whoami` (his
- * pixel portrait) above the "ship console" (live project status), in one bracket frame (DESIGN-V4: one bracketed
- * thing per screen). The canvas trail and the portrait mount on idle; greeting/clock are tiny islands.
- */
 export function Hero() {
   const [city] = profile.location.split(",");
 
@@ -27,64 +22,81 @@ export function Hero() {
     <section
       aria-labelledby="hero-title"
       data-scene="hero"
-      className="relative flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-hidden"
+      className="hero relative flex min-h-[calc(100svh-var(--nav-height))] flex-col overflow-hidden"
     >
-      <TrailLoader />
+      <HeroFieldLoader />
 
-      <div className="relative z-10 container-page grid flex-1 items-center gap-12 py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-8 lg:py-16">
+      <div
+        data-camera=""
+        className="relative z-10 container-page grid flex-1 content-start items-center gap-12 py-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:content-center lg:gap-10 lg:py-16"
+      >
         <div>
-          <p className="font-mono text-sm text-muted">~/github/vishalbg02</p>
-          <div className="mt-4">
+          <div className="mb-5">
             <Greeting />
           </div>
+          <p className="flex items-center gap-2 eyebrow">
+            <span aria-hidden="true" className="text-accent">
+              ~/
+            </span>
+            {profile.shortRole} · {city}
+          </p>
           <h1
             id="hero-title"
             tabIndex={-1}
-            className="mt-5 text-[3rem] leading-none font-semibold tracking-[-0.035em] text-text outline-none md:text-7xl"
+            className="mt-5 font-display text-[clamp(3.25rem,12vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-text outline-none"
           >
-            {profile.name}
+            <KineticName text={profile.name} />
             <span
               aria-hidden="true"
-              className="hero-cursor ml-2 inline-block h-[0.8em] w-[0.42em] animate-blink bg-accent align-[-0.05em]"
+              className="hero-cursor ml-[0.06em] inline-block h-[0.72em] w-[0.36em] animate-blink rounded-[3px] bg-accent align-[-0.02em]"
             />
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{profile.headline}</p>
-          <div className="mt-6 flex flex-col gap-1 font-mono text-[13px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
-            <p className="flex items-center gap-2">
-              <StatusDot />
+          <p className="mt-6 max-w-[34ch] text-xl leading-snug text-muted md:text-2xl">{profile.headline}</p>
+
+          <div className="mt-7 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-pill glass px-3.5 py-1.5 font-mono text-[13px] text-muted">
+            <span className="inline-flex items-center gap-2 text-text">
+              <span aria-hidden="true" className="size-2 animate-pulse-dot rounded-pill bg-accent" />
               <NightStatus day={profile.status} />
-            </p>
+            </span>
             <span aria-hidden="true" className="hidden sm:inline">
               ·
             </span>
-            <p className="pl-4 sm:pl-0">
+            <span>
               {city}, IN <span aria-hidden="true">·</span> <LocalTime />
-            </p>
+            </span>
           </div>
-          <div className="-m-1.5 mt-8 flex flex-wrap sm:-m-2 sm:mt-8">
+
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <span className="m-1.5 inline-block sm:m-2">
-                <ButtonLink href="/#work" variant="solid" className="px-shadow">
-                  View work
-                </ButtonLink>
-              </span>
+              <Link
+                href="/#work"
+                prefetch={false}
+                data-cursor="open"
+                className="hero-primary inline-flex h-13 items-center gap-2 rounded-pill bg-accent px-7 text-base font-semibold text-accent-ink shadow-[var(--shadow-soft)] transition-transform duration-300 ease-[var(--ease-spring)] hover:scale-[1.03] active:scale-[0.98]"
+              >
+                View work
+                <span aria-hidden="true">↓</span>
+              </Link>
             </Magnetic>
             <Magnetic>
-              <span className="m-1.5 inline-block sm:m-2">
-                {/* A plain link: without JS it goes to the Ask section, with JS GridHost opens the chat. */}
-                <Link
-                  href="/#ask"
-                  prefetch={false}
-                  data-grid-open=""
-                  className={buttonClass("outline", "md", "bg-bg px-shadow")}
-                >
-                  Ask GRID
-                </Link>
-              </span>
+              <Link
+                href="/#ask"
+                prefetch={false}
+                data-grid-open=""
+                data-cursor="ask"
+                className={buttonClass(
+                  "ghost",
+                  "md",
+                  "h-13 rounded-pill glass px-6 hover:border-[var(--border-2)]",
+                )}
+              >
+                Ask GRID
+              </Link>
             </Magnetic>
           </div>
-          {/* Two actions; everything else is one quiet row, so the hero has a single clear choice. */}
-          <p className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-1 font-mono text-xs text-muted">
+
+          <PathChooser />
+          <p className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 font-mono text-xs text-muted">
             <a
               href={resumeHref}
               target="_blank"
@@ -106,18 +118,22 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="min-w-0 lg:self-center">
+        <div className="relative mx-auto w-full max-w-[420px] lg:mx-0 lg:ml-auto">
+          <div data-tilt="6" className="tilt relative rounded-panel">
+            <div className="portrait-ring rounded-panel p-px">
+              <PortraitFrame name={profile.name} />
+            </div>
+          </div>
           <div
-            data-testid="hero-stack"
-            className="brackets flex w-full max-w-[520px] flex-col gap-4 lg:ml-auto"
+            data-depth=""
+            style={{ ["--depth" as string]: "-0.2" }}
+            className="relative z-10 -mt-16 ml-auto w-[min(100%,380px)] sm:-mr-6 lg:mr-0 xl:-mr-10"
           >
-            <WhoamiCard />
-            <ShipConsole />
+            <LiveStatus />
           </div>
         </div>
       </div>
 
-      {/* phones only: on wider screens the Omnibar sits right here and says more */}
       <div className="relative z-10 pb-6 text-center md:hidden">
         <a
           href="#work"

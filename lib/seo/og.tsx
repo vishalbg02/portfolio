@@ -8,13 +8,13 @@ import { profile } from "@/content/profile";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_TYPE = "image/png";
 
-const BG = "#05070a";
-const SURFACE = "#0b0f15";
-const BORDER = "#1c2430";
-const TEXT = "#eef3f8";
-const MUTED = "#9aa6b4";
-const GREEN = "#b4ff39";
-const LEVELS = ["#0d131b", "#12361c", "#1f6b2a", "#59b52f", "#b4ff39"];
+const BG = "#0d1117";
+const SURFACE = "#151a21";
+const BORDER = "#2d333b";
+const TEXT = "#e3e9ef";
+const MUTED = "#8b949e";
+const GREEN = "#45ad5c";
+const LEVELS = ["#161b22", "#12361f", "#19572f", "#2c8443", "#45ad5c"];
 
 /** Deterministic pseudo-random levels so the motif is stable between builds. */
 function level(x: number, y: number): number {
