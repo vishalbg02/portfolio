@@ -105,26 +105,27 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* Draw-on-scroll: the island arms the graph (lines hidden), then plays it once. No JS / reduced motion = final state. */
-[data-graph="armed"] .g-line {
-  transform: scaleY(0);
+/* Draw-on-scroll: GraphReveal sets --p (0 to 1, never going back) while the graph scrolls past; each row draws its
+   share. No JS / reduced motion / already drawn = no data-graph, the final state. */
+[data-graph="scroll"] .git-row {
+  --t: clamp(0, calc(var(--p, 0) * var(--n) - var(--i)), 1);
+  --seen: clamp(0, calc((var(--t) - 0.4) * 4), 1);
 }
-[data-graph="armed"] .g-node,
-[data-graph="armed"] .g-commit::before {
-  opacity: 0;
+[data-graph="scroll"] .g-line {
+  transform: scaleY(var(--t));
+  transition: none;
 }
-[data-graph="armed"] .g-curve path {
-  stroke-dashoffset: 1;
+[data-graph="scroll"] .g-node,
+[data-graph="scroll"] .g-commit::before {
+  opacity: var(--seen);
+  transition: none;
 }
-[data-graph="play"] .g-line {
-  transform: scaleY(1);
+[data-graph="scroll"] .g-curve path {
+  stroke-dashoffset: calc(1 - var(--t));
+  transition: none;
 }
-[data-graph="play"] .g-node,
-[data-graph="play"] .g-commit::before {
-  opacity: 1;
-}
-[data-graph="play"] .g-curve path {
-  stroke-dashoffset: 0;
+.git-row:has(details) > .git-gutter {
+  cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
   .g-line,
@@ -162,4 +163,47 @@
 .git[data-hot="3"] [data-k="3"]::after,
 .git[data-hot="4"] [data-k="4"]::after {
   opacity: 0.6;
+}
+
+.exp-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 9999px;
+  border: 2px solid var(--text);
+  background: var(--bg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+.exp-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  max-width: 320px;
+  padding: 6px 9px;
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+.exp-tip code {
+  color: var(--accent);
+}
+.exp-tip span {
+  color: var(--muted);
+}
+.exp-marker[data-on],
+.exp-tip[data-on] {
+  opacity: 1;
 }

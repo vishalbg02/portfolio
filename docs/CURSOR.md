@@ -114,10 +114,10 @@ effect when it comes near and stops it when it leaves. Each effect is its own ch
 | Section      | Effect                                                                                                              | How                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Work         | the frame under the pointer tilts toward it, at most 4°; no transform at all at rest; not while the live site shows | `transform`                                       |
-| Experience   | the lane nearest the pointer lights its line and commit dots                                                        | `data-hot`, an accent overlay's opacity           |
-| Stack        | faint wires near the pointer bend up to 12 px toward it; the lit skill's wires go taut                              | each path's `d` (paint only)                      |
+| Experience   | the lane nearest the pointer lights; a ring marks it; a tooltip follows with the nearest commit's hash, role, dates | `data-hot`, `translate` on the ring and the tip   |
+| Stack        | constellation nodes within 150 px drift up to 10 px toward the pointer and settle back; their lines follow          | each node's `translate`, each line's ends         |
 | Activity, 2D | cells within 3 of the pointer's cell (Chebyshev, ≤ 49) step up a level, ring by ring                                | a layer of squares over the calendar (paint only) |
-| Activity, 3D | the block under the pointer rises                                                                                   | inside `CommitCity`'s own draw                    |
+| Activity, 3D | the days within 3 cells of the pointer rise in a ripple (≤ 25), eased in and out                                    | inside `CommitCity`'s own draw loop               |
 | Meet GRID    | the eyes                                                                                                            | `MeetGridLive`                                    |
 | Contact      | LET'S BUILD's squares within 60 px move away and spring back                                                        | a canvas over the SVG while they move             |
 | Footer       | the VISHAL B G squares under the pointer lift a level                                                               | the same canvas renderer                          |
@@ -141,12 +141,19 @@ moves and removes everything once it has settled. Diagram frames do not tilt.
 
 LanSymphony's peers can be flung (`flingVelocity` and `glide` in `lib/work/lan-sim.ts`), on the same loop.
 
+## Experience, Stack and Activity moments
+
+Experience and Stack use the section effects above. The Stack nodes carry `data-cursor-label` "Pin" or "Unpin", so
+the site cursor names what a click does. The 3D city runs one animation loop of its own while something moves (the
+idle turn, a flick coasting down, the ripple easing) and stops drawing once everything has settled or it is off
+screen; it turns by itself only with motion allowed, and the flick and the ripple are for a mouse.
+
 ## Budget
 
 Each piece is a lazy chunk, checked by `pnpm check:bundle` (each is bundled on its own, which is the most its chunk can
 weigh). The site cursor has a 4.5 KB gz budget and weighs 4.0 KB (state machine, spring, magnet, labels, ripple and
-hold included); the rest keep 3 KB: eye follow 0.9, tap ripple 1.5, effects host 0.5, the effects 0.9 to 2.1, work
-tilt 1.2. LanSymphony's sim has its own 3.25 KB budget (3.1 KB with the fling and the packet).
+hold included); the rest keep 3 KB: eye follow 0.9, tap ripple 1.5, effects host 0.5, the effects 0.9 to 2.1 (experience 1.5,
+stack 1.3), work tilt 1.2. LanSymphony's sim has its own 3.25 KB budget (3.1 KB with the fling and the packet).
 
 ## Tests
 

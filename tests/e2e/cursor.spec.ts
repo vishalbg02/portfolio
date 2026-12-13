@@ -115,7 +115,7 @@ test.describe("site cursor", () => {
     await expect(cursor(page).locator(".cur-label")).toHaveText("Copied ✓");
     await expect(cursor(page)).toHaveAttribute("data-flash", "");
     await expect(cursor(page)).not.toHaveAttribute("data-flash", { timeout: 3000 });
-    await page.mouse.move(4, 450, { steps: 2 });
+    await page.mouse.move(page.viewportSize()!.width - 4, 450, { steps: 2 });
     await expect(cursor(page)).toHaveAttribute("data-mode", "default");
     await expect(cursor(page).locator(".cur-label")).toHaveText("");
   });
@@ -483,21 +483,61 @@ test.describe("section effects", () => {
     expect(await shifts(page)).toBe(before);
   });
 
-  test("Stack: wires near the pointer bend (≤ 12 px) and go back when it leaves", async ({ page }) => {
-    await page.locator("#stack").scrollIntoViewIfNeeded();
-    const lines = page.getByTestId("stack-lines");
-    const b = await hover(page, lines);
-    const drawn = () =>
-      lines.evaluate((s) => [...s.querySelectorAll("path")].map((p) => p.getAttribute("d")));
-    await page.mouse.move(4, 4);
-    const before = await drawn();
+  test("Experience: a tooltip follows the pointer along the graph with the nearest commit, and leaves with it", async ({
+    page,
+  }) => {
+    const git = page.locator("#experience .git");
+    await git.scrollIntoViewIfNeeded();
+    const commit = page.locator("#experience .g-commit").first();
+    await commit.scrollIntoViewIfNeeded();
+    const c = (await commit.boundingBox())!;
+    const gutter = (await page.locator("#experience .git-gutter").first().boundingBox())!;
     const cls = await shifts(page);
-    await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.4, { steps: 3 });
-    await expect
-      .poll(async () => (await drawn()).filter((d, i) => d !== before[i]).length)
-      .toBeGreaterThan(0);
-    await page.mouse.move(4, 4, { steps: 2 });
-    await expect.poll(drawn).toEqual(before);
+    await page.mouse.move(gutter.x + 3, c.y + 10, { steps: 3 });
+    const tip = page.locator(".exp-tip");
+    await expect(tip).toHaveAttribute("data-on", "");
+    const hash = (await commit.getAttribute("data-commit"))!;
+    await expect(tip.locator("code")).toHaveText(hash);
+    await expect(page.locator(".exp-marker")).toHaveAttribute("data-on", "");
+    await page.mouse.move(gutter.x + 3, c.y + 30, { steps: 2 });
+    const t = (await tip.boundingBox())!;
+    expect(t.x).toBeGreaterThan(gutter.x);
+    expect(t.y).toBeGreaterThan(c.y + 30);
+    await page.mouse.move(page.viewportSize()!.width - 4, 450, { steps: 2 });
+    await expect(tip).not.toHaveAttribute("data-on");
+    expect(await shifts(page)).toBe(cls);
+  });
+
+  test("Stack: nodes near the pointer drift toward it (≤ 10 px) and settle back; the cursor says Pin, then Unpin", async ({
+    page,
+  }) => {
+    await page.locator("#stack").scrollIntoViewIfNeeded();
+    const map = page.locator("[data-constellation]");
+    await map.scrollIntoViewIfNeeded();
+    const node = map.locator("[data-cnode]").first();
+    const b = (await node.boundingBox())!;
+    const cls = await shifts(page);
+    const pulled = () =>
+      map.evaluate((m) =>
+        Math.max(
+          0,
+          ...[...m.querySelectorAll<HTMLElement>("[data-cnode]")].map((e) => {
+            const [x = 0, y = 0] = (e.style.translate || "0px").split(" ").map((v) => parseFloat(v) || 0);
+            return Math.hypot(x, y);
+          }),
+        ),
+      );
+    await page.mouse.move(b.x + b.width + 30, b.y + b.height / 2, { steps: 4 });
+    await expect.poll(pulled).toBeGreaterThan(0.5);
+    expect(await pulled()).toBeLessThanOrEqual(10.5);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 2 });
+    await expect(cursor(page).locator(".cur-label")).toHaveText("Pin");
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(node).toHaveAttribute("aria-pressed", "true");
+    await expect(cursor(page).locator(".cur-label")).toHaveText("Unpin");
+    await page.mouse.move(page.viewportSize()!.width - 4, 450, { steps: 3 });
+    await expect.poll(pulled).toBeLessThan(0.5);
     expect(await shifts(page)).toBe(cls);
   });
 

@@ -134,12 +134,12 @@ test.describe("stack as a connection map", () => {
     await gotoHydrated(page, "/");
     const stack = page.locator("#stack");
     await stack.scrollIntoViewIfNeeded();
-    await expect(stack.locator(".stack-line")).toHaveCount(0); // faint wires only, none lit
+    await expect(stack.locator(".stack-wire")).toHaveCount(0); // faint lines only, none lit
     await stack.getByRole("button", { name: "Firebase" }).hover();
     // Firebase is used by Golden Verdict, Talnio and the Social Agent internship
-    await expect(stack.locator(".stack-line")).toHaveCount(3);
+    await expect(stack.locator(".stack-wire")).toHaveCount(3);
     await expect(stack.locator("[data-marker='golden-verdict']")).toHaveAttribute("aria-pressed", "false");
-    expect(await stack.locator(".stack-line path").first().getAttribute("stroke-width")).toBe("1");
+    expect(await stack.locator(".stack-wire").first().getAttribute("stroke-width")).toBe("1");
     const accent = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
     );
@@ -163,7 +163,7 @@ test.describe("stack as a connection map", () => {
         .sort();
     await expect.poll(litSlugs).toEqual(["golden-verdict", "role-socialagent", "talnio"]); // the border colour transitions in
     await page.mouse.move(2, 2);
-    await expect(stack.locator(".stack-line")).toHaveCount(0);
+    await expect(stack.locator(".stack-wire")).toHaveCount(0);
   });
 
   test("picking a project marker lights every skill it used, with a line to each; keyboard works", async ({
@@ -175,14 +175,14 @@ test.describe("stack as a connection map", () => {
     await stack.scrollIntoViewIfNeeded();
     const marker = stack.locator("[data-marker='talnio']");
     await marker.focus();
-    const lines = await stack.locator(".stack-line").count();
+    const lines = await stack.locator(".stack-wire").count();
     expect(lines).toBeGreaterThanOrEqual(5);
     await expect(stack.getByText(new RegExp(`Talnio used ${lines} of these skills`))).toBeVisible();
     await page.keyboard.press("Enter"); // pin
     await expect(marker).toHaveAttribute("aria-pressed", "true");
     await page.mouse.move(2, 2);
     await page.locator("body").click({ position: { x: 2, y: 2 } });
-    await expect(stack.locator(".stack-line")).toHaveCount(lines);
+    await expect(stack.locator(".stack-wire")).toHaveCount(lines);
     await marker.focus();
     await page.keyboard.press("Enter");
     await expect(marker).toHaveAttribute("aria-pressed", "false");

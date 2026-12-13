@@ -85,8 +85,8 @@
   }
 }
 
-/* the 3D city is shorter than the calendar's reserved height: once it is showing, let the block be as tall as it is */
-.island-activity:has([data-testid="city"]) {
+/* once the activity block has loaded (skyline or calendar, whichever this visitor opens on), it is as tall as it is */
+.island-activity:has([data-testid="city"], [data-testid="contribution-calendar"]) {
   min-height: 0;
 }
 

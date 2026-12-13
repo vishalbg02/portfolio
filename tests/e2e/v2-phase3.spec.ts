@@ -68,17 +68,46 @@ test.describe("experience as a git history", () => {
     expect(again).toEqual(ids);
   });
 
-  test("the graph draws itself once when scrolled into view; reduced motion shows it finished", async ({
+  test("the graph draws as it scrolls past, keeps what it drew, and is whole once passed", async ({
     page,
   }) => {
     await mockStatus(page);
     await gotoHydrated(page, "/");
-    await page.locator("#experience").scrollIntoViewIfNeeded();
-    await expect(page.locator("#experience [data-graph]")).toHaveAttribute("data-graph", "play");
-    const first = page.locator("#experience .g-line").first();
+    const graph = page.locator("#experience [data-graph]");
+    await expect(graph).toHaveAttribute("data-graph", "scroll");
+    const top = await page
+      .locator("#experience .git")
+      .evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    const vh = page.viewportSize()!.height;
+    await page.evaluate((y) => scrollTo(0, y), top - vh * 0.85 + 200);
+    const progress = () =>
+      graph.evaluate((e) => Number((e as HTMLElement).style.getPropertyValue("--p") || 0));
+    await expect.poll(progress).toBeGreaterThan(0);
+    await expect.poll(progress).toBeLessThan(1);
+    const mid = await progress();
+    await page.evaluate((y) => scrollTo(0, y), top - vh);
+    await page.waitForTimeout(200);
+    expect(await progress()).toBeGreaterThanOrEqual(mid);
+    await page.locator("#experience .git > li").last().scrollIntoViewIfNeeded();
+    await page.evaluate(() => scrollBy(0, innerHeight));
+    await expect(page.locator("#experience [data-graph]")).toHaveCount(0);
+    const last = page.locator("#experience .g-line").last();
     await expect
-      .poll(async () => first.evaluate((e) => getComputedStyle(e).transform))
+      .poll(() => last.evaluate((e) => getComputedStyle(e).transform))
       .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  });
+
+  test("a tap on a role's lane opens and closes that role's details", async ({ page }) => {
+    await mockStatus(page);
+    await gotoHydrated(page, "/");
+    const row = page.locator("#experience .git-row:has(details)").first();
+    await row.scrollIntoViewIfNeeded();
+    const details = row.locator("details");
+    await expect(details).not.toHaveAttribute("open");
+    await row.locator(".git-gutter").click({ position: { x: 4, y: 40 } });
+    await expect(details).toHaveAttribute("open", "");
+    await row.locator(".git-gutter").click({ position: { x: 4, y: 40 } });
+    await expect(details).not.toHaveAttribute("open");
   });
 
   test("reduced motion: never armed, lines are fully drawn", async ({ page }) => {

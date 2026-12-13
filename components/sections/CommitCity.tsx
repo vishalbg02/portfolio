@@ -1,5 +1,7 @@
 "use client";
 
+import { unlock } from "@/lib/achievements";
+import { motionAllowed } from "@/lib/prefs";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -11,13 +13,17 @@ import {
   blockPolys,
   boxPolys,
   buildCity,
+  SPIN_PER_MS,
   centreOn,
   clamp,
+  coast,
   fitCamera,
   hitTest,
   lerpCamera,
   paintOrder,
   project,
+  releaseSpin,
+  rippleLift,
   shade,
   stagger,
   type Camera,
@@ -36,6 +42,7 @@ const STEP_PITCH = 0.07;
 
 const IDENTITY: Record<string, string> = {
   "golden-verdict": "--id-golden-verdict",
+  "global-fire-harmonization": "--id-global-fire-harmonization",
   talnio: "--id-talnio",
   lansymphony: "--id-lansymphony",
   "virtual-tour": "--id-virtual-tour",
@@ -79,12 +86,15 @@ type Placed = { id: string; x: number; y: number; width: number; tier: number; t
  * The year as an isometric city, drawn on a canvas by a small projection (lib/city/iso.ts): each day is a flat-shaded
  * block whose height is its contributions, in the contribution-graph greens; each award is a taller tower in its
  * project's colour with a label. Drag to rotate and tilt, Ctrl + scroll or the buttons to zoom, tap a block for its
- * count, tap a tower to fly there and read its story. It redraws only when something changes (no idle loop), so it
- * costs nothing while you read. Arrow keys, + / − and 0 do the same from the keyboard, and under reduced motion the
- * camera jumps instead of flying. Loaded only when the 3D view is switched on.
+ * count, tap a tower to fly there and read its story. While it is on screen and nobody is using it, it turns slowly;
+ * a flick keeps turning and slows down; the days around a mouse rise in a ripple. Off screen, or once settled, it
+ * stops drawing. Arrow keys, + / − and 0 do the same from the keyboard, and under reduced motion nothing turns by
+ * itself and the camera jumps instead of flying.
  */
-/** How far the block under the pointer rises, in blocks. */
+/** How far the block under the pointer rises, in blocks; its neighbours rise less (rippleLift). */
 const RISE = 0.6;
+const LIFT_EASE = 0.22;
+const IDLE_AFTER_MS = 3000;
 
 export default function CommitCity({
   weeks,
@@ -125,12 +135,22 @@ export default function CommitCity({
     /** The hovered block rises: a mouse is pointing at it and motion is allowed. */
     rise: false,
     placed: [] as Placed[],
+    lift: new Map<number, number>(),
+    spin: 0,
+    inView: false,
+    over: false,
+    touched: 0,
+    last: 0,
+    loop: 0,
     raf: 0,
     flight: 0,
     palette: null as Palette | null,
   });
 
-  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = () => !motionAllowed();
+  const drag = useRef<{ x: number; y: number; cam: Camera; moved: boolean; id: number } | null>(null);
+  const samples = useRef<Array<{ t: number; yaw: number }>>([]);
+  const openRef = useRef(openId);
 
   const draw = useCallback(() => {
     const cv = canvas.current;
@@ -174,11 +194,17 @@ export default function CommitCity({
     for (const side of slab.sides) poly(side.pts, shade(P.border, TONE[side.face.tone]), P.bg);
     poly(slab.top, P.bg, P.border, 1);
 
-    // the block under a mouse rises a little (the section effect, docs/CURSOR.md); not for touch or reduced motion
-    const risen = L.hover && L.rise ? { ...L.hover, z: L.hover.z + RISE } : null;
+    // the days around a mouse rise in a ripple (the section effect, docs/CURSOR.md); not for touch or reduced motion
+    const lifted = (idx: number) => {
+      const b = city.blocks[idx]!;
+      const up = L.lift.get(idx) ?? 0;
+      return up > 0.002 ? { ...b, z: b.z + up } : b;
+    };
+    const hovered = L.hover ? city.blocks.indexOf(L.hover) : -1;
+    const risen = hovered >= 0 ? lifted(hovered) : null;
     const order = paintOrder(city.blocks, cam, grid);
     for (const idx of order) {
-      const b = risen && city.blocks[idx] === L.hover ? risen : city.blocks[idx]!;
+      const b = lifted(idx);
       const base = b.landmark ? (P.identity[b.landmark.color] ?? P.text) : P.levels[b.level]!;
       const { top, sides } = blockPolys(b, cam, view, grid, scale);
       for (const s of sides) poly(s.pts, shade(base, TONE[s.face.tone]), P.bg);
@@ -248,6 +274,7 @@ export default function CommitCity({
       box.current.dataset.yaw = cam.yaw.toFixed(3);
       box.current.dataset.pitch = cam.pitch.toFixed(3);
       box.current.dataset.zoom = cam.zoom.toFixed(2);
+      box.current.dataset.lifted = String(L.lift.size);
     }
   }, [awards, city, grid, peaks, size, wide]);
 
@@ -257,12 +284,61 @@ export default function CommitCity({
   }, [draw]);
   const schedule = useCallback(() => {
     const L = live.current;
-    if (L.raf) return;
+    if (L.raf || L.loop) return;
     L.raf = requestAnimationFrame(() => {
       L.raf = 0;
       drawRef.current();
     });
   }, []);
+
+  const step = useRef<(now: number) => void>(() => {});
+  const run = useCallback(() => {
+    const L = live.current;
+    if (L.loop) return;
+    L.last = 0;
+    L.loop = requestAnimationFrame((now) => step.current(now));
+  }, []);
+  useEffect(() => {
+    step.current = (now: number) => {
+      const L = live.current;
+      L.loop = 0;
+      const dt = L.last ? Math.min(48, now - L.last) : 16;
+      L.last = now;
+      let busy = false;
+      if (L.spin) {
+        L.cam = { ...L.cam, yaw: L.cam.yaw + L.spin * dt };
+        L.spin = coast(L.spin, dt);
+        busy = true;
+      } else if (
+        L.inView &&
+        !L.over &&
+        !drag.current &&
+        !openRef.current &&
+        !document.hidden &&
+        now - L.touched > IDLE_AFTER_MS &&
+        !reduced()
+      ) {
+        L.cam = { ...L.cam, yaw: L.cam.yaw + SPIN_PER_MS * dt };
+        busy = true;
+      }
+      const h = L.hover && L.rise ? L.hover : null;
+      city.blocks.forEach((b, idx) => {
+        const target = h ? rippleLift(b.week - h.week, b.day - h.day, RISE) : 0;
+        const now = L.lift.get(idx) ?? 0;
+        if (!target && !now) return;
+        const next = now + (target - now) * LIFT_EASE;
+        if (Math.abs(target - next) < 0.003) {
+          if (target) L.lift.set(idx, target);
+          else L.lift.delete(idx);
+        } else {
+          L.lift.set(idx, next);
+          busy = true;
+        }
+      });
+      drawRef.current();
+      if (busy) L.loop = requestAnimationFrame((t) => step.current(t));
+    };
+  });
 
   // a changed size or data redraws with the new geometry
   useEffect(() => {
@@ -328,15 +404,29 @@ export default function CommitCity({
 
   useEffect(() => {
     const L = live.current;
+    const el = box.current;
+    const io = new IntersectionObserver(([e]) => {
+      L.inView = Boolean(e?.isIntersecting);
+      if (L.inView) run();
+    });
+    if (el) io.observe(el);
+    const onVisible = () => {
+      if (!document.hidden) run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      // zero the flag as well as cancelling: React strict mode mounts, unmounts and mounts again, and a stale
+      // zero the flags as well as cancelling: React strict mode mounts, unmounts and mounts again, and a stale
       // "a frame is pending" flag would stop anything from ever being drawn
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisible);
       cancelAnimationFrame(L.raf);
       cancelAnimationFrame(L.flight);
+      cancelAnimationFrame(L.loop);
       L.raf = 0;
       L.flight = 0;
+      L.loop = 0;
     };
-  }, []);
+  }, [run]);
 
   // Ctrl or Cmd + wheel (a trackpad pinch sends this) zooms. A plain wheel scrolls the page: it is never trapped.
   // A native, non-passive listener, because React's own wheel handlers can't cancel the browser's page zoom.
@@ -387,7 +477,10 @@ export default function CommitCity({
   };
 
   // pointer: drag to rotate (a mouse also tilts), tap a block for its count, tap a tower for its story
-  const drag = useRef<{ x: number; y: number; cam: Camera; moved: boolean; id: number } | null>(null);
+  const touch = () => {
+    live.current.touched = performance.now();
+    live.current.spin = 0;
+  };
   const local = (e: React.PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -414,7 +507,8 @@ export default function CommitCity({
     if (live.current.hover === b && live.current.rise === rise) return;
     live.current.hover = b;
     live.current.rise = rise;
-    schedule();
+    if (rise || live.current.lift.size) run();
+    else schedule();
   };
 
   const openLandmark = (id: string) => {
@@ -435,6 +529,10 @@ export default function CommitCity({
   };
 
   const opened = awards.find((a) => a.id === openId) ?? null;
+  useEffect(() => {
+    openRef.current = openId;
+    if (!openId) run();
+  }, [openId, run]);
 
   return (
     <div>
@@ -461,6 +559,8 @@ export default function CommitCity({
             if (e.pointerType === "mouse" && e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             drag.current = { ...local(e), cam: { ...live.current.cam }, moved: false, id: e.pointerId };
+            samples.current = [];
+            touch();
             cancelAnimationFrame(live.current.flight);
           }}
           onPointerMove={(e) => {
@@ -471,11 +571,18 @@ export default function CommitCity({
               const dy = at.y - d.y;
               if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
               if (d.moved) {
+                if (!samples.current.length) unlock("city");
                 showTip(null, 0, 0);
                 setHover(null);
+                const yaw = d.cam.yaw - dx * 0.008;
+                samples.current = [
+                  ...samples.current.filter((p) => e.timeStamp - p.t < 80),
+                  { t: e.timeStamp, yaw },
+                ];
+                live.current.touched = performance.now();
                 setCam({
                   ...d.cam,
-                  yaw: d.cam.yaw - dx * 0.008,
+                  yaw,
                   pitch: e.pointerType === "touch" ? d.cam.pitch : d.cam.pitch + dy * 0.004,
                 });
               }
@@ -489,6 +596,11 @@ export default function CommitCity({
           onPointerUp={(e) => {
             const d = drag.current;
             drag.current = null;
+            if (d?.moved && !reduced()) {
+              live.current.spin = releaseSpin(samples.current, e.timeStamp);
+              live.current.touched = performance.now();
+              run();
+            }
             if (!d || d.moved) return;
             const at = local(e);
             const b = pick(at.x, at.y);
@@ -502,7 +614,13 @@ export default function CommitCity({
               }, 2400);
           }}
           onPointerCancel={() => (drag.current = null)}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") live.current.over = true;
+          }}
           onPointerLeave={() => {
+            live.current.over = false;
+            live.current.touched = performance.now();
+            run();
             if (!drag.current) {
               setHover(null);
               showTip(null, 0, 0);

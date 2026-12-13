@@ -62,7 +62,7 @@ export function SectionHeader({
             data-grid-question={ask}
             data-cursor-label="Ask GRID"
             aria-label={`Ask about this: ${label}`}
-            className="needs-grid inline-flex items-center gap-1.5 rounded-sm text-[11px] tracking-normal text-muted normal-case transition-colors hover:text-accent pointer-coarse:min-h-11"
+            className="needs-grid inline-flex min-h-6 items-center gap-1.5 rounded-sm text-[11px] tracking-normal text-muted normal-case transition-colors hover:text-accent pointer-coarse:min-h-11"
           >
             <span aria-hidden="true" className="text-accent">
               ?

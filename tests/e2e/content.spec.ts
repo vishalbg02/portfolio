@@ -160,16 +160,15 @@ test.describe("stack", () => {
     const cpp = stack.getByRole("button", { name: /^C\+\+/ });
     await expect(cpp).toBeVisible();
     await expect(cpp).toContainText("Coursework & practice");
-    await expect(stack.locator("[data-layer=base] path").first()).toBeAttached(); // wires exist for the used skills
+    await expect(stack.locator("[data-layer=base] line").first()).toBeAttached(); // lines exist for the used skills
     await cpp.click();
     const live = stack.locator("[aria-live=polite]");
     await expect(live).toContainText("Coursework & practice");
     await expect(live).toContainText("CHRIST");
-    await expect(stack.locator(".stack-line")).toHaveCount(0); // nothing is drawn that profile.ts does not back up
+    await expect(stack.locator(".stack-wire")).toHaveCount(0); // nothing is drawn that profile.ts does not back up
     await live.getByRole("button", { name: "Ask GRID where" }).click();
     const dialog = page.getByRole("dialog", { name: /GRID/ });
     await expect(dialog.getByText("Where did he use C++?")).toBeVisible();
-    await expect(stack.getByRole("heading", { level: 3 })).toHaveCount(7);
   });
 });
 

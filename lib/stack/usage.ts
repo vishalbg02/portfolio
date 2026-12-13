@@ -104,6 +104,7 @@ export type StackItem = {
   used: string[];
   /** When nothing on the map used it: where it comes from instead. */
   elsewhere: Elsewhere | null;
+  evidence: Record<string, string>;
 };
 export type StackGroup = { id: string; label: string; items: StackItem[] };
 
@@ -136,13 +137,39 @@ export function buildUseNodes(p: Profile = profile): UseNode[] {
   ];
 }
 
+function linesOf(id: string, p: Profile): string[] {
+  const project = p.projects.find((proj) => proj.slug === id);
+  if (project) return project.highlights;
+  return roleNodes(p).find((e) => roleId(e) === id)?.points ?? [];
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function namesSkill(text: string, skill: string): boolean {
+  return new RegExp(`(^|[^a-z0-9])${escape(skill.toLowerCase())}([^a-z0-9+#]|$)`).test(text.toLowerCase());
+}
+
+export function evidenceFor(skill: string, used: string[], p: Profile = profile): Record<string, string> {
+  return Object.fromEntries(
+    used.flatMap((id) => {
+      const line = linesOf(id, p).find((l) => namesSkill(l, skill));
+      return line ? [[id, line]] : [];
+    }),
+  );
+}
+
 export function buildStackGroups(p: Profile = profile): StackGroup[] {
   return GROUPS.map(({ id, label, key }) => ({
     id,
     label,
     items: p.skills[key].map((name) => {
       const used = [...projectsUsing(name, p.projects), ...rolesUsing(name, p)];
-      return { name, used, elsewhere: used.length ? null : elsewhere(name, p) };
+      return {
+        name,
+        used,
+        elsewhere: used.length ? null : elsewhere(name, p),
+        evidence: evidenceFor(name, used, p),
+      };
     }),
   }));
 }

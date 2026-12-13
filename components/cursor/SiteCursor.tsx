@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { classify, FRAMES, labelFor, modeFor, type CursorMode, type Over } from "@/lib/cursor/machine";
+import {
+  classify,
+  FRAMES,
+  labelFor,
+  modeFor,
+  TAGGED,
+  type CursorMode,
+  type Over,
+} from "@/lib/cursor/machine";
 import {
   DRAG_SPRING,
   RING_PAD,
@@ -137,9 +145,16 @@ export default function SiteCursor({ look, plain }: { look: CursorStyle; plain: 
       if (magnetic) pulled = { el: magnetic, at: frame && magnetic === over.el ? frame : pin(magnetic) };
     };
 
+    const relabel = new MutationObserver(() => {
+      if (target) retarget(target, wasPressed);
+    });
     const retarget = (el: Element | null, pressed: boolean) => {
       target = el;
       over = classify(el, selectedUnder);
+      relabel.disconnect();
+      const tagged = el?.closest(TAGGED);
+      if (tagged)
+        relabel.observe(tagged, { attributes: true, attributeFilter: ["data-cursor-label", "data-cursor"] });
       markNative(over.kind === "native" && over.why === "selection" ? el : null);
       if (over.kind === "text") box.style.setProperty("--bar", `${lineHeightOf(over.el)}px`);
       release();
@@ -318,6 +333,7 @@ export default function SiteCursor({ look, plain }: { look: CursorStyle; plain: 
       window.removeEventListener(CURSOR_SIGNAL, onSignal);
       window.clearTimeout(flashTimer);
       window.clearTimeout(idleTimer);
+      relabel.disconnect();
       window.clearTimeout(scrollTimer);
       cancelHold();
       release();

@@ -1,19 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { wire } from "@/components/sections/StackExplorer";
 import { buttonClass } from "@/components/ui/Button";
 import { gridFor, noise } from "@/lib/fx/dissolve";
-
-describe("Stack wires", () => {
-  it("run from the skill to the project in one smooth curve, and mirror when the ends swap", () => {
-    const a = { x: 100, y: 40 };
-    const b = { x: 500, y: 300 };
-    expect(wire(a, b)).toBe("M100 40C300 40 300 300 500 300");
-    expect(wire(a, a)).toBe("M100 40C100 40 100 40 100 40");
-    // the same wire seen from the other end passes through the same two control x positions
-    expect(wire(b, a)).toBe("M500 300C300 300 300 40 100 40");
-  });
-});
 
 describe("pixel dissolve helpers", () => {
   it("noise is stable per square and pass, and spread across [0, 1)", () => {

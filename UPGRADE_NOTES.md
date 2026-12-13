@@ -248,8 +248,8 @@ cursor.flash("Copied ✓"); // a label for 1.2 s wherever the pointer is
 
 ### Still to come (with their phases)
 
-The Work moments shipped in Phase 2 (below). The other per-section moments (experience, stack, activity, GRID,
-contact, arcade, labs) and the surprises
+The Work moments shipped in Phase 2 and the Experience, Stack and Activity moments in Phase 3 (below). The other
+per-section moments (GRID, contact, arcade, labs) and the surprises
 (collectible styles, the `/` hint, section name flash, the logo hold egg, scroll elongation) ship with their phases.
 Touch keeps the tap ripple; drag inertia and drifting light come with the sections that have them.
 
@@ -338,6 +338,74 @@ Gradient guard passes (only the three functional masks). No new colour outside t
 Harmonization's identity colour is a muted grey-teal (`#8fa6a0` night, `#4d6863` paper, the neutral in forced
 colours), used only for flat dots and its sketch. The tilt edge is neutral and unblurred. No glow, neon or coloured
 shadow was added.
+
+## Phase 3: Experience, Stack, Activity
+
+### What changed
+
+- **Experience draws as you scroll.** The career is still the same server-rendered git graph (every role a branch
+  that merges into main, the most recent branch in the accent, the rest neutral), and it is complete in the HTML. With
+  motion allowed, one CSS variable (`--p`, the share of the graph that has passed 85 % of the window) draws each row's
+  line, node and merge curve in turn. It only ever moves forward, and once the graph has been passed it removes itself,
+  leaving plain markup. Reduced motion (the system setting or the site's own) shows it finished. A tap or click on a
+  role's lane opens or closes that role's "Show details"; the text and the details are unchanged.
+- **Stack is a constellation.** Skills are pills, projects and internships are larger cards, and a faint 1 px line
+  joins each skill to every place it was used. The layout is a small force simulation (`lib/stack/constellation.ts`):
+  seeded, deterministic, with no overlaps at any width from 900 px (unit-tested at 960, 1100 and 1168 px). It is built
+  from `content/profile.ts` through the same `buildStackGroups` as before, so it cannot go out of sync. Hovering
+  previews, pressing pins. A pinned project lights its skills and dims the rest; a pinned skill lights its projects and
+  shows the evidence: the lines in `profile.ts` that name it, quoted as written (16 of the 27 used skills have one; the
+  others show their projects only). Nodes stay neutral and turn to the accent only when lit. A Constellation / List
+  toggle gives the grouped list on any desktop, and phones and tablets get the list (the accordion) only.
+- **Activity opens on the skyline on a desktop.** The existing 3D Commit City is now the first view for a wide screen
+  with a mouse and motion allowed. It turns slowly while it is on screen and nobody is using it, and stops under the
+  pointer, during a drag, while a tower's story is open, and off screen or in a background tab. A flick keeps turning
+  and slows to a stop (at most about one radian, a sixth of a turn). Phones, tablets and reduced motion open on the flat calendar, and the
+  toggle is kept. The choice is remembered in this browser (`activity:view` in localStorage). Contributions, active
+  days and longest streak sit above both views, and the latest activity list is unchanged. The skyline chunk still loads
+  only when it is shown.
+- **The "Turned the 3D city" achievement** (was "Switched to the 3D city") unlocks on the first drag, since the city
+  is now the default view on a desktop.
+- **Fixed:** the "Ask about this" chip in each section header was 16.5 px tall and failed axe's 24 px target size
+  where the sticky header overlapped it; it is at least 24 px now.
+- **Island placeholders were re-measured** (`pnpm islands --write`). On a desktop the Stack placeholder fell from
+  1,315 px to 710 to 790 px, the constellation's height. Once the Activity block has loaded, the placeholder releases
+  its height for either view.
+
+### Phase 3 cursor moments
+
+- **Experience:** moving along the graph moves a ring along the nearest lane, and a tooltip follows the pointer with
+  the nearest commit's hash, role and dates (and "click to expand" while its details are closed). A click on the lane
+  expands the commit's details.
+- **Stack:** nodes within 150 px drift up to 10 px toward the pointer and settle back when it leaves; the lines follow
+  them. Hovering a node previews its connections as thin accent lines; the cursor says Pin, then Unpin.
+- **Activity:** drag orbits with inertia; a tooltip follows the pointer with the day and its count; the days within
+  three cells of the pointer rise in a ripple (at most 25), the nearest highest, and settle when it leaves. The flat
+  calendar keeps its own ripple.
+
+### Verification
+
+- Unit tests: the scroll draw (`drawProgress`), nearest commit, the constellation layout (no overlaps, in bounds,
+  deterministic, height), the evidence lines (each in `profile.ts`, whole-word matches only), the magnet's pull and
+  reach, and the skyline's ripple, coasting and release speed.
+- E2E: the scroll draw (moves forward only, gone once passed), a tap on a lane, the Experience tooltip and marker,
+  the constellation (sizes, no overlaps, a line per use, pin and dim, evidence, project pin and unpin, the list toggle,
+  reduced motion, axe), the magnet and Pin / Unpin, the skyline as first view (idle turn, stops under the pointer,
+  remembered choice, flick inertia, ripple, calendar for phones and reduced motion). The older Stack and calendar specs
+  were updated; tests start on the calendar unless they ask for the first view (`activityView` in
+  `tests/e2e/fixtures.ts`).
+- Bundle: home initial JS 167.2 KB (was 167.0, budget 170). The Experience effect is 1.5 KB and the Stack effect
+  1.3 KB, both lazy.
+- Full e2e suite: 626 of 632 pass. The six that miss are the intro timing tests under `taskpolicy -b`, as in Phase 2;
+  at normal priority 26 of the 27 intro tests pass, and the one miss is a click skip at 198 ms against the local
+  180 ms bound (CI keeps 300 ms).
+
+### Colour audit (start and end of the phase)
+
+Gradient guard passes (only the three functional masks). The new pieces use existing tokens only: neutral lines
+(`--border`), the accent for lit lines, pinned nodes and the newest branch, and the single-hue contribution scale for
+the city. The Experience marker is a neutral ring with no shadow; the tooltips are flat with a 1 px border. No glow,
+neon, gradient or coloured shadow was added.
 
 ## Placeholders you need to fill in
 

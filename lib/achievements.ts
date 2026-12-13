@@ -13,7 +13,7 @@ export const ACHIEVEMENTS = [
   { id: "cosmostrike", label: "Found CosmoStrike", hint: "The Konami code opens it" },
   { id: "tour", label: "Took the tour", hint: "Press t, or choose the tour in the Omnibar" },
   { id: "grid", label: "Asked GRID", hint: "Press / and ask anything" },
-  { id: "city", label: "Switched to the 3D city", hint: "Activity has a second view" },
+  { id: "city", label: "Turned the 3D city", hint: "Activity's skyline can be dragged" },
   { id: "omnibar", label: "Ran a command from the Omnibar", hint: "Press ⌘K, then pick a command" },
 ] as const;
 

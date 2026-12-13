@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RADIUS, readCells, ring } from "@/components/fx/activity";
 import { laneAt } from "@/components/fx/experience";
 import { PUSH_REACH, pushFor } from "@/components/fx/pixel-canvas";
-import { MAX_BEND, bend, parseWire } from "@/components/fx/stack";
+import { MAX_PULL, REACH, magnetOffset } from "@/components/fx/stack";
 import { MAX_TILT, tiltFor } from "@/components/fx/work";
 import { TrailField } from "@/lib/hero/trail";
 import { LEAN_REACH, leanFor } from "@/lib/portrait/canvas";
@@ -45,25 +45,20 @@ describe("experience: the nearest lane", () => {
   });
 });
 
-describe("stack: wires bend toward the pointer", () => {
-  const w = parseWire("M0 0C50 0 50 100 100 100")!;
-  it("reads the S-curve StackExplorer draws, and nothing else", () => {
-    expect(w).toEqual([0, 0, 50, 0, 50, 100, 100, 100]);
-    expect(parseWire("M0 0L5 5")).toBeNull();
+describe("stack: constellation nodes drift toward the pointer", () => {
+  const node = { x: 100, y: 100 };
+  it("pulls a near node toward the pointer, at most MAX_PULL, harder the nearer it is", () => {
+    const near = magnetOffset(node, { x: 130, y: 100 });
+    const far = magnetOffset(node, { x: 200, y: 100 });
+    expect(near.x).toBeGreaterThan(far.x);
+    expect(far.x).toBeGreaterThan(0);
+    expect(near.y).toBe(0);
+    expect(Math.hypot(near.x, near.y)).toBeLessThanOrEqual(MAX_PULL);
   });
-  it("pulls the control points at most MAX_BEND toward a near pointer, leaves the ends, ignores a far one", () => {
-    const b = bend(w, 60, 50)!;
-    expect(b[0]).toBe(0);
-    expect(b[6]).toBe(100);
-    const moved = Math.hypot(b[2] - w[2], b[3] - w[3]);
-    expect(moved).toBeGreaterThan(0);
-    expect(moved).toBeLessThanOrEqual(MAX_BEND);
-    expect(b[2]).toBeGreaterThan(w[2]); // toward x = 60
-    expect(bend(w, 400, 400)).toBeNull();
-  });
-  it("a lit wire goes taut: its control points on the straight line", () => {
-    const t = bend(w, 0, 0, true)!;
-    expect(t.slice(2, 6)).toEqual([33.3, 33.3, 66.7, 66.7]);
+  it("leaves a node alone when the pointer is out of reach, right on it, or gone", () => {
+    expect(magnetOffset(node, { x: 100 + REACH, y: 100 })).toEqual({ x: 0, y: 0 });
+    expect(magnetOffset(node, node)).toEqual({ x: 0, y: 0 });
+    expect(magnetOffset(node, null)).toEqual({ x: 0, y: 0 });
   });
 });
 
