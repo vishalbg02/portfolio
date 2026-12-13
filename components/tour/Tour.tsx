@@ -1,5 +1,6 @@
 "use client";
 
+import { TOP_SECTION } from "@/components/transitions/PageSlide";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STOP_SECONDS, TOUR } from "@/content/tour";
 import { profile } from "@/content/profile";
@@ -67,7 +68,7 @@ export default function Tour({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const section = stop.sectionId
       ? document.getElementById(stop.sectionId)
-      : document.querySelector("main > section");
+      : document.querySelector(TOP_SECTION);
     if (!section) return;
     section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     const target = section.matches(stop.highlight)

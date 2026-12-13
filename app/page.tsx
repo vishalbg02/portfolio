@@ -1,10 +1,12 @@
 import { Hero } from "@/components/hero/Hero";
+import { PageSlide } from "@/components/transitions/PageSlide";
 import { IntroLoader } from "@/components/intro/IntroLoader";
 import { IntroOverlay } from "@/components/intro/IntroOverlay";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { homeJsonLd } from "@/lib/seo/jsonld";
 import { RailLoader } from "@/components/rail/RailLoader";
 import { MeetGrid } from "@/components/sections/MeetGrid";
+import { NowSection } from "@/components/sections/NowSection";
 import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
 import { LiveGitHub } from "@/components/sections/LiveGitHub";
@@ -17,11 +19,12 @@ const RAIL_SECTIONS = [
   { id: "stack", label: "Stack" },
   { id: "github", label: "Activity" },
   { id: "ask", label: "Ask" },
+  { id: "now", label: "Now" },
   { id: "contact", label: "Contact" },
 ];
 
 /**
- * Home: Hero → Work → Experience → Stack → Live GitHub (with award and role milestones on the calendar) → Ask GRID → Contact.
+ * Home: Hero → Work → Experience → Stack → Live GitHub (with award and role milestones on the calendar) → Ask GRID → Now → Contact.
  */
 export default function HomePage() {
   return (
@@ -30,19 +33,25 @@ export default function HomePage() {
       <IntroLoader />
       <JsonLd data={homeJsonLd()} />
       <RailLoader sections={RAIL_SECTIONS} />
-      <Hero />
+      <PageSlide>
+        <div>
+          <Hero />
 
-      <SelectedWork />
+          <SelectedWork />
 
-      <Experience />
+          <Experience />
 
-      <Stack />
+          <Stack />
 
-      <LiveGitHub />
+          <LiveGitHub />
 
-      <MeetGrid />
+          <MeetGrid />
 
-      <Contact />
+          <NowSection />
+
+          <Contact />
+        </div>
+      </PageSlide>
     </>
   );
 }

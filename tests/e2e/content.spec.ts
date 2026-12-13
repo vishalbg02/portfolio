@@ -272,7 +272,7 @@ test.describe("contact", () => {
     await gotoHydrated(page, "/");
     await loadIslands(page);
     const form = page.getByRole("form", { name: "Contact form" });
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: /git push/ }).click();
     await expect(form.getByText("Please enter your name.")).toBeVisible();
     await expect(form.getByText("Please enter a valid email address.")).toBeVisible();
     await expect(form.getByText(/at least 10 characters/)).toBeVisible();
@@ -312,9 +312,35 @@ test.describe("contact", () => {
     await gotoHydrated(page, "/");
     await loadIslands(page);
     const form = await fill(page);
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: /git push/ }).click();
     await expect(page.getByText("Message sent").first()).toBeVisible();
     expect(sent).toMatchObject({ name: "Asha Rao", email: "asha@example.com", website: "" });
+  });
+
+  test("sending runs a git push that ends in '✓ deployed' only once the server says it was delivered", async ({
+    page,
+  }) => {
+    await mockStatus(page);
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route("**/api/contact", async (route) => {
+      await held;
+      await route.fulfill({ json: { ok: true } });
+    });
+    await gotoHydrated(page, "/");
+    await loadIslands(page);
+    const form = await fill(page);
+    await form.getByRole("button", { name: /git push/ }).click();
+    const log = page.locator("[data-push]");
+    await expect(log).toHaveAttribute("aria-busy", "true");
+    await expect(log).toContainText("remote: delivering to Vishal's inbox");
+    await page.waitForTimeout(600);
+    await expect(log).not.toContainText("deployed");
+    release();
+    await expect(log).toHaveAttribute("data-push", "done");
+    await expect(log).toContainText("deployed");
+    await expect(log).toContainText("Enumerating objects: 3, done.");
+    await expect(log.getByRole("status")).toContainText("Message sent");
   });
 
   test("falls back to mailto when email delivery isn't configured (503)", async ({ page }) => {
@@ -325,7 +351,7 @@ test.describe("contact", () => {
     await gotoHydrated(page, "/");
     await loadIslands(page);
     const form = await fill(page);
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: /git push/ }).click();
     await expect(page.getByText("The form can't send right now.")).toBeVisible();
     const href = await page.getByRole("link", { name: "Open in my email app" }).getAttribute("href");
     expect(href).toContain("mailto:vishalbg02@gmail.com");
@@ -338,7 +364,7 @@ test.describe("contact", () => {
     await gotoHydrated(page, "/");
     await loadIslands(page);
     const form = await fill(page);
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: /git push/ }).click();
     await expect(page.getByRole("link", { name: "Open in my email app" })).toBeVisible();
   });
 
@@ -350,7 +376,7 @@ test.describe("contact", () => {
     await gotoHydrated(page, "/");
     await loadIslands(page);
     const form = await fill(page);
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: /git push/ }).click();
     await expect(page.getByText(/Too many messages/)).toBeVisible();
   });
 });
@@ -441,6 +467,6 @@ test.describe("full home page", () => {
     const ids = await page.evaluate(() =>
       [...document.querySelectorAll("main section[id]")].map((s) => s.id),
     );
-    expect(ids).toEqual(["work", "experience", "stack", "github", "ask", "contact"]);
+    expect(ids).toEqual(["work", "experience", "stack", "github", "ask", "now", "contact"]);
   });
 });

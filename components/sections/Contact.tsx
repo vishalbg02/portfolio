@@ -41,13 +41,14 @@ export function Contact() {
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="space-y-3">
           <LiveContactButton avatar={<PixelAvatar />} />
-          <CopyButton label="Email" noun="Email" text={contact.email} event="copy_email" />
-          <CopyButton label="Phone" noun="Phone" text={contact.phone} event="copy_phone" />
+          <CopyButton label="Email" noun="Email" text={contact.email} event="copy_email" magnetic />
+          <CopyButton label="Phone" noun="Phone" text={contact.phone} event="copy_phone" magnetic />
           <ul className="grid grid-cols-2 gap-3 pt-1">
             {links.map((l) => (
               <li key={l.label} className={l.wide ? "max-sm:col-span-2" : undefined}>
                 <a
                   href={l.href}
+                  data-cursor-magnetic=""
                   className={link}
                   {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   {...("download" in l ? { download: l.download } : {})}

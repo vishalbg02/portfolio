@@ -60,3 +60,43 @@ summary::-webkit-details-marker {
     animation: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .push-line {
+    animation: push-line-in 180ms var(--ease-out) both;
+  }
+  html:not([data-motion="reduce"]) .push-check {
+    stroke-dasharray: 1;
+    animation: push-check 360ms var(--ease-out) 80ms both;
+  }
+  html:not([data-motion="reduce"]) .push-log[data-push="done"] {
+    animation: push-settle 900ms var(--ease-out) both;
+  }
+}
+@keyframes push-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes push-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes push-settle {
+  0% {
+    border-color: var(--border);
+  }
+  35% {
+    border-color: var(--accent);
+    opacity: 0.92;
+  }
+  100% {
+    border-color: var(--accent);
+    opacity: 1;
+  }
+}

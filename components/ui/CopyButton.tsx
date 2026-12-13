@@ -15,6 +15,7 @@ export function CopyButton({
   noun,
   event,
   className,
+  magnetic,
 }: {
   text: string;
   label: string;
@@ -22,6 +23,7 @@ export function CopyButton({
   noun: string;
   event?: AnalyticsEvent;
   className?: string;
+  magnetic?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const cursor = useCursor();
@@ -32,6 +34,7 @@ export function CopyButton({
     <button
       type="button"
       data-cursor="copy"
+      data-cursor-magnetic={magnetic ? "" : undefined}
       onClick={async () => {
         haptic();
         if (await copyText(text)) {

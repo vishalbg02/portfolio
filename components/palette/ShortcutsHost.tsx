@@ -1,5 +1,6 @@
 "use client";
 
+import { TOP_SECTION } from "@/components/transitions/PageSlide";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createChord, stepSection } from "@/lib/keys";
@@ -55,7 +56,7 @@ export function ShortcutsHost() {
         if (shipped.tour) startTour();
         return;
       }
-      const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+      const sections = [...document.querySelectorAll<HTMLElement>(TOP_SECTION)];
       if (action.type === "goto") {
         e.preventDefault();
         const target = action.id ? document.getElementById(action.id) : null;

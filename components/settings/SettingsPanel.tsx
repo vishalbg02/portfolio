@@ -1,5 +1,6 @@
 "use client";
 
+import { inkUnlocked } from "@/lib/delight";
 import { useId, useSyncExternalStore } from "react";
 import { parsePrefs, prefsSnapshot, savePrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { setSound } from "@/lib/sound";
@@ -101,7 +102,7 @@ export default function SettingsPanel() {
   const pointer = useSyncExternalStore<CursorStyle>(subscribeCursor, cursorStyle, () => "standard");
   const fine = useSyncExternalStore(subscribeFine, fineSnapshot, () => false);
   const ach = useSyncExternalStore(achSubscribe, achSnapshot, () => "");
-  const hidden = ach !== "" && readUnlocked().length >= 4;
+  const hidden = (ach !== "" && readUnlocked().length >= 4) || inkUnlocked();
   const set = (patch: Partial<Prefs>) => savePrefs({ ...prefs, ...patch });
 
   const themes: Option<Prefs["theme"]>[] = [

@@ -9,20 +9,29 @@ import { track } from "@/lib/analytics";
 export const SOUND_KEY = "sound:v1";
 export const SOUND_EVENT = "app:sound";
 
-export type Cue = "tick" | "click" | "chime";
+export type Cue = "tick" | "click" | "tap" | "chime" | "boot";
 
 /** A cue as a few notes: frequency (Hz), start offset and length (s), waveform and peak gain. */
 export type Note = { f: number; at: number; len: number; wave: OscillatorType; gain: number };
 export const CUES: Record<Cue, Note[]> = {
   tick: [{ f: 2400, at: 0, len: 0.018, wave: "square", gain: 0.012 }],
   click: [{ f: 760, at: 0, len: 0.045, wave: "triangle", gain: 0.03 }],
+  tap: [{ f: 1180, at: 0, len: 0.03, wave: "sine", gain: 0.018 }],
   chime: [
     { f: 880, at: 0, len: 0.18, wave: "sine", gain: 0.04 },
     { f: 1318.5, at: 0.11, len: 0.32, wave: "sine", gain: 0.035 },
   ],
+  boot: [
+    { f: 523.25, at: 0, len: 0.16, wave: "sine", gain: 0.026 },
+    { f: 659.25, at: 0.09, len: 0.18, wave: "sine", gain: 0.026 },
+    { f: 783.99, at: 0.18, len: 0.34, wave: "sine", gain: 0.03 },
+  ],
 };
 /** The quietest a repeated cue may repeat, in ms (a held key must not machine-gun). */
-export const MIN_GAP: Record<Cue, number> = { tick: 45, click: 120, chime: 600 };
+export const MIN_GAP: Record<Cue, number> = { tick: 45, click: 120, tap: 80, chime: 600, boot: 2000 };
+
+export const TAP_TARGET =
+  "button, a[href], summary, [role=button], [role=tab], [role=switch], [role=option], [role=menuitem]";
 
 const storage = () => {
   try {
@@ -62,16 +71,34 @@ function armOnGesture() {
   const go = () => {
     window.removeEventListener("pointerdown", go);
     window.removeEventListener("keydown", go);
-    if (on) void context()?.resume();
+    if (on)
+      void context()
+        ?.resume()
+        .then(() => play("boot"));
   };
   window.addEventListener("pointerdown", go, { once: true });
   window.addEventListener("keydown", go, { once: true });
 }
 
 /** Reads the saved choice (call once on the client). */
+let tapping = false;
+function listenForTaps() {
+  if (tapping || typeof document === "undefined") return;
+  tapping = true;
+  document.addEventListener(
+    "click",
+    (e) => {
+      const el = (e.target as Element | null)?.closest?.(TAP_TARGET);
+      if (el && !el.closest("[data-sound-own]")) play("tap");
+    },
+    { capture: true, passive: true },
+  );
+}
+
 export function initSound() {
   on = readPref();
   if (on) armOnGesture();
+  listenForTaps();
   return on;
 }
 export const soundOn = () => on;
@@ -88,7 +115,7 @@ export function setSound(next: boolean) {
     const c = context();
     void c?.resume();
     track("sound_on");
-    play("click");
+    play("boot");
   }
   window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: { on: next } }));
 }

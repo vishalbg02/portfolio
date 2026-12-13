@@ -485,6 +485,61 @@ the active citation, Matched rows and the GRID pointer's ring; neutral borders a
 existing danger red (5.3:1 on night, 6.2:1 on paper) for Missing, always with an icon and a word. The orb's pulse is
 opacity and scale only. No glow, neon, gradient or coloured shadow was added.
 
+## Phase 5: Contact and finishing touches
+
+### What changed
+
+- **`git push` to send.** The send button reads `$ git push`. Pressing it keeps the existing validation and delivery,
+  and prints a short push in the form while the request runs: `git push origin message`, the real object count and
+  byte size of what you typed, then `remote: delivering to Vishal's inbox…`. Only when the server confirms delivery
+  does it finish with `To vishalbg.vercel.app`, `message -> inbox` and `✓ deployed` in the accent colour. A checkmark
+  draws itself and the border settles to the accent. The status line says "Message sent". With reduced motion the
+  lines appear at once. Errors, the fallback and the 400 path are unchanged. The vCard, QR code, WhatsApp, LinkedIn,
+  GitHub, copy buttons and the booking link are untouched; the copy buttons and links are now magnetic.
+- **Page transitions.** A case study link (from the home page, `/work` or a project card) slides the page forward;
+  "All work" and "Previous" slide it back, "Next" forward. It uses the View Transitions API through React's
+  `ViewTransition` and Next's `transitionTypes`, a 32 px slide with a fade, and the existing title and image morph
+  still runs. Browsers without the API navigate normally. Reduced motion (system or Settings) turns it off.
+- **Easter eggs.** The Konami code (CosmoStrike) and `sudo hire vishal` in the terminal already existed and still
+  work. New: **holding the logo** in the nav unlocks the hidden **Ink** theme (black and white). Hold again to go
+  back; once found, Ink also stays in Settings. Ink was already reachable after four achievements.
+- **Sound.** Still off by default, with the visible footer toggle that remembers the choice. Turning it on now plays
+  a soft three-note boot chime (also on the first gesture of a later visit when it was left on), and buttons and
+  links give a very quiet tap. Every cue stays under 0.05 gain and 0.6 s.
+- **Day mode.** The paper look already existed in Settings; the footer now also has a one-click "Day mode" switch
+  next to Sound. Night stays the default.
+- **Now on the home page.** A "Now" section between Ask GRID and Contact: what I'm building, learning and looking
+  for, with the update date and a link to `/now`. It reads `content/now.ts`, so editing that file updates both. It is
+  on the section rail, and GRID suggests "What is Vishal doing right now?" while it is in view. The "building" line
+  was still about version 4 and now describes this overhaul.
+
+### Verification
+
+- Unit tests (new): the push lines (object count, byte size), the boot and tap sounds (off until chosen, silent on
+  plain text), the Ink toggle, the Now rows and their content.
+- E2E (new, `tests/e2e/overhaul-phase5.spec.ts`): the Now section and axe; the footer day mode switch and that it is
+  remembered; the logo hold to Ink and back; a case study link starting a `nav-forward` transition; and the push
+  ending in `✓ deployed` under reduced motion, with axe. The existing contact test now holds the server reply and
+  checks that `✓ deployed` never shows before delivery is confirmed.
+- Full e2e suite (under `taskpolicy -b`): 638 of 652 passed. Of the 14 misses, six were real and are fixed: the
+  `/now` link was 24 px tall on touch screens (now 44), the rail test expected six sections (Now makes seven), and
+  the `j`/`k` keys and the tour looked only for direct children of `main`, which the page-slide wrapper had changed
+  (they now take any section not inside another). Those specs rerun: 84 of 85 pass, and the one Products miss passes
+  20 of 20 on repeat. The other seven are the intro timing tests: at normal priority 25 of 27 pass, with skips at
+  188 to 194 ms against the local 180 ms bound, the same as the Phase 3 baseline on this machine.
+- Lint, typecheck, 1,210 unit tests, the static and embeddings checks and the production build pass. Home initial JS
+  168.2 KB (was 167.8, budget 170).
+
+### Colour audit (start and end of the phase)
+
+Gradient guard passes (only the three functional masks). The push uses the existing tokens: muted lines, plain text,
+and the accent only for `✓ deployed`, the checkmark and the settled border. The celebration is a checkmark and an
+opacity dip, with no confetti, glow or colour shift. The Now cards use the surface and border tokens with an accent
+glyph. Day mode is the existing warm paper palette.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.
+
+- `content/now.ts` → `reading`: a book or paper you are reading (shown on `/now` once set). Also check `learning`
+  and `elsewhere` still read the way you want; both appear on the home page's Now section or the `/now` page.

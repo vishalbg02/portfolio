@@ -162,6 +162,16 @@ screen; it turns by itself only with motion allowed, and the flick and the rippl
 - **Jump to source.** Citation numbers and chips carry `data-cursor-label="Jump to source"`; hovering one lights the
   passage.
 
+## Contact and finishing moments
+
+- **Magnetic contact buttons.** The `git push` button, the copy buttons and the link rows carry
+  `data-cursor-magnetic`, so the ring leans toward them.
+- **Push ring.** While the message sends, the form's `aria-busy` gives the ring its busy arc; when the server says
+  it was delivered the cursor flashes "Deployed ✓".
+- **Logo hold.** The nav logo carries `data-cursor-hold="logo"`. Holding it fills the ring and fires `cursor:hold`;
+  `DelightHost` switches to the hidden Ink theme (or back to Night) and swallows the click that follows, so the page
+  does not jump home. Touch and the native cursor have no hold, so Ink stays reachable from Settings once found.
+
 ## Budget
 
 Each piece is a lazy chunk, checked by `pnpm check:bundle` (each is bundled on its own, which is the most its chunk can

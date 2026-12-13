@@ -31,3 +31,23 @@ export function konamiProgress(progress: number, key: string): number {
   }
   return 0;
 }
+
+export const INK_KEY = "theme:ink";
+export const LOGO_HOLD = "logo";
+
+export const nextInkTheme = (current: "dark" | "day" | "ink"): "dark" | "ink" =>
+  current === "ink" ? "dark" : "ink";
+
+export function inkUnlocked(): boolean {
+  try {
+    return window.localStorage.getItem(INK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function rememberInk(): void {
+  try {
+    window.localStorage.setItem(INK_KEY, "1");
+  } catch {}
+}

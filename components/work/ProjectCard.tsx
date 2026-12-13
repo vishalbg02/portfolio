@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NAV_FORWARD } from "@/components/transitions/PageSlide";
 import { ViewTransition } from "react";
 import { Chip } from "@/components/ui/Chip";
 import type { Project } from "@/lib/content/profile-schema";
@@ -43,7 +44,11 @@ export function ProjectCard({
             className={cn("size-2.5 shrink-0 rounded-pill", identityBg[project.slug])}
           />
           {shipped.caseStudies ? (
-            <Link href={href} className="after:absolute after:inset-0 after:content-['']">
+            <Link
+              href={href}
+              transitionTypes={NAV_FORWARD}
+              className="after:absolute after:inset-0 after:content-['']"
+            >
               <ViewTransition name={`title-${project.slug}`} share="morph" default="none">
                 <span className="inline-block">{project.name}</span>
               </ViewTransition>

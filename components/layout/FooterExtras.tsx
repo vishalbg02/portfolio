@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { parsePrefs, prefsSnapshot, savePrefs, subscribePrefs } from "@/lib/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { setSound } from "@/lib/sound";
 import { toast } from "@/lib/toast";
@@ -22,6 +23,8 @@ const btn =
 export function FooterExtras() {
   const { count, total } = useAchievements();
   const sound = useSoundOn();
+  const prefs = parsePrefs(useSyncExternalStore(subscribePrefs, prefsSnapshot, () => "") || null);
+  const day = prefs.theme === "day";
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -70,6 +73,18 @@ export function FooterExtras() {
             )}
           </svg>
           <span className={cn(sound && "text-text")}>Sound {sound ? "on" : "off"}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={day}
+          onClick={() => savePrefs({ ...prefs, theme: day ? "dark" : "day" })}
+          className={btn}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.3" />
+            <path d="M7 2a5 5 0 0 1 0 10z" fill="currentColor" />
+          </svg>
+          <span className={cn(day && "text-text")}>Day mode {day ? "on" : "off"}</span>
         </button>
       </div>
       {mounted ? <AchievementsDialog open={open} onOpenChange={setOpen} /> : null}

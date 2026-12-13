@@ -4,6 +4,7 @@ export const NEARBY: Record<string, string> = {
   stack: "Where did he use Spring Boot?",
   github: "Which hackathons has he placed in?",
   ask: "How does GRID decide when not to answer?",
+  now: "What is Vishal doing right now?",
   contact: "How do I book a call with him?",
 };
 

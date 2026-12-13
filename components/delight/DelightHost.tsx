@@ -3,7 +3,17 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { OPEN_GAME_EVENT, OPEN_TERMINAL_EVENT, konamiProgress } from "@/lib/delight";
+import { CURSOR_HOLD } from "@/lib/cursor/signal";
+import {
+  LOGO_HOLD,
+  OPEN_GAME_EVENT,
+  OPEN_TERMINAL_EVENT,
+  konamiProgress,
+  nextInkTheme,
+  rememberInk,
+} from "@/lib/delight";
+import { readPrefs, savePrefs } from "@/lib/prefs";
+import { toast } from "@/lib/toast";
 import { isTypingTarget } from "@/lib/shortcuts";
 import { unlock } from "@/lib/achievements";
 
@@ -49,12 +59,36 @@ export function DelightHost() {
         show("game");
       }
     };
+    const onHold = (e: Event) => {
+      if ((e as CustomEvent<{ name?: string }>).detail?.name !== LOGO_HOLD) return;
+      const prefs = readPrefs();
+      const theme = nextInkTheme(prefs.theme);
+      if (theme === "ink") {
+        rememberInk();
+        track("easter_egg_found", { name: "logo-hold" });
+      }
+      savePrefs({ ...prefs, theme });
+      toast.info(
+        theme === "ink"
+          ? "Ink theme unlocked: the site in black and white. Hold the logo again, or use Settings, to switch back."
+          : "Back to Night.",
+      );
+      const swallow = (c: MouseEvent) => {
+        if ((c.target as Element | null)?.closest(`[data-cursor-hold="${LOGO_HOLD}"]`)) {
+          c.preventDefault();
+          c.stopPropagation();
+        }
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+    };
     const onTerminal = () => show("terminal");
     const onGame = () => show("game");
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_TERMINAL_EVENT, onTerminal);
     window.addEventListener(OPEN_GAME_EVENT, onGame);
+    window.addEventListener(CURSOR_HOLD, onHold);
     return () => {
+      window.removeEventListener(CURSOR_HOLD, onHold);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_TERMINAL_EVENT, onTerminal);
       window.removeEventListener(OPEN_GAME_EVENT, onGame);
