@@ -3,6 +3,7 @@ import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 import { setCursorStyle } from "@/lib/cursor/prefs";
 import { openCosmoStrike } from "@/lib/delight";
+import { openArcade } from "@/lib/arcade/events";
 import type { TerminalAction } from "@/lib/terminal/commands";
 import { replayIntro } from "@/lib/intro/replay";
 import { toast } from "@/lib/toast";
@@ -53,6 +54,10 @@ export function performAction(action: TerminalAction, ctx: ActionContext): void 
     case "game":
       ctx.beforeOverlay?.();
       window.setTimeout(openCosmoStrike, 150);
+      break;
+    case "arcade":
+      ctx.beforeOverlay?.();
+      window.setTimeout(() => openArcade(action.game), 150);
       break;
     case "cursor":
       setCursorStyle(action.style);

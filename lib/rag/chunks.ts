@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { graphs } from "@/components/diagram/graphs";
+import { GAMES, GAME_IDS } from "@/lib/arcade/games";
 import { answeredNotes } from "@/content/interview";
 import { profile as defaultProfile } from "@/content/profile";
 import { filledMetrics, type Profile } from "@/lib/content/profile-schema";
@@ -293,8 +294,23 @@ export function interviewChunks(p: Pick<Profile, "name"> = defaultProfile, notes
   }));
 }
 
+export function arcadeChunk(): Chunk {
+  return {
+    id: "arcade",
+    title: "The arcade: games on this site",
+    url: "/arcade",
+    text: join([
+      `This site has an arcade at /arcade with ${GAME_IDS.length} small games about the job of a developer.`,
+      ...GAME_IDS.map(
+        (id) => `${GAMES[id].title} (${GAMES[id].tagline}): ${GAMES[id].about} Par: ${GAMES[id].parLabel}.`,
+      ),
+      "Open it from Arcade in the menu, the terminal command play, or by asking GRID to play. Scores and progress are kept in the visitor's browser; an optional global board stores only a nickname and a score.",
+    ]),
+  };
+}
+
 export async function buildCorpus(root = process.cwd(), p: Profile = defaultProfile): Promise<Chunk[]> {
-  const chunks = [...profileChunks(p), ...interviewChunks(p)];
+  const chunks = [...profileChunks(p), ...interviewChunks(p), arcadeChunk()];
   for (const project of p.projects) {
     const raw = await readFile(path.join(root, "content", "work", `${project.slug}.mdx`), "utf8");
     chunks.push(...caseStudyChunks(project.slug, project.name, raw));

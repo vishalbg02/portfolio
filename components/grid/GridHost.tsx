@@ -1,5 +1,6 @@
 "use client";
 
+import { openArcade } from "@/lib/arcade/events";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -78,6 +79,11 @@ export function GridHost() {
     /** What GRID did: move the visitor. On a phone the full-screen chat steps away first so they can see it. */
     const onAct = (e: Event) => {
       const part = (e as CustomEvent<{ part: UiPart }>).detail?.part;
+      if (part?.kind === "game") {
+        if (!part.launch) return;
+        if (!wide()) setOpen(false);
+        return void window.setTimeout(() => openArcade(part.game), wide() ? 0 : 160);
+      }
       if (!part || (part.kind !== "navigate" && part.kind !== "demo" && part.kind !== "tour")) return;
       const reveal = wide() ? 0 : 160;
       if (!wide()) setOpen(false);

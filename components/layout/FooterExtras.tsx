@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ACH_EVENT } from "@/lib/achievements";
 import { parsePrefs, prefsSnapshot, savePrefs, subscribePrefs } from "@/lib/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { setSound } from "@/lib/sound";
@@ -27,6 +28,13 @@ export function FooterExtras() {
   const day = prefs.theme === "day";
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [found, setFound] = useState(0);
+
+  useEffect(() => {
+    const onFound = () => setFound((n) => n + 1);
+    window.addEventListener(ACH_EVENT, onFound);
+    return () => window.removeEventListener(ACH_EVENT, onFound);
+  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,7 +64,7 @@ export function FooterExtras() {
           }}
           className={btn}
         >
-          <span aria-hidden="true" className="text-accent">
+          <span key={found} aria-hidden="true" className={cn("text-accent", found > 0 && "ach-pop")}>
             ◆
           </span>
           <span data-testid="ach-count">

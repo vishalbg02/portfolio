@@ -4,6 +4,7 @@ import { workStatus } from "@/lib/content/work-status";
 import { RESUME_FILENAME } from "@/lib/resume/model";
 import { CURSOR_CONFIRM, parseCursorStyle, type CursorStyle } from "@/lib/cursor/styles";
 import { resumeHref, shipped } from "@/lib/site";
+import { GAMES, GAME_IDS, findGame, type GameId } from "@/lib/arcade/games";
 
 /**
  * Terminal brain: pure functions from a command line to output lines plus an optional UI action.
@@ -17,6 +18,7 @@ export type TerminalAction =
   | { type: "download"; href: string; filename: string }
   | { type: "copy"; text: string; label: string }
   | { type: "game"; name: "cosmostrike" }
+  | { type: "arcade"; game: GameId | null }
   | { type: "intro" }
   | { type: "cursor"; style: CursorStyle }
   | { type: "ask"; question?: string }
@@ -286,6 +288,40 @@ const commands: Record<string, Command> = {
       egg: "cosmostrike",
     }),
   },
+  play: {
+    summary: "open the arcade, or a game in it",
+    usage: "play [list | typing | squash | runner | snake | packet]",
+    run: (args) => {
+      const want = args.join(" ").toLowerCase();
+      if (want === "list" || want === "ls")
+        return {
+          lines: [
+            ...GAME_IDS.map((id) =>
+              out(`${id.padEnd(8)} ${GAMES[id].title.padEnd(15)} ${GAMES[id].tagline}`),
+            ),
+            out("play <name> starts one", "muted"),
+          ],
+        };
+      if (!want)
+        return { lines: [out("opening the arcade…", "muted")], action: { type: "arcade", game: null } };
+      const game = findGame(want);
+      if (!game) return { lines: [out(`no game called "${want}". Try: play list`, "error")] };
+      return { lines: [out(`loading ${GAMES[game].title}…`, "muted")], action: { type: "arcade", game } };
+    },
+  },
+  insert: {
+    summary: "",
+    hidden: true,
+    run: (args) =>
+      args[0]?.toLowerCase() === "coin"
+        ? {
+            lines: [out("credit 1. press start.", "accent")],
+            action: { type: "arcade", game: null },
+            egg: "insert-coin",
+          }
+        : { lines: [out("insert what? try: insert coin", "muted")] },
+  },
+  arcade: { summary: "", hidden: true, run: () => commands.play!.run([], {}) },
   intro: {
     summary: "replay the opening sequence",
     run: () => ({ lines: [out("waking GRID up again…", "muted")], action: { type: "intro" } }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { openArcade } from "@/lib/arcade/events";
 import { useState } from "react";
 import type { UiPart } from "@/lib/ai/protocol";
 import { openLive } from "@/lib/grid/events";
@@ -150,6 +151,37 @@ export function TourCard({ part }: { part: Extract<UiPart, { kind: "tour" }> }) 
       </p>
       <button type="button" className={`${primary} mt-3`} onClick={() => startTour()}>
         Start the tour
+      </button>
+    </section>
+  );
+}
+
+export function GameCard({ part }: { part: Extract<UiPart, { kind: "game" }> }) {
+  const chosen = part.games.find((g) => g.id === part.game);
+  return (
+    <section data-grid-card="game" aria-label="The arcade" className={`${card} p-3.5`}>
+      {chosen ? (
+        <p className="text-sm text-text">
+          {chosen.title}: {chosen.tagline.toLowerCase()}. Esc pauses it.
+        </p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {part.games.map((g) => (
+            <li key={g.id}>
+              <button
+                type="button"
+                className="text-left text-text underline-offset-4 hover:underline"
+                onClick={() => openArcade(g.id)}
+              >
+                {g.title}
+              </button>
+              <span className="text-muted"> · {g.tagline}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className={`${primary} mt-3`} onClick={() => openArcade(part.game)}>
+        {chosen ? `Play ${chosen.title}` : "Open the arcade"}
       </button>
     </section>
   );

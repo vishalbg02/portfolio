@@ -65,6 +65,7 @@ export function DelightHost() {
       const theme = nextInkTheme(prefs.theme);
       if (theme === "ink") {
         rememberInk();
+        unlock("ink");
         track("easter_egg_found", { name: "logo-hold" });
       }
       savePrefs({ ...prefs, theme });

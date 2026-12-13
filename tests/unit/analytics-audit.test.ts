@@ -53,6 +53,11 @@ const EVENTS = [
   // V5
   "portrait_reveal",
   "path_choice",
+  "arcade_open",
+  "game_start",
+  "game_over",
+  "score_share",
+  "score_submit",
 ];
 
 function* files(dir: string): Generator<string> {

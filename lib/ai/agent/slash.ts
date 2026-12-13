@@ -1,7 +1,8 @@
 import { profile } from "@/content/profile";
 import { shipped } from "@/lib/site";
 import { SLASH_COMMANDS } from "@/lib/grid/slash";
-import { bookPart, briefPart, tourPart } from "./cards";
+import { GAMES, findGame } from "@/lib/arcade/games";
+import { bookPart, briefPart, gamePart, tourPart } from "./cards";
 import { SourceRegistry } from "./sources";
 import type { Routed } from "./router";
 
@@ -69,6 +70,17 @@ export function routeSlash(text: string, brief: () => Routed): Routed | null {
         text: "Starting the 60-second tour. Esc stops it.",
         sources: [],
       };
+    case "/play": {
+      const rest = text.trim().split(/\s+/).slice(1).join(" ");
+      const game = rest ? findGame(rest) : null;
+      return {
+        parts: [{ tool: "open_arcade", part: gamePart(game, true) }],
+        text: game
+          ? `Loading ${GAMES[game].title}. Esc pauses it.`
+          : "Opening the arcade. Pick a game; Esc closes it.",
+        sources: [],
+      };
+    }
     default:
       return {
         parts: [],

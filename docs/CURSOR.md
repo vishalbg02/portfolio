@@ -172,6 +172,21 @@ screen; it turns by itself only with motion allowed, and the flick and the rippl
   `DelightHost` switches to the hidden Ink theme (or back to Night) and swallows the click that follows, so the page
   does not jump home. Touch and the native cursor have no hold, so Ink stays reachable from Settings once found.
 
+## Arcade cursors
+
+Each game sets its own cursor on its playfield only, so the header, pause menu and game-over buttons keep the normal
+button ring (`components/arcade/cursor.ts`, from `GAMES[id].pointer`):
+
+- **Typing Race:** the text bar over the line to type.
+- **Bug Squash:** a new `aim` mode, a small solid ring with a 4 px dot and no label, so the bug under it stays
+  visible.
+- **Deploy Runner:** the filled `play` ring labelled "Jump" (a click anywhere jumps).
+- **Branch Snake:** the `drag` ring labelled "Swipe" (a mouse drag works like a swipe).
+- **Packet Router:** each cable is a button labelled "Link", or "Unlink" once laid; empty space keeps the default
+  cursor.
+
+The native cursor and touch screens are unaffected. `aim` adds a few lines of CSS; the cursor chunk is still 4.0 KB.
+
 ## Budget
 
 Each piece is a lazy chunk, checked by `pnpm check:bundle` (each is bundled on its own, which is the most its chunk can

@@ -21,8 +21,10 @@ import {
   skillEvidence,
   statsPart,
   tourPart,
+  gamePart,
   type ContactKind,
 } from "./cards";
+import { GAMES, GAME_IDS, findGame } from "@/lib/arcade/games";
 import { looksLikeJobDescription, norm } from "./jd";
 import { draftPart, type DraftContext } from "./drafts";
 import { findInterviewNote, interviewCard } from "./interview";
@@ -409,6 +411,36 @@ async function routeAction(text: string, q: string, mode?: GridMode): Promise<Ro
 
 /* ── the router ──────────────────────────────────────────────────────────────────────────────────── */
 
+const GAMES_Q =
+  /\b(?:what|which|any) (?:games?|arcade)\b|\bgames? (?:are |is )?(?:on|in) (?:this|the|his) (?:site|page|portfolio|website)\b|\b(?:is|are) there (?:an? |any )?(?:games?|arcade)\b|\bwhat(?:'s| is| s) in the arcade\b|\btell me about the arcade\b/;
+const PLAY_LEAD =
+  /^(?:(?:let ?s|let's|lets|can (?:we|i)|i want to|i wanna|wanna|want to|time to|i d like to|i'd like to) )?play\b(.*)$/;
+const PLAY_ANYTHING = /^(?:(?:an?|some|the) )?(?:games?|something|round|with you|in the arcade)?[ .!?]*$/;
+const ARCADE_ASK = /^(?:open|show me|take me to|go to|launch) (?:the )?arcade\b|^i(?:'m| m| am) bored\b|^(?:arcade|take a break)$/;
+
+export function routeArcade(q: string): Routed | null {
+  if (GAMES_Q.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("arcade", "Arcade", "/arcade");
+    const list = GAME_IDS.map((id) => `${GAMES[id].title} (${GAMES[id].tagline.toLowerCase()})`);
+    return {
+      parts: [{ tool: "open_arcade", part: gamePart(null, false) }],
+      text: `Five, all in the arcade: ${sentenceList(list)}. Packet Router is a puzzle inspired by his LanSymphony project. Scores stay in your browser. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  const asked = q.match(PLAY_LEAD)?.[1]?.trim();
+  const game = asked === undefined ? null : findGame(asked);
+  if (!ARCADE_ASK.test(q) && !game && (asked === undefined || !PLAY_ANYTHING.test(asked))) return null;
+  return {
+    parts: [{ tool: "open_arcade", part: gamePart(game, true) }],
+    text: game
+      ? `Loading ${GAMES[game].title}. Esc pauses it.`
+      : "Opening the arcade. Pick a game; Esc closes it.",
+    sources: [],
+  };
+}
+
 export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): Promise<Routed | null> {
   const text = raw.trim();
   if (!text) return null;
@@ -429,6 +461,9 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
   }
 
   const q = norm(text);
+
+  const arcade = routeArcade(q);
+  if (arcade) return arcade;
 
   // Actions (book a call, draft, message him, tailor the résumé, interview notes) are recognised from how the request
   // starts, so they work even with a long message after them.

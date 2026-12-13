@@ -14,6 +14,7 @@
  *                                                              retrieval, ranking and the answer; tools have their own
  *                                                              "tool" events. Drives "How GRID works" and GRID's face.
  */
+import type { GameId } from "@/lib/arcade/games";
 export type Source = { n: number; title: string; url: string; excerpt?: string };
 
 export type ChatMode = "ai" | "offline" | "refusal" | "router";
@@ -42,6 +43,7 @@ export const TOOL_NAMES = [
   "interview_answer",
   "start_live_chat",
   "start_tour",
+  "open_arcade",
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -154,6 +156,12 @@ export type UiPart =
       stops: number;
     }
   | {
+      kind: "game";
+      game: GameId | null;
+      games: Array<{ id: GameId; title: string; tagline: string }>;
+      launch: boolean;
+    }
+  | {
       /** "Brief me in 30 seconds": who he is, his strongest proof, how he fits the target role, how to reach him. */
       kind: "brief";
       who: string;
@@ -198,6 +206,7 @@ export const PART_KINDS = [
   "interview",
   "live",
   "tour",
+  "game",
   "role",
   "brief",
 ] as const;

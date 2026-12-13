@@ -52,6 +52,9 @@ async function lazySize(entry: string): Promise<number> {
         // the effects host's import()s are other chunks, measured on their own
         name: "lazy-edges",
         setup(b) {
+          b.onResolve({ filter: /^\.\.?\/(games\/[A-Za-z]+|Board|ArcadeOverlay|BreakPrompt)$/ }, (a) =>
+            a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
+          );
           b.onResolve({ filter: /^\.\/(hero|work|experience|stack|activity|contact|footer)$/ }, (a) =>
             a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
           );
@@ -62,6 +65,17 @@ async function lazySize(entry: string): Promise<number> {
   return gzipSync(out.outputFiles[0]!.contents).length;
 }
 const ROUTES: Record<string, string> = { "/": ".next/server/app/index.html" };
+
+const GAME_BUDGET_KB = 30;
+const ARCADE: Record<string, string> = {
+  "arcade overlay and hub": "components/arcade/ArcadeOverlay.tsx",
+  "game: Typing Race": "components/arcade/games/TypingRace.tsx",
+  "game: Bug Squash": "components/arcade/games/BugSquash.tsx",
+  "game: Deploy Runner": "components/arcade/games/DeployRunner.tsx",
+  "game: Branch Snake": "components/arcade/games/BranchSnake.tsx",
+  "game: Packet Router": "components/arcade/games/PacketRouter.tsx",
+  "global board": "components/arcade/Board.tsx",
+};
 
 export function scriptSources(html: string): string[] {
   const srcs = new Set<string>();
@@ -125,6 +139,15 @@ async function main() {
     );
     if (kb > budget) {
       console.error(`✕ ${name} exceeds its ${budget} KB budget.`);
+      failed = true;
+    }
+  }
+  console.log(`Arcade chunks, loaded only when the arcade opens (budget ${GAME_BUDGET_KB} KB gz each):`);
+  for (const [name, entry] of Object.entries(ARCADE)) {
+    const kb = (await lazySize(entry)) / 1024;
+    console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
+    if (kb > GAME_BUDGET_KB) {
+      console.error(`✕ ${name} exceeds the ${GAME_BUDGET_KB} KB budget.`);
       failed = true;
     }
   }

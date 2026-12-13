@@ -3,6 +3,7 @@ import { sceneFor } from "@/content/scenes";
 import { RESUME_FILENAME } from "@/lib/resume/model";
 import { resumeHref, shipped } from "@/lib/site";
 import type { AnalyticsEvent } from "@/lib/analytics";
+import { GAMES, GAME_IDS, type GameId } from "@/lib/arcade/games";
 
 /**
  * Command palette registry. Data-driven (no closures) so it can be unit-tested:
@@ -15,6 +16,7 @@ export type PaletteAction =
   | { type: "tel"; href: string }
   | { type: "copy"; text: string; label: string; event?: AnalyticsEvent }
   | { type: "walkthrough"; slug: string; name: string }
+  | { type: "arcade"; game: GameId | null }
   | {
       type: "event";
       name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" | "toggle-cursor";
@@ -127,6 +129,22 @@ export function buildPaletteGroups(): PaletteGroup[] {
           } satisfies PaletteItem,
         ]
       : []),
+    {
+      id: "act-arcade",
+      label: "Open the arcade",
+      keywords: ["arcade", "game", "games", "play", "break", "fun"],
+      action: { type: "arcade", game: null },
+    } satisfies PaletteItem,
+    ...GAME_IDS.map(
+      (id) =>
+        ({
+          id: `game-${id}`,
+          label: `Play ${GAMES[id].title}`,
+          hint: GAMES[id].tagline,
+          keywords: ["game", "play", "arcade", id, GAMES[id].title.toLowerCase()],
+          action: { type: "arcade", game: id },
+        }) satisfies PaletteItem,
+    ),
     {
       id: "act-intro",
       label: "Replay intro",

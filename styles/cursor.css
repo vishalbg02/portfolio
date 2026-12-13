@@ -223,6 +223,14 @@ html[data-pointer="custom"] :is([data-cursor-hide], [data-cursor-native]) * {
   border-color: transparent;
   background: currentColor;
 }
+.cur[data-mode="aim"] .cur-ring {
+  --rs: 26px;
+  border-color: currentColor;
+}
+.cur[data-mode="aim"] .cur-dot {
+  width: 4px;
+  height: 4px;
+}
 .cur[data-mode="copy"] .cur-ring {
   --rs: 60px;
   border-color: color-mix(in srgb, currentColor 60%, transparent);

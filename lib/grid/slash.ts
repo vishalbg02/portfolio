@@ -6,6 +6,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { name: "/roast-my-resume", hint: "A light roast, from his own résumé" },
   { name: "/coffee", hint: "Book a 15-minute call" },
   { name: "/tour", hint: "The 60-second guided tour" },
+  { name: "/play", hint: "Open the arcade, or /play runner" },
   { name: "/clear", hint: "Start a new chat" },
 ];
 

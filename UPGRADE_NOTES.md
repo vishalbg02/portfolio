@@ -537,6 +537,124 @@ and the accent only for `✓ deployed`, the checkmark and the settled border. Th
 opacity dip, with no confetti, glow or colour shift. The Now cards use the surface and border tokens with an accent
 glyph. Day mode is the existing warm paper palette.
 
+## Phase 6: The Arcade
+
+### What changed
+
+- **Five games, each finished.** All of them pause with Esc, P, the Pause button, a hidden tab or a lost window
+  focus. Each has visible instructions before it starts, keyboard and touch controls, a Restart, and a quit back to
+  the hub.
+  - **Typing Race ("Ship the commit").** Thirty-second rounds of real commands, git messages and snippets from the
+    stack (Spring Boot, Next.js, Firebase, Flutter, SQL). Tiers get harder every ten seconds (commands, then git,
+    then code). The clock starts on the first key. A wrong key is refused and counts against accuracy. The HUD
+    shows WPM, accuracy and a streak of clean lines; the score is net WPM.
+  - **Bug Squash.** A fake staging dashboard with five lanes. Plain, fast and armoured (two hits) bugs crawl toward
+    the production bar, along with green ✓ "features" that must not be hit. Combos multiply points up to ×4. Three
+    escapes end the round; it lasts 45 s at most. Tap or click a bug, or press 1 to 5 for the lowest bug in a lane.
+  - **Deploy Runner.** A one-button runner. A small rocket dodges merge conflicts, failing tests and null pointers
+    (at head height: stay down or time the jump), collects green checks and speeds up. Space, ↑, W, a click or a tap
+    jumps, with coyote time and a jump buffer; ↓ drops faster.
+  - **Branch Snake.** Snake drawn as a git graph: commits are the food, the head is labelled HEAD, and merge
+    conflicts appear on the board as it grows. Arrows or WASD, a swipe or mouse drag, and an on-screen direction pad
+    on touch screens.
+  - **Packet Router.** Ten hand-designed levels inspired by LanSymphony. Lay cables within a budget so the packet
+    reaches its destination. Unstable nodes drop out the moment you send, and from level 4 the shortest route is a
+    trap. Each level has a one-line intro; stars reward using fewer cables. Cables are real buttons (Tab, then Enter)
+    and S sends. A unit test checks that every level is solvable and that the traps really are traps.
+- **Hub.** `/arcade` and the full-screen arcade overlay share one hub: five cards with small animated SVG previews,
+  the best score or par, and an "Unplayed" badge.
+- **Ways in.** "Arcade" in the nav, the footer and the sitemap; `play`, `play list` and `play <game>` in the
+  terminal (`insert coin` is hidden); in GRID, `/play`, `/play runner`, "let's play a game", "I'm bored", "open the
+  arcade", "play snake"; the Omnibar ("Open the arcade" and "Play …" for each game); typing the word `arcade`
+  anywhere; and `/arcade?play=<game>` deep links, which is where shared links go.
+- **Take a break.** A small corner card appears once per session, on the home page only, after 2.5 minutes of
+  visible time. It never shows while the visitor is reading the hero, Work, Ask GRID or Contact, while typing
+  (including a half-written contact message), while a dialog or the tour is open, or after they have already
+  opened the arcade. "Not now", Esc or 25 s of no answer dismiss it, and it does not come back that session.
+- **Discoveries.** The counter goes from 8 to 12: playing a game, beating a par, routing all ten packets, and
+  finding the hidden Ink theme. The ◆ beside "N/12 discovered" turns once when you find something. The four new
+  ones also show a short toast with a reward taken from `content/profile.ts`: CosmoStrike's Gamecraft result, the
+  languages he speaks, LanSymphony's OpenBuild result, and the Ink theme. Older discoveries stay silent apart from
+  the counter, so nothing new interrupts reading.
+- **GRID.** A new `open_arcade` tool and game card. GRID answers "what games are on this site?" with the five games
+  from the catalogue, cites `/arcade`, and does not launch anything. "Play the LanSymphony walkthrough" still opens
+  the walkthrough, not a game. The corpus has an arcade passage, re-embedded. After every round GRID adds one short
+  line about the score (warm-up, personal best, twice par, and so on).
+- **Scores and sharing.** Best scores, plays and Packet Router stars are kept in `localStorage` (`arcade:v1`).
+  "Share my score" draws a 1200×630 card (game, score, site name, theme colours) and uses the Web Share sheet with
+  the image where available. Otherwise it saves the PNG and copies the `/arcade?play=<game>` link.
+- **Optional global board** (not for Packet Router). It is opt-in: nothing is sent until the visitor opens the
+  board and presses "Add my score". It stores only a 2–16 character nickname (or "anonymous") and the score, for
+  180 days, top 100 per game, with no account, email or location.
+  - The endpoint checks the origin, a 400-byte limit and a zod schema, and rate-limits by salted IP hash: 10 posts
+    an hour, 60 reads per 10 minutes.
+  - Nicknames go through a profanity and impersonation filter (English and Hindi, leetspeak, reserved names such
+    as "vishal" or "admin"; no links, emails or long digit runs).
+  - Scores are checked for plausibility: a minimum play time and a cap on score per second.
+  - Where Upstash is not configured, the board says so and keeps scores local.
+- **Engineering.** Every game is its own chunk, loaded only when opened; nothing arcade-related is in the first
+  load (home initial JS 168.6 KB, +0.4 KB of event wiring). Bundled on their own, the games weigh 4.7 to 9.1 KB gz
+  and the overlay and hub 25.3 KB, all under the 30 KB budget now enforced by `pnpm check:bundle`.
+  - Canvas games use a fixed 60 Hz timestep with a capped catch-up and correct device pixel ratio. They resize with
+    their box, follow theme changes, and release every listener, observer and animation frame on exit.
+  - The page behind the overlay is inert and cannot scroll. Focus starts on Start, goes to Resume when paused and to
+    Play again at the end, and returns to the card (or the opener) on the way out.
+  - Under reduced motion the moving games run slower (bugs at 70% speed, a slower runner and snake), bugs stop
+    wiggling, the ground stops scrolling, the packet arrives without travelling and the previews hold still. No
+    game shakes the screen or flashes.
+  - Sound stays off by default and uses the site-wide switch, which the arcade header also shows.
+
+### Arcade cursors
+
+Per-game cursors are described in `docs/CURSOR.md` ("Arcade cursors"). In short: the text bar for Typing Race, a new
+small `aim` reticle for Bug Squash, "Jump" for Deploy Runner, "Swipe" for Branch Snake, and "Link"/"Unlink" on Packet
+Router's cables.
+
+### Verification
+
+- Unit tests (new, `tests/unit/arcade.test.ts`, 47 tests) need no rendering:
+  - typing WPM, accuracy, refused keys, streaks and tiers;
+  - squash kinds, decoys, combos, lanes, lives and calm speed;
+  - runner collisions, jump buffer and speed caps;
+  - branch growth and crashes;
+  - every Packet Router level is well formed and solvable, and from level 4 the shortest route is a trap;
+  - stars, progress and its clamping, the discoveries and their rewards, GRID's score lines, nickname filtering, the
+    break prompt's rules, and the GRID, slash and terminal entry points (including that "play the LanSymphony
+    walkthrough" still opens the walkthrough).
+- E2E (new, `tests/e2e/overhaul-phase6.spec.ts`, 14 tests):
+  - the hub, its previews and axe, with no script loaded before a game opens;
+  - focus, scroll lock, Esc to pause and resume, and focus back on the card after closing;
+  - a clean line and a refused key in Typing Race;
+  - Packet Router level 1 by keyboard, with three stars and level 2 unlocked;
+  - a finished run's score, GRID line, share action, stored best and axe;
+  - the global board making no request until opened, and only a GET then;
+  - `play list` and `play squash` in the terminal; GRID's games answer and `/play runner`;
+  - the typed `arcade` egg and the Omnibar; `?play=` deep links;
+  - the break prompt with a fake clock (not over Work, dismissed for the session);
+  - still previews under reduced motion;
+  - the phone layout: direction pad, 44 px controls, no sideways scroll at 375 px.
+- Full e2e suite (under `taskpolicy -b`, two workers): 641 of 666 passed.
+  - Eighteen of the misses were real, one cause: the new Arcade link made the header 34 px too wide at 768 px, and a
+    log post's long breadcrumb 20 px too wide at 1024. The Search button now hides its ⌘K hint below 1280 px (it
+    keeps the label and the shortcut); the header fits at 768, 1024, 1280 and 1440.
+  - One expectation changed: the Explorer list has 10 "not found yet" of 12.
+  - Those specs and the arcade spec rerun: 93 of 93 pass (the pinned-stage miss passed on rerun).
+  - The other six are the intro timing tests: at normal priority 25 of 27 pass, with skips at 194 and 199 ms
+    against the local 180 ms bound, the same as earlier phases on this machine.
+- Lint, typecheck, 1,262 unit tests, the static and embeddings checks (66 passages, the arcade one re-embedded) and
+  the production build pass. Home initial JS 168.6 KB (was 168.2, budget 170).
+
+### Colour audit (start and end of the phase)
+
+The gradient guard passes (still only the three functional masks). The games use the existing tokens:
+
+- Bugs, conflicts and failing tests are `--danger`; armoured bugs and null pointers are `--warning`.
+- Checks, features, the branch and the laid cables are the one accent.
+- Everything else is text, muted, border and surface.
+
+There is no glow, no coloured shadow, no screen flash and no confetti; the discovery mark is a single turn of an
+accent glyph. Share cards are drawn from the current theme's tokens, so a day-mode share is warm paper.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.

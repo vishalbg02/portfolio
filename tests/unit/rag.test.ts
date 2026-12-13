@@ -1,3 +1,4 @@
+import { GAMES } from "@/lib/arcade/games";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { profile } from "@/content/profile";
@@ -53,7 +54,7 @@ describe("corpus (built from the same sources as the site)", () => {
       expect(c.text.length, c.id).toBeGreaterThan(30);
       expect(c.text.length, `${c.id} is over ~450 tokens`).toBeLessThanOrEqual(MAX_CHUNK_CHARS + 200);
       expect(c.url, c.id).toMatch(
-        /^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|work#[a-z-]+|resume|now|recruiter)?$/,
+        /^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|work#[a-z-]+|resume|now|recruiter|arcade)?$/,
       );
     }
   });
@@ -117,10 +118,14 @@ describe("corpus (built from the same sources as the site)", () => {
       "24",
       "26",
     ]);
+    const gameRules = new Set(
+      [...JSON.stringify(GAMES).matchAll(/\d[\d.,]*\+?/g)].map((m) => m[0].replace(/[.,]$/, "")),
+    );
     for (const c of await buildCorpus()) {
       for (const m of c.text.matchAll(/\d[\d.,]*\+?/g)) {
         const n = m[0].replace(/[.,]$/, "");
-        expect(known.has(n) || tech.has(n), `"${n}" in chunk ${c.id}`).toBe(true);
+        const rule = c.id === "arcade" && gameRules.has(n);
+        expect(known.has(n) || tech.has(n) || rule, `"${n}" in chunk ${c.id}`).toBe(true);
       }
     }
   });

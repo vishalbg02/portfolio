@@ -99,7 +99,7 @@ describe("achievements", () => {
     expect(parse("not json")).toEqual([]);
     expect(parse('{"a":1}')).toEqual([]);
     expect(parse('["grid","grid","nope",3,"terminal"]')).toEqual(["terminal", "grid"]);
-    expect(ACHIEVEMENT_IDS).toHaveLength(8);
+    expect(ACHIEVEMENT_IDS).toHaveLength(12);
   });
 
   it("unlocks once: stores it, tells the page and counts it anonymously, and does nothing the second time", async () => {

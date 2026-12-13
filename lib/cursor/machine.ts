@@ -1,4 +1,4 @@
-export const CURSOR_KINDS = ["link", "button", "text", "drag", "play", "copy"] as const;
+export const CURSOR_KINDS = ["link", "button", "text", "drag", "play", "copy", "aim"] as const;
 export type CursorKind = (typeof CURSOR_KINDS)[number];
 
 export type CursorMode =
@@ -12,6 +12,7 @@ export type CursorMode =
   | "dragging"
   | "play"
   | "copy"
+  | "aim"
   | "disabled"
   | "busy";
 

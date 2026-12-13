@@ -1,3 +1,4 @@
+import { GAMES, GAME_IDS } from "@/lib/arcade/games";
 import "server-only";
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
@@ -22,6 +23,7 @@ import {
   skillEvidence,
   statsPart,
   tourPart,
+  gamePart,
   ROLE_NAMES,
   rolePart,
   briefPart,
@@ -341,6 +343,18 @@ export function buildTools(ctx: ToolContext) {
           part: tourPart(),
           summary:
             "Started the 60-second tour (it plays on the page). Add one short sentence; do not describe the stops.",
+        }),
+      toModelOutput: ({ output }) => modelText(output),
+    }),
+
+    open_arcade: tool({
+      description:
+        "Open the site's arcade, optionally straight into one game: typing (Typing Race), squash (Bug Squash), runner (Deploy Runner), snake (Branch Snake) or packet (Packet Router). Use when the visitor wants to play a game or take a break.",
+      inputSchema: z.object({ game: z.enum(GAME_IDS).nullable().default(null) }),
+      execute: async ({ game }): Promise<ToolResult> =>
+        result({
+          part: gamePart(game, true),
+          summary: `Opened ${game ? GAMES[game].title : "the arcade"} for the visitor. Add one short, friendly sentence.`,
         }),
       toModelOutput: ({ output }) => modelText(output),
     }),

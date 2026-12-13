@@ -33,6 +33,10 @@ const describe = (p: UiPart): string => {
       return p.calLink ? "[card] Book a call" : "[card] Book a call (not set up yet)";
     case "tour":
       return "[card] The 60-second tour";
+    case "game":
+      return p.game
+        ? `[card] Play ${p.games.find((g) => g.id === p.game)?.title ?? p.game}`
+        : "[card] The arcade";
     case "live":
       return p.state === "off" ? "[card] Leave a message for Vishal" : `[card] Message Vishal (${p.state})`;
     case "interview":

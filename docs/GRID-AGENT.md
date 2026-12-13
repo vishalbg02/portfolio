@@ -48,6 +48,7 @@ The model never writes a card. A tool returns `{ part, summary }`: `part` is a c
 | `interview_answer`       | interview | his own written answer from `content/interview.ts`, or "not written yet"                                                |
 | `start_live_chat`        | live      | whether he is online, and a button that opens the live chat from a summary                                              |
 | `start_tour`             | tour      | the 60-second guided tour of the site                                                                                   |
+| `open_arcade`            | game      | opens the arcade, or one game in it; the same card lists the five games when the visitor only asks what there is        |
 
 To add a tool: add its name to `TOOL_NAMES`, a card kind to `UiPart` / `PART_KINDS`, build the card in `cards.ts` (or its
 own module), register it in `buildTools`, draw it in `components/grid/cards/PartView.tsx`, describe it in

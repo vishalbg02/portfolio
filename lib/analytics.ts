@@ -47,7 +47,12 @@ export type AnalyticsEvent =
   | "try_live"
   | "intro_greeting_click"
   | "portrait_reveal"
-  | "path_choice";
+  | "path_choice"
+  | "arcade_open"
+  | "game_start"
+  | "game_over"
+  | "score_share"
+  | "score_submit";
 
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined") return;

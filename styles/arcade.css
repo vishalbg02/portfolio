@@ -1,0 +1,249 @@
+.arcade-preview svg {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.arcade-preview .ap-mono {
+  font-size: 9px;
+}
+.arcade-preview .ap-small {
+  font-size: 7px;
+}
+.arcade-preview .ap-ink {
+  fill: var(--text);
+}
+.arcade-preview .ap-muted {
+  fill: var(--muted);
+}
+.arcade-preview .ap-panel {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+.arcade-preview .ap-lane {
+  stroke: var(--border);
+  stroke-dasharray: 2 3;
+}
+.arcade-preview .ap-prod {
+  fill: var(--surface-2);
+  stroke: var(--border-2);
+}
+.arcade-preview .ap-fill-accent {
+  fill: var(--accent);
+}
+.arcade-preview .ap-fill-danger {
+  fill: var(--danger);
+}
+.arcade-preview .ap-fill-warning {
+  fill: var(--warning);
+}
+.arcade-preview .ap-fill-ink {
+  fill: var(--text);
+}
+.arcade-preview .ap-check {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 1.4;
+}
+.arcade-preview .ap-block {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.5;
+}
+.arcade-preview .ap-null {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.5;
+}
+.arcade-preview .ap-branch {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.arcade-preview .ap-commit {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.arcade-preview .ap-head {
+  fill: var(--accent);
+}
+.arcade-preview .ap-cable {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.arcade-preview .ap-dash {
+  fill: none;
+  stroke: var(--border-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.arcade-preview .ap-node {
+  fill: var(--surface-2);
+  stroke: var(--border-2);
+}
+.arcade-preview .ap-flaky {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-dasharray: 2 2;
+}
+.arcade-preview .ap-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .arcade-preview .ap-type {
+    clip-path: inset(0 100% 0 0);
+    animation: ap-type 4.2s steps(20, end) infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-caret {
+    animation: ap-caret 4.2s steps(20, end) infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-crawl {
+    animation: ap-crawl 4.8s linear infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-d2 {
+    animation-delay: -1.6s;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-d3 {
+    animation-delay: -3.2s;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-scroll {
+    animation: ap-scroll 3.6s linear infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-hop {
+    animation: ap-hop 3.6s ease-in-out infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-branch {
+    stroke-dasharray: 1;
+    animation: ap-draw 4.2s ease-out infinite;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-commit {
+    animation: ap-commit 4.2s ease-out infinite both;
+  }
+  html:not([data-motion="reduce"]) .arcade-preview .ap-packet {
+    animation: ap-packet 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes ap-type {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  70%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ap-caret {
+  0% {
+    transform: translateX(0);
+  }
+  70%,
+  100% {
+    transform: translateX(96px);
+  }
+}
+@keyframes ap-crawl {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(44px);
+    opacity: 0;
+  }
+}
+@keyframes ap-scroll {
+  from {
+    transform: translateX(40px);
+  }
+  to {
+    transform: translateX(-140px);
+  }
+}
+@keyframes ap-hop {
+  0%,
+  22%,
+  44%,
+  100% {
+    transform: translateY(0);
+  }
+  33% {
+    transform: translateY(-22px);
+  }
+}
+@keyframes ap-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  80%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ap-packet {
+  0% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(40px, -23px);
+  }
+  60% {
+    transform: translate(80px, 0);
+  }
+  85%,
+  100% {
+    transform: translate(116px, 0);
+  }
+}
+@keyframes ap-commit {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  100% {
+    opacity: 1;
+  }
+}
+.typing-miss {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .break-prompt {
+    animation: break-in 320ms ease-out both;
+  }
+}
+@keyframes break-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .ach-pop {
+    display: inline-block;
+    animation: ach-pop 600ms var(--ease-out) both;
+  }
+}
+@keyframes ach-pop {
+  0% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  40% {
+    rotate: 90deg;
+    scale: 1.5;
+  }
+  100% {
+    rotate: 180deg;
+    scale: 1;
+  }
+}

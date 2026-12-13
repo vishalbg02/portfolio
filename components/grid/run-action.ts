@@ -5,6 +5,7 @@ import { copyText } from "@/lib/clipboard";
 import { CURSOR_CONFIRM, cursorStyle, setCursorStyle, toggledCursorStyle } from "@/lib/cursor/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { toast } from "@/lib/toast";
+import { openArcade } from "@/lib/arcade/events";
 import { ACT_EVENT } from "@/lib/grid/events";
 import type { PaletteAction } from "@/components/palette/commands";
 
@@ -58,6 +59,9 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
       }
       break;
     }
+    case "arcade":
+      openArcade(action.game);
+      break;
     case "event":
       if (action.name === "toggle-cursor") {
         const next = toggledCursorStyle(cursorStyle());

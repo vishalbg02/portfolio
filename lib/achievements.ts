@@ -2,7 +2,7 @@ import { track } from "@/lib/analytics";
 
 /**
  * Explorer achievements: finding the site's hidden features lights squares on the Grid Rail and counts toward
- * "N/8 discovered" in the footer. Stored in this browser's localStorage only (every access in try/catch: private
+ * "N/12 discovered" in the footer. Stored in this browser's localStorage only (every access in try/catch: private
  * windows, blocked storage); the only thing that leaves the browser is the anonymous `secret_found` event with the
  * achievement's id, the same kind of event the easter eggs already send.
  */
@@ -15,6 +15,10 @@ export const ACHIEVEMENTS = [
   { id: "grid", label: "Asked GRID", hint: "Press / and ask anything" },
   { id: "city", label: "Turned the 3D city", hint: "Activity's skyline can be dragged" },
   { id: "omnibar", label: "Ran a command from the Omnibar", hint: "Press ⌘K, then pick a command" },
+  { id: "arcade", label: "Played in the arcade", hint: "Arcade is in the menu" },
+  { id: "highscore", label: "Beat a par score", hint: "Every arcade game has a par" },
+  { id: "packet", label: "Routed every packet", hint: "Finish all ten Packet Router levels" },
+  { id: "ink", label: "Found the hidden theme", hint: "Some things reward holding on" },
 ] as const;
 
 export type AchievementId = (typeof ACHIEVEMENTS)[number]["id"];
