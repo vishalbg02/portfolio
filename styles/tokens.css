@@ -26,6 +26,7 @@
   --grid-4: #45ad5c;
 
   --id-golden-verdict: #b4a27c;
+  --id-global-fire-harmonization: #8fa6a0;
   --id-talnio: #b38c80;
   --id-lansymphony: #8296b2;
   --id-virtual-tour: #9d91b3;
@@ -83,6 +84,7 @@ html[data-theme="day"] {
   --grid-4: #2c7a3f;
 
   --id-golden-verdict: #7a6a45;
+  --id-global-fire-harmonization: #4d6863;
   --id-talnio: #7c5a4f;
   --id-lansymphony: #4f6382;
   --id-virtual-tour: #675b80;
@@ -103,6 +105,7 @@ html[data-theme="ink"] {
   --grid-3: #6e7681;
   --grid-4: #c9d1d9;
   --id-golden-verdict: #a5adb6;
+  --id-global-fire-harmonization: #a5adb6;
   --id-talnio: #a5adb6;
   --id-lansymphony: #a5adb6;
   --id-virtual-tour: #a5adb6;

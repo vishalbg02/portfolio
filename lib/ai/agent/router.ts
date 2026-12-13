@@ -50,6 +50,10 @@ export type Routed = {
 
 const PROJECTS: Array<[ProjectSlug, RegExp]> = [
   ["golden-verdict", /\bgolden ?verdict\b|\bgv\b/],
+  [
+    "global-fire-harmonization",
+    /\bfire harmoni[sz]ation\b|\bglobal fire\b|\bspace apps\b|\bmodis\b|\bviirs\b|\bwildfires?\b|\bfire (map|globe|project)\b/,
+  ],
   ["talnio", /\btalnio\b/],
   ["lansymphony", /\blan ?symphony\b/],
   ["virtual-tour", /\bvirtual tour\b|\bcampus tour\b|\bvr tour\b|\bchrist (university )?(vr|virtual)\b/],

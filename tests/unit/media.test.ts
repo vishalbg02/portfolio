@@ -35,7 +35,7 @@ describe("media manifest (content/media.ts)", () => {
 
   it("covers the projects that have a public UI, and only those", () => {
     const slugs = new Set(media.map((m) => m.slug));
-    expect(slugs).toEqual(new Set(["golden-verdict", "talnio", "virtual-tour"]));
+    expect(slugs).toEqual(new Set(["golden-verdict", "global-fire-harmonization", "talnio", "virtual-tour"]));
     // LanSymphony has no public UI: its scene is the protocol diagram drawn in code
     expect(mediaFor("lansymphony")).toHaveLength(0);
     for (const slug of slugs) expect(profile.projects.some((p) => p.slug === slug)).toBe(true);

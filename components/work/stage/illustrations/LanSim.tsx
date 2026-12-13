@@ -1,6 +1,14 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
+import { requestTick } from "@/lib/pointer/loop";
 import { Peer } from "./LanSymphonyBeat";
 import {
   DONE,
@@ -10,11 +18,18 @@ import {
   START,
   clampPt,
   describe,
+  flingVelocity,
+  glide,
   links,
+  nearestPeer,
   sees,
   type Layout,
   type PeerId,
+  type Pt,
+  type Sample,
 } from "@/lib/work/lan-sim";
+
+type Ping = { id: number; from: Pt; to: Pt };
 
 const C = "var(--id-lansymphony)";
 const mono = { fontFamily: "var(--font-mono)" } as CSSProperties;
@@ -65,27 +80,59 @@ export function LanSim() {
   const pos: Layout = layout ?? (reduce ? DONE : START);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<PeerId | null>(null);
+  const prev = useRef<Sample | null>(null);
+  const last = useRef<Sample | null>(null);
+  const flight = useRef(0);
+  const [ping, setPing] = useState<Ping | null>(null);
   const ls = links(pos);
+
   const seen = sees(pos);
 
-  const toSvg = (e: PointerEvent) => {
+  const toSvg = (e: { clientX: number; clientY: number }) => {
     const m = svg.current?.getScreenCTM();
     if (!m) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     return { x: p.x, y: p.y };
   };
+  const place = (id: PeerId, p: Pt) => setLayout((l) => ({ ...(l ?? pos), [id]: clampPt(p) }));
   const onDown = (id: PeerId) => (e: PointerEvent<SVGGElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    flight.current++;
     drag.current = id;
+    prev.current = last.current = null;
   };
   const onMove = (e: PointerEvent<SVGGElement>) => {
     const id = drag.current;
     const p = id ? toSvg(e) : null;
     if (!id || !p) return;
-    setLayout({ ...pos, [id]: clampPt(p) });
+    prev.current = last.current;
+    last.current = { p, t: e.timeStamp };
+    place(id, p);
   };
-  const onUp = () => {
+  const onUp = (e: PointerEvent<SVGGElement>) => {
+    const id = drag.current;
     drag.current = null;
+    const v = reduce ? null : flingVelocity(prev.current, last.current, e.timeStamp);
+    if (!id || !v) return;
+    const run = ++flight.current;
+    let p = last.current!.p;
+    let vel = v;
+    let at = 0;
+    requestTick((now) => {
+      if (run !== flight.current) return false;
+      const step = glide(p, vel, at ? Math.min(now - at, 48) : 16);
+      at = now;
+      p = step.p;
+      vel = step.v;
+      place(id, p);
+      return !step.done;
+    });
+  };
+  const onBackground = (e: MouseEvent<SVGRectElement>) => {
+    const to = reduce ? null : toSvg(e);
+    if (!to) return;
+    const from = pos[nearestPeer(pos, to)];
+    setPing((last) => ({ id: (last?.id ?? 0) + 1, from, to }));
   };
   const connect = (who: "B" | "D") => setLayout({ ...pos, [who]: NEAR[who]! });
 
@@ -102,7 +149,15 @@ export function LanSim() {
         aria-label="Interactive illustration of the protocol."
         className="ill block size-full touch-none select-none"
       >
-        <rect width="960" height="600" fill="var(--bg)" />
+        <rect
+          width="960"
+          height="600"
+          fill="var(--bg)"
+          data-cursor="link"
+          data-cursor-label="Send a packet"
+          data-lan-bg=""
+          onClick={onBackground}
+        />
         <text x="28" y="44" fontSize="22" fill="var(--muted)" style={mono}>
           UDP 9998 · every 3 s{reduce ? "" : " (sped up)"}
         </text>
@@ -213,6 +268,22 @@ export function LanSim() {
             </g>
           );
         })}
+
+        {ping ? (
+          <g
+            key={ping.id}
+            data-lan-ping=""
+            transform={`translate(${ping.from.x} ${ping.from.y})`}
+            style={
+              {
+                ["--dx" as string]: `${ping.to.x - ping.from.x}px`,
+                ["--dy" as string]: `${ping.to.y - ping.from.y}px`,
+              } as CSSProperties
+            }
+          >
+            <circle className="lan-ping-body" r="10" fill={C} />
+          </g>
+        ) : null}
 
         {ls.length ? (
           <text

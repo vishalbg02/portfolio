@@ -3,9 +3,16 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { gotoHydrated, gotoReady, settleAnimations } from "./helpers";
 
-const SLUGS = ["golden-verdict", "talnio", "lansymphony", "virtual-tour"] as const;
+const SLUGS = [
+  "golden-verdict",
+  "global-fire-harmonization",
+  "talnio",
+  "lansymphony",
+  "virtual-tour",
+] as const;
 const NAMES: Record<(typeof SLUGS)[number], string> = {
   "golden-verdict": "Golden Verdict",
+  "global-fire-harmonization": "Global Fire Harmonization",
   talnio: "Talnio",
   lansymphony: "LanSymphony",
   "virtual-tour": "CHRIST University Virtual Tour",
@@ -44,7 +51,7 @@ const axe = async (page: Page) =>
 test.describe("work cards & status", () => {
   test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
 
-  test("home shows the four projects as scenes with their real captures and the right actions", async ({
+  test("home shows the featured projects as scenes with their real captures and the right actions", async ({
     page,
   }) => {
     await mockStatus(page);
@@ -128,7 +135,7 @@ test.describe("work cards & status", () => {
     await mockStatus(page, statusBody(), 5000);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Vishal B G");
-    await expect(page.locator("#work article")).toHaveCount(4);
+    await expect(page.locator("#work .scene")).toHaveCount(SLUGS.length);
   });
 
   test("/api/status is shaped, cache-controlled and only probes known projects", async ({ request }) => {
@@ -144,14 +151,15 @@ test.describe("work cards & status", () => {
     }
     // the endpoint accepts no URL parameter (no SSRF surface)
     const probe = await request.get("/api/status?url=http://169.254.169.254/");
-    expect(Object.keys((await probe.json()).statuses)).toHaveLength(4);
+    expect(Object.keys((await probe.json()).statuses)).toHaveLength(SLUGS.length);
   });
 
   test("/work lists all projects with summaries and has no serious axe violations", async ({ page }) => {
     await mockStatus(page);
     await page.goto("/work");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("article")).toHaveCount(4);
+    await expect(page.locator("article[data-project]")).toHaveCount(SLUGS.length);
+    await expect(page.locator("article[data-also-built]")).toHaveCount(4);
     await expect(
       page.getByText("Production SaaS serving Customers, Legal Partners, Managers and Administrators"),
     ).toBeVisible();
@@ -239,7 +247,7 @@ test.describe("case studies", () => {
     const nav = page.getByRole("navigation", { name: "More projects" });
     await expect(nav.getByRole("link").first()).toHaveAttribute("href", "/work/virtual-tour");
     await nav.getByRole("link").nth(1).click();
-    await expect(page).toHaveURL(/\/work\/talnio$/);
+    await expect(page).toHaveURL(/\/work\/global-fire-harmonization$/);
   });
 
   test("unknown case study is a 404", async ({ page }) => {
@@ -347,6 +355,7 @@ test.describe("architecture diagram", () => {
 
   test("no horizontal overflow on case studies at 360, 768, 1280 and 1920", async ({ page }) => {
     await mockStatus(page);
+    test.setTimeout(90_000);
     for (const slug of SLUGS) {
       for (const width of [360, 768, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });

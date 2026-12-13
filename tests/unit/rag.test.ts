@@ -52,7 +52,9 @@ describe("corpus (built from the same sources as the site)", () => {
       expect(c.title.length, c.id).toBeGreaterThan(2);
       expect(c.text.length, c.id).toBeGreaterThan(30);
       expect(c.text.length, `${c.id} is over ~450 tokens`).toBeLessThanOrEqual(MAX_CHUNK_CHARS + 200);
-      expect(c.url, c.id).toMatch(/^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|resume|now|recruiter)?$/);
+      expect(c.url, c.id).toMatch(
+        /^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|work#[a-z-]+|resume|now|recruiter)?$/,
+      );
     }
   });
 
@@ -201,6 +203,16 @@ describe("keyword retrieval ranking", () => {
     const ids = top("Is he a fit for a full-stack role?", 5);
     expect(ids).toContain("about");
     expect(ids.some((id) => id.startsWith("experience-") || id.startsWith("skills-"))).toBe(true);
+  });
+
+  it("answers where he studied from his education, not from a case study's header", () => {
+    expect(tokenize("Global Fire Harmonization case study")).toContain("casestudy");
+    expect(tokenize("for CHRIST University study groups")).toContain("studygroup");
+    const top = retriever
+      .retrieve("Where did he study?")
+      .results.slice(0, 2)
+      .map((r) => r.chunk.id);
+    expect(top.sort()).toEqual(["education", "status"]);
   });
 
   it("reports low coverage for unrelated or unknown topics", () => {

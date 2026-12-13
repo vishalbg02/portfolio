@@ -9,6 +9,7 @@ const SiteCursor = dynamic(() => import("@/components/cursor/SiteCursor"), { ssr
 const EyeFollow = dynamic(() => import("./EyeFollow"), { ssr: false });
 const SectionFxHost = dynamic(() => import("@/components/fx/SectionFxHost"), { ssr: false });
 const TapRipple = dynamic(() => import("./TapRipple"), { ssr: false });
+const WorkTilt = dynamic(() => import("@/components/cursor/WorkTilt"), { ssr: false });
 
 type Env = { fine: boolean; coarse: boolean; forced: boolean; motion: boolean };
 const NONE: Env = { fine: false, coarse: false, forced: true, motion: false };
@@ -34,6 +35,7 @@ export function CursorHost() {
   return (
     <>
       {lively ? <EyeFollow /> : null}
+      {lively && !env.forced ? <WorkTilt /> : null}
       {lively && !env.forced ? <SectionFxHost /> : null}
       {env.fine && !env.forced && style !== "native" ? <SiteCursor look={style} plain={!env.motion} /> : null}
       {env.coarse && env.motion ? <TapRipple /> : null}

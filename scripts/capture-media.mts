@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writ
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { media } from "@/content/media";
+import { FIRE_SHOTS, media } from "@/content/media";
 import type { MediaAsset, MediaClip, MediaStill } from "@/lib/content/media-schema";
 import { clipSources, filesFor, stillSources } from "@/lib/media/paths";
 import type { ProjectSlug } from "@/lib/content/profile-schema";
@@ -395,6 +395,32 @@ async function talnio(todo: string[]) {
   }
 }
 
+async function fireHarmonization(todo: string[]) {
+  for (const [id, file] of Object.entries(FIRE_SHOTS)) {
+    const a = byId(id) as MediaStill;
+    if (!force && have(a)) {
+      console.log(dim(`  · ${id} exists`));
+      continue;
+    }
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/vishalbg02/global-fire-harmonization/main/docs/figures/screenshots/${file}`,
+        { headers: { "user-agent": UA }, signal: AbortSignal.timeout(30_000) },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const img = sharp(Buffer.from(await res.arrayBuffer()));
+      const meta = await img.metadata();
+      if (meta.width !== a.width * 2)
+        throw new Error(`${file} is ${meta.width} px wide, expected ${a.width * 2}`);
+      const bytes = await writeStill(a, await img.png().toBuffer());
+      console.log(green(`  ✓ ${id} ${kb(bytes)}`));
+    } catch (err) {
+      console.log(red(`  ✕ ${id}: ${(err as Error).message}`));
+      todo.push(id);
+    }
+  }
+}
+
 /* ── main ───────────────────────────────────────────────────────────────────────────────────────── */
 
 async function main() {
@@ -445,6 +471,10 @@ async function main() {
   if (wanted("talnio")) {
     console.log("\ntalnio");
     await talnio(todo);
+  }
+  if (wanted("global-fire-harmonization")) {
+    console.log("\nglobal-fire-harmonization");
+    await fireHarmonization(todo);
   }
   await held.browser?.close();
 

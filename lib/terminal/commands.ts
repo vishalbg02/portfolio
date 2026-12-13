@@ -45,6 +45,8 @@ const { contact } = profile;
 const PROJECT_ALIASES: Record<string, string> = {
   gv: "golden-verdict",
   golden: "golden-verdict",
+  fire: "global-fire-harmonization",
+  gfh: "global-fire-harmonization",
   lan: "lansymphony",
   tour: "virtual-tour",
   vt: "virtual-tour",

@@ -103,6 +103,39 @@ export function projectJsonLd(project: Project, description: string) {
   };
 }
 
+export function projectsItemList() {
+  const featured = profile.projects.map((p) => ({
+    "@type": "CreativeWork",
+    name: p.name,
+    headline: p.tagline,
+    url: abs(`/work/${p.slug}`),
+    author: { "@id": id("person") },
+    keywords: p.stack.join(", "),
+    ...(p.repo ? { codeRepository: p.repo } : {}),
+  }));
+  const also = profile.alsoBuilt.map((p) => ({
+    "@type": "CreativeWork",
+    name: p.name,
+    headline: p.tagline,
+    url: abs(`/work#${p.slug}`),
+    author: { "@id": id("person") },
+    keywords: p.stack.join(", "),
+    codeRepository: p.repo,
+    ...(p.live ? { sameAs: [p.live] } : {}),
+  }));
+  return {
+    "@context": ctx,
+    "@type": "ItemList",
+    "@id": `${abs("/work")}#projects`,
+    name: `Projects by ${profile.name}`,
+    itemListElement: [...featured, ...also].map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item,
+    })),
+  };
+}
+
 export function pageJsonLd(name: string, path: string, crumbs: Crumb[]) {
   return {
     "@context": ctx,

@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { graphs } from "@/components/diagram/graphs";
 import { answeredNotes } from "@/content/interview";
 import { profile as defaultProfile } from "@/content/profile";
-import type { Profile } from "@/lib/content/profile-schema";
+import { filledMetrics, type Profile } from "@/lib/content/profile-schema";
 import { workStatus } from "@/lib/content/work-status";
 import { slugify } from "@/lib/utils/slugify";
 import type { Chunk } from "./types";
@@ -117,6 +117,24 @@ export function profileChunks(p: Profile = defaultProfile): Chunk[] {
         pr.live ? `Live at ${pr.live}.` : pr.badge ? `${pr.badge}.` : null,
         pr.store ? `Available on Google Play: ${pr.store}.` : null,
         pr.repo ? `Source code: ${pr.repo}.` : null,
+        ...filledMetrics(pr.metrics).map((m) => `${m.label}: ${m.value}.`),
+      ]),
+    }),
+  );
+
+  p.alsoBuilt.forEach((pr) =>
+    chunks.push({
+      id: `also-${pr.slug}`,
+      title: `${pr.name} — ${pr.tagline}`,
+      url: `/work#${pr.slug}`,
+      text: join([
+        `${pr.name} (also built, ${pr.period}): ${pr.tagline}. ${pr.context}.`,
+        pr.badge ? `${pr.badge}.` : null,
+        pr.summary,
+        `Stack: ${pr.stack.join(", ")}.`,
+        pr.live ? `Live at ${pr.live}.` : null,
+        `Repository: ${pr.repo}.`,
+        ...filledMetrics(pr.metrics).map((m) => `${m.label}: ${m.value}.`),
       ]),
     }),
   );

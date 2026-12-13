@@ -72,6 +72,8 @@ ring over 0.7 s while held, then fires `cursor:hold`.
 <!-- the system cursor inside, e.g. a canvas with its own -->
 <div data-cursor-hold="logo">…</div>
 <!-- hold to fill the ring, then `cursor:hold` bubbles -->
+<div data-cursor-tilt><figure>…</figure></div>
+<!-- the first child leans toward the pointer; the element's dot grid shifts the other way -->
 ```
 
 ```tsx
@@ -129,11 +131,22 @@ exists only while a square is out of place, then the SVG shows again.
 ring of contribution squares from where it landed, using the hero trail's ripple (`lib/hero/trail.ts`). In the hero
 the trail plays its own, bigger ripple, so this one stays out of it. No hover effects on phones.
 
+## Work moments
+
+`data-cursor-tilt` (Phase 2) is read by `components/cursor/WorkTilt.tsx`, a lazy chunk that loads for a mouse without
+reduced motion, whichever cursor style is chosen. It joins the pointer loop, measures the element once on entry (and
+on scroll), and writes `--tilt-nx` and `--tilt-ny` (−1 to 1) through a spring; `styles/cursor.css` turns them into a
+rotation of up to 3.5°, a 1.5 px neutral edge line and a 6 px shift of the dot grid. It sets `data-tilting` while it
+moves and removes everything once it has settled. Diagram frames do not tilt.
+
+LanSymphony's peers can be flung (`flingVelocity` and `glide` in `lib/work/lan-sim.ts`), on the same loop.
+
 ## Budget
 
 Each piece is a lazy chunk, checked by `pnpm check:bundle` (each is bundled on its own, which is the most its chunk can
 weigh). The site cursor has a 4.5 KB gz budget and weighs 4.0 KB (state machine, spring, magnet, labels, ripple and
-hold included); the rest keep 3 KB: eye follow 0.9, tap ripple 1.5, effects host 0.5, the effects 0.9 to 2.1.
+hold included); the rest keep 3 KB: eye follow 0.9, tap ripple 1.5, effects host 0.5, the effects 0.9 to 2.1, work
+tilt 1.2. LanSymphony's sim has its own 3.25 KB budget (3.1 KB with the fling and the packet).
 
 ## Tests
 

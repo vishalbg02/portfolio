@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 const SITE = "https://vishalbg.vercel.app";
-const SLUGS = ["golden-verdict", "talnio", "lansymphony", "virtual-tour"];
+const SLUGS = ["golden-verdict", "global-fire-harmonization", "talnio", "lansymphony", "virtual-tour"];
 
 const jsonLd = async (page: Page) =>
   (await page.locator("script[type='application/ld+json']").allTextContents()).map(

@@ -29,6 +29,22 @@ export function Demo({ slug }: { slug: ProjectSlug }) {
           <GoldenVerdictDemo live={project.live!} />
         </>
       );
+    case "global-fire-harmonization":
+      return (
+        <figure className="rounded-xl overflow-hidden border border-border bg-surface">
+          <MediaStill
+            asset={mediaById("gf-indonesia-desktop") as Still}
+            sizes="(min-width: 1024px) 720px, 92vw"
+          />
+          <figcaption className="border-t border-border px-4 py-3 text-sm text-muted">
+            The app&apos;s own screenshot, from its README. It runs locally on the full NASA FIRMS archive:{" "}
+            <a href={project.repo!} className="text-link underline underline-offset-4">
+              set it up from the repository
+            </a>
+            .
+          </figcaption>
+        </figure>
+      );
     case "talnio":
       return <TalnioDemo store={project.store} />;
     case "lansymphony":

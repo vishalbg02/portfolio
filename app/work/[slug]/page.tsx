@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MetricList } from "@/components/work/MetricList";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
@@ -73,7 +74,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         <span aria-hidden="true">←</span> All work
       </Link>
 
-      <header className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
+      <header className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
         <div>
           <p className="flex items-center gap-2 font-mono text-xs text-muted">
             <span aria-hidden="true" className={cn("size-2.5 rounded-pill", identityBg[project.slug])} />
@@ -126,6 +127,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         </Glance>
         <Glance label="Status">{glance.status}</Glance>
       </dl>
+
+      <MetricList
+        metrics={project.metrics}
+        className="mt-4 rounded-card border border-border bg-surface p-4 lg:grid-cols-4"
+      />
 
       <Gallery project={project} />
 

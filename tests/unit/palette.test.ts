@@ -34,6 +34,8 @@ describe("palette registry", () => {
     for (const href of internal) {
       if (allowed.includes(href)) continue;
       if (href.startsWith("/work/")) expect(shipped.caseStudies).toBe(true);
+      else if (/^\/work#[a-z-]+$/.test(href))
+        expect(profile.alsoBuilt.map((p) => `/work#${p.slug}`)).toContain(href);
       else if (href === "/log") expect(shipped.log).toBe(true);
       else if (href === "/now") expect(shipped.now).toBe(true);
       else if (href === "/recruiter") expect(shipped.recruiter).toBe(true);

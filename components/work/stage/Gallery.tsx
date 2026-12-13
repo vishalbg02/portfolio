@@ -20,7 +20,9 @@ export function Gallery({ project }: { project: Project }) {
   return (
     <section aria-labelledby="gallery-h" className="mt-12">
       <h2 id="gallery-h" className="font-mono text-xs tracking-[0.12em] text-muted uppercase">
-        Captured from the live product
+        {project.live || project.store
+          ? "Captured from the live product"
+          : "Screenshots of the running app, from its repository"}
       </h2>
       <GalleryViewer slug={project.slug} name={project.name} items={items}>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -253,10 +253,19 @@ export function buildPaletteGroups(): PaletteGroup[] {
     }
     return items;
   });
+  const alsoBuilt: PaletteItem[] = profile.alsoBuilt.map((p) => ({
+    id: `also-${p.slug}`,
+    label: `${p.name} — also built`,
+    hint: p.tagline,
+    keywords: [p.slug, "also built", "hackathon", ...p.stack],
+    action: { type: "route", href: `/work#${p.slug}` },
+  }));
 
   return [
     { heading: "Navigate", items: navigate },
     { heading: "Actions", items: actions },
-    ...(projects.length > 0 ? [{ heading: "Projects", items: projects }] : []),
+    ...(projects.length + alsoBuilt.length > 0
+      ? [{ heading: "Projects", items: [...projects, ...alsoBuilt] }]
+      : []),
   ];
 }

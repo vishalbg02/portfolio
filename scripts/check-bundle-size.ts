@@ -17,10 +17,11 @@ import { build } from "esbuild";
 const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 170);
 const ENGINE_BUDGET_KB = 9;
 const LAZY_BUDGET_KB = 3;
-const OWN_BUDGET_KB: Record<string, number> = { "site cursor": 4.5 };
+const OWN_BUDGET_KB: Record<string, number> = { "site cursor": 4.5, "LanSymphony sim": 3.25 };
 /** The pointer layer's lazy pieces, each its own chunk. */
 const LAZY: Record<string, string> = {
   "site cursor": "components/cursor/SiteCursor.tsx",
+  "work tilt": "components/cursor/WorkTilt.tsx",
   "eye follow": "components/delight/EyeFollow.tsx",
   "tap ripple": "components/delight/TapRipple.tsx",
   "effects host": "components/fx/SectionFxHost.tsx",

@@ -31,7 +31,12 @@ export function SceneHero({ project, priority = false }: { project: Project; pri
     );
   return (
     <ViewTransition name={`media-${project.slug}`} share="morph" default="none">
-      <div className="stage-grid rounded-card border border-border p-4 sm:p-5">{frame}</div>
+      <div
+        className="stage-grid rounded-card border border-border p-4 sm:p-5"
+        data-cursor-tilt={scene.frame === "diagram" ? undefined : ""}
+      >
+        {frame}
+      </div>
     </ViewTransition>
   );
 }

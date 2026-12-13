@@ -176,10 +176,10 @@ the `motion` package the site already ships. Particles use canvas 2D.
 
 ### Numbers
 
-| Measure                | Before   | Phase 0  | Phase 1  | Cursor core |
-| ---------------------- | -------- | -------- | -------- | ----------- |
-| Home initial JS (gzip) | 164.3 KB | 165.9 KB | 166.9 KB | 167.0 KB    |
-| Cursor chunk (gzip)    | 2.1 KB   | 2.1 KB   | 2.1 KB   | 4.0 KB      |
+| Measure                | Before   | Phase 0  | Phase 1  | Cursor core | Phase 2  |
+| ---------------------- | -------- | -------- | -------- | ----------- | -------- |
+| Home initial JS (gzip) | 164.3 KB | 165.9 KB | 166.9 KB | 167.0 KB    | 167.0 KB |
+| Cursor chunk (gzip)    | 2.1 KB   | 2.1 KB   | 2.1 KB   | 4.0 KB      | 4.0 KB   |
 
 ## Cursor: the core system
 
@@ -248,9 +248,96 @@ cursor.flash("Copied ✓"); // a label for 1.2 s wherever the pointer is
 
 ### Still to come (with their phases)
 
-The per-section moments (hero, work, experience, stack, activity, GRID, contact, arcade, labs) and the surprises
+The Work moments shipped in Phase 2 (below). The other per-section moments (experience, stack, activity, GRID,
+contact, arcade, labs) and the surprises
 (collectible styles, the `/` hint, section name flash, the logo hold egg, scroll elongation) ship with their phases.
 Touch keeps the tap ripple; drag inertia and drifting light come with the sections that have them.
+
+## Phase 2: Work
+
+### What changed
+
+- **A typed project schema with two tiers** (`lib/content/profile-schema.ts`). `projects` are the featured ones, each
+  with a scene, a case study and an architecture graph. `alsoBuilt` is a lighter card: name, context, period, badge,
+  stack, summary, live link if any, and the public repository (required). Slugs are unique across both tiers.
+- **Metrics that show only once they are filled.** Every project has `metrics: { label, value, ask }[]`. A `null` value
+  is a placeholder: it renders nothing anywhere (cards, case studies, GRID, JSON-LD); `ask` says where the number comes
+  from. `filledMetrics()` is the only way the UI reads them.
+- **Global Fire Harmonization is the second featured project** (NASA Space Apps Challenge 2026, team of 3, Vishal as
+  project lead). Every fact comes from its public README, and so do the screenshots: four real captures from
+  `docs/figures/screenshots/` in its repository, processed by `pnpm media` like the others. Its scene, case study (with
+  a real excerpt of `pipeline/harmonize.py`, labelled "from the project"), architecture graph, code-drawn sketch,
+  social card and GRID passages are new. There is no public deployment, so the gallery is titled "Screenshots of the
+  running app, from its repository" and the demo says it runs locally.
+- **Also built:** SurakshaAI (live), the Multi-Mode AI Agent (Innovation Sprint 2026, 2nd place), KSP CrimeMind AI (in
+  progress) and ZeroConnect Workspace (a separate codebase from LanSymphony's ZeroConnect). On the home page they are one
+  line of links under the showcase, next to "All 9 projects", each to its card on `/work` (`/work#suraksha-ai`).
+- **The Projects page (`/work`)** has search, a technology filter, Featured / Also built, and Newest first. The state
+  lives in the URL (`/work?tier=also&sort=newest`), so a filtered view can be shared, and the page is complete without
+  JavaScript (the filters hide themselves with `@media (scripting: none)`).
+- **Search and SEO:** every also-built project is in the command palette; `/work` carries an `ItemList` of all nine
+  projects in JSON-LD; the new case study is in the sitemap with its own Open Graph image from its real capture.
+- **GRID** knows the new project and the also-built tier: new passages, filled metrics in the project passages, the
+  router recognises "fire harmonization", "Space Apps", "MODIS" and "VIIRS", and the terminal has `open fire`. The
+  embeddings were rebuilt (65 passages, all with vectors).
+- **The home page keeps its length.** The pinned showcase now has a fixed scroll length (one screen, then 165 % of a
+  screen shared by the other projects), so the fifth project made the page no longer; each later project gets 41 % of
+  a screen of scroll instead of 55 %. With the one-line "Also built", the home page is 10,974 px at 1440 × 900 with
+  every island loaded, inside the 11,000 px budget it has held since V4. A row of four cards was tried first and took
+  it to 11,926 px.
+- **Fixed:** the case-study header could grow wider than a 360 px screen when a frame's address was long.
+- **Fixed in GRID's search:** "Where did he study?" started matching the new case study ("did fire activity really
+  change") and the ZeroConnect card ("study groups") ahead of his education. "did" is now a stop word, and "case
+  study" and "study group" count as single terms, so the answer comes from the education and status passages again.
+- **Fixed:** the `/work` search box and selects were 40 px tall; they are 44 px, like every other tap target.
+
+### Work cursor moments
+
+- **Labels:** Open on captures and galleries, Launch (the play disc) on "Launch live site", Try on "Try it live" and on
+  live links of the also-built cards, Drag on LanSymphony's peers, "Send a packet" on its empty space.
+- **Mockup tilt and parallax** (`data-cursor-tilt`, `components/cursor/WorkTilt.tsx`): a frame leans up to 3.5° toward
+  the pointer on a spring, its nearest edge picks up a 1.5 px neutral line (an inset shadow in the text colour at 30%,
+  no blur, no colour), and the dot grid behind it shifts up to 6 px the other way. It runs on the shared pointer loop,
+  only for a mouse, only without reduced motion, and never on the diagram frames (LanSymphony's drag area keeps its
+  coordinates).
+- **LanSymphony:** fling a peer and it glides on with friction, bouncing off the edges; a release after a pause is a
+  plain drop. A click on empty space sends a packet from the nearest peer to that spot. Reduced motion: no glide, no
+  packet, as before.
+
+### Placeholders added in this phase
+
+| Where                                    | Field               | What to put there                                    |
+| ---------------------------------------- | ------------------- | ---------------------------------------------------- |
+| `content/profile.ts` › Golden Verdict    | Clients served      | How many clients used it, if Golden Verdict agrees   |
+| `content/profile.ts` › Global Fire Harm. | Space Apps result   | The judging result, once NASA announces it           |
+| `content/profile.ts` › Talnio            | Play Store installs | The install count on the Play Store listing          |
+| `content/profile.ts` › Virtual Tour      | Visitors            | Visitors from Vercel Analytics, if you track them    |
+| `content/profile.ts` › KSP CrimeMind AI  | Datathon result     | The Datathon 2026 result, if there was one           |
+| `content/resume.ts` › `omittedProjects`  | Fire Harmonization  | Whether it replaces a project on the one-page résumé |
+
+### Verification
+
+- Unit tests for the tiers, metrics, period sorting, filters, tilt, glide, release velocity and nearest peer
+  (`tests/unit/profile.test.ts`, `tests/unit/work-index.test.ts`); every existing content test now covers five
+  featured projects (numbers in the case study must come from `profile.ts`; scene claims must be backed by it).
+- E2E: `tests/e2e/work-index.spec.ts` (filters, shared links, anchors, no empty metric, axe, 375 px, the case study,
+  tilt and its reduced-motion opt-out), the LanSymphony fling and packet in `products.spec.ts`, and the showcase specs
+  updated for five scenes.
+- Bundle: home initial JS unchanged at 167.0 KB. Work tilt is its own 1.2 KB lazy chunk. LanSymphony's sim grew from
+  under 3 KB to 3.1 KB with the fling and the packet; it has its own 3.25 KB budget and still loads only when its
+  scene is near.
+- The full e2e suite ran (622 tests). Everything Phase 2 touched passes. The intro skip tests (skip in ≤ 180 ms
+  locally) sit at their limit on this machine: under `taskpolicy -b` (used here to keep the Mac cool) they fail on
+  the previous commit too. At normal priority, the previous commit missed once in 12 runs (185 ms) and this one three
+  times (193 to 197 ms), all within a frame or two of the limit. CI keeps its 300 ms bound. The Virtual Tour live
+  test passes on its own and failed once when run beside other specs.
+
+### Colour audit (start and end of the phase)
+
+Gradient guard passes (only the three functional masks). No new colour outside the tokens: Global Fire
+Harmonization's identity colour is a muted grey-teal (`#8fa6a0` night, `#4d6863` paper, the neutral in forced
+colours), used only for flat dots and its sketch. The tilt edge is neutral and unblurred. No glow, neon or coloured
+shadow was added.
 
 ## Placeholders you need to fill in
 
