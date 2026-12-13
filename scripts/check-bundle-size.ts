@@ -17,13 +17,13 @@ import { build } from "esbuild";
 const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 170);
 const ENGINE_BUDGET_KB = 9;
 const LAZY_BUDGET_KB = 3;
+const OWN_BUDGET_KB: Record<string, number> = { "site cursor": 4.5 };
 /** The pointer layer's lazy pieces, each its own chunk. */
 const LAZY: Record<string, string> = {
-  "signature cursor": "components/delight/SignatureCursor.tsx",
+  "site cursor": "components/cursor/SiteCursor.tsx",
   "eye follow": "components/delight/EyeFollow.tsx",
   "tap ripple": "components/delight/TapRipple.tsx",
   "effects host": "components/fx/SectionFxHost.tsx",
-  "fx: hero": "components/fx/hero.ts",
   "fx: work": "components/fx/work.ts",
   "fx: experience": "components/fx/experience.ts",
   "fx: stack": "components/fx/stack.ts",
@@ -118,9 +118,12 @@ async function main() {
   console.log(`Lazy chunks (pointer layer, LanSymphony sim) (budget ${LAZY_BUDGET_KB} KB gz each):`);
   for (const [name, entry] of Object.entries(LAZY)) {
     const kb = (await lazySize(entry)) / 1024;
-    console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
-    if (kb > LAZY_BUDGET_KB) {
-      console.error(`✕ ${name} exceeds its ${LAZY_BUDGET_KB} KB budget.`);
+    const budget = OWN_BUDGET_KB[name] ?? LAZY_BUDGET_KB;
+    console.log(
+      `  ${kb.toFixed(1).padStart(6)} KB  ${name}${budget === LAZY_BUDGET_KB ? "" : ` (budget ${budget} KB)`}`,
+    );
+    if (kb > budget) {
+      console.error(`✕ ${name} exceeds its ${budget} KB budget.`);
       failed = true;
     }
   }

@@ -129,9 +129,10 @@ export default function HeroField() {
       ctx.globalAlpha = 1;
     };
 
-    const loop = (now: number) => {
+    const loop = () => {
       raf = 0;
       if (!visible || document.hidden || !field) return;
+      const now = performance.now();
       const dt = now - last;
       if (phone && dt < 30) {
         raf = requestAnimationFrame(loop);

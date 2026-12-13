@@ -151,7 +151,7 @@ export function MeetGrid() {
                   prefetch={false}
                   data-grid-run={t.run}
                   data-tile={i}
-                  data-cursor="ask"
+                  data-cursor-label="Ask GRID"
                   className="grid-tile group flex h-full min-h-14 flex-col justify-center rounded-card border border-border bg-surface px-3 py-2.5 transition-colors hover:border-accent focus-visible:border-accent sm:min-h-[68px] sm:justify-start sm:px-3.5 sm:py-3"
                 >
                   <span className="flex items-start justify-between gap-2">

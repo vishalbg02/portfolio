@@ -32,7 +32,6 @@ export function SettingsMenu() {
         popoverTarget={SETTINGS_ID}
         aria-label="Display and sound settings"
         className="tap-slop inline-flex size-8 items-center justify-center rounded-sm text-muted transition-colors hover:bg-surface hover:text-text pointer-coarse:size-11"
-        data-cursor="open"
       >
         <svg
           aria-hidden="true"

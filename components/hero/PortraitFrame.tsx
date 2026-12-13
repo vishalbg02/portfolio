@@ -41,7 +41,7 @@ export function PortraitFrame({ name }: { name: string }) {
       ref={ref}
       type="button"
       data-portrait-frame=""
-      data-cursor="play"
+      data-cursor-label="Pixelate"
       aria-pressed={pinned}
       aria-label={`${name}: pixelate the photo`}
       onPointerEnter={(e) => {

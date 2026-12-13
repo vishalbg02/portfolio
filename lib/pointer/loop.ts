@@ -13,18 +13,24 @@ export type PointerState = {
   target: Element | null;
 };
 export type PointerSubscriber = (s: PointerState) => void;
+export type FrameTicker = (now: number) => boolean;
 
 const subs = new Set<PointerSubscriber>();
+const tickers = new Set<FrameTicker>();
 const state: PointerState = { x: -1, y: -1, type: "mouse", pressed: false, target: null };
 let raf = 0;
 let dirty = false;
 let attached = false;
 
-const flush = () => {
+const flush = (now: number) => {
   raf = 0;
-  if (!dirty || document.hidden) return;
-  dirty = false;
-  for (const cb of subs) cb(state);
+  if (document.hidden) return;
+  if (dirty) {
+    dirty = false;
+    for (const cb of subs) cb(state);
+  }
+  for (const tick of tickers) if (!tick(now)) tickers.delete(tick);
+  if (tickers.size) raf = requestAnimationFrame(flush);
 };
 const schedule = () => {
   dirty = true;
@@ -47,7 +53,9 @@ const onUp = (e: PointerEvent) => {
   onMove(e);
 };
 const onVisible = () => {
-  if (!document.hidden && dirty) schedule();
+  if (document.hidden) return;
+  if (dirty) schedule();
+  else if (tickers.size && !raf) raf = requestAnimationFrame(flush);
 };
 
 function attach() {
@@ -68,6 +76,7 @@ function detach() {
   cancelAnimationFrame(raf);
   raf = 0;
   dirty = false;
+  tickers.clear();
 }
 
 /**
@@ -87,6 +96,11 @@ export function subscribePointer(cb: PointerSubscriber): () => void {
     subs.delete(cb);
     if (!subs.size) detach();
   };
+}
+
+export function requestTick(tick: FrameTicker) {
+  tickers.add(tick);
+  if (!raf && !document.hidden) raf = requestAnimationFrame(flush);
 }
 
 /** The last known pointer state (x/y are -1 before the first move). */

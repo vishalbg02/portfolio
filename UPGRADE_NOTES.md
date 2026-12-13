@@ -176,9 +176,81 @@ the `motion` package the site already ships. Particles use canvas 2D.
 
 ### Numbers
 
-| Measure                | Before   | Phase 0  | Phase 1  |
-| ---------------------- | -------- | -------- | -------- |
-| Home initial JS (gzip) | 164.3 KB | 165.9 KB | 166.5 KB |
+| Measure                | Before   | Phase 0  | Phase 1  | Cursor core |
+| ---------------------- | -------- | -------- | -------- | ----------- |
+| Home initial JS (gzip) | 164.3 KB | 165.9 KB | 166.9 KB | 167.0 KB    |
+| Cursor chunk (gzip)    | 2.1 KB   | 2.1 KB   | 2.1 KB   | 4.0 KB      |
+
+## Cursor: the core system
+
+The bracket cursor is replaced by one cursor system (full reference: `docs/CURSOR.md`).
+
+- **Architecture.** One provider (`CursorHost`), the one passive pointer listener and one rAF loop it already had
+  (`lib/pointer/loop.ts`, now with frame tickers so the spring can settle after the pointer stops), transforms and CSS
+  variables only, no React state per move, no layout reads per frame. Three separate layers: the state machine
+  (`lib/cursor/machine.ts`), the physics (`lib/cursor/physics.ts`) and the DOM (`components/cursor/SiteCursor.tsx`,
+  `styles/cursor.css`). Paused in hidden tabs.
+- **Look.** A 6 px dot and a 1 px ring on a spring, `--text` coloured (off-white at night, dark neutral by day),
+  stretching up to 35 % along fast moves. No glow, no colour.
+- **States.** Default, link (arrow), button (the ring wraps it and leans with the magnet), text (a bar the height of
+  the line), drag (label, and a looser spring while held), play, copy → Copied, disabled (dashed), busy (spinning
+  arc), pressed (dip and ripple), hold (an arc fills), idle breathing.
+- **Safety.** Mounted only on `(hover: hover) and (pointer: fine)`; the system cursor is hidden only after the site
+  cursor has drawn; text fields, `select`, iframes, selected text and `data-cursor-hide` get the system cursor;
+  focus rings untouched; reduced motion gets a plain dot; forced colours get the system cursor; it lives in the top
+  layer with `pointer-events: none`, so it sits above dialogs and popovers.
+- **Settings.** Settings → Pointer: Standard / Minimal dot / Native, plus the palette and `cursor standard | minimal
+| native` in the terminal. Earlier `signature` / `classic` choices carry over.
+- **Unified.** The hero's separate `Magnetic` wrapper and its own pointer listeners are gone: the hero buttons use
+  `data-cursor-magnetic`. The dead hero section effect (`components/fx/hero.ts`, for a portrait that no longer
+  exists) is removed. Every old `data-cursor="open | ask"` is now an explicit `data-cursor-label`.
+- **Layout shift.** The cursor moves and resizes without moving any box's position (centring by `translate`), so it
+  adds nothing to CLS. The same check found the activity calendar's day tooltip shifting layout on every hover (it
+  was placed with `left`/`top`); it now moves by `transform`.
+
+### Cursor API
+
+```html
+<div data-cursor="drag">…</div>
+<!-- link | button | text | drag | play | copy -->
+<a href="/work/x" data-cursor-label="Open">…</a>
+<!-- a label, with or without data-cursor -->
+<a href="/#work" data-cursor-magnetic>View work</a>
+<!-- leans up to 6 px toward the pointer -->
+<div data-cursor-hide>…</div>
+<!-- the system cursor inside -->
+<div data-cursor-hold="logo">…</div>
+<!-- hold 0.7 s, then `cursor:hold` bubbles -->
+```
+
+```tsx
+const cursor = useCursor(); // lib/cursor/signal.ts
+cursor.flash("Copied ✓"); // a label for 1.2 s wherever the pointer is
+```
+
+### Measured
+
+- **Size.** 4.0 KB gz, lazy, fetched only for fine pointers. It has its own 4.5 KB budget in `check:bundle` (the 3 KB
+  budget of the other pointer pieces was set for the bracket cursor, which had no spring, magnet, labels or ripple).
+- **Frame cost.** 0.33–0.37 ms of script per frame while the pointer sweeps the page, measured with Chrome's sampling
+  profiler (time in the cursor's chunk ÷ frames, headless Chromium without a GPU; `tests/e2e/cursor.spec.ts`). The
+  loop stops once the ring settles and in hidden tabs.
+- **Tests.** 25 cursor unit tests; the Playwright cursor spec covers fine-pointer-only mounting, the system cursor
+  over inputs, `select`, iframes and selected text, reduced motion, no ghost at the top-left, popovers, settings and
+  the frame cost.
+
+### Fixed on the way (both were already failing on the Phase 1 commit)
+
+- **In-page links under Lenis.** A click on a table-of-contents link straight after a scroll could land short of the
+  heading (Lenis had not yet seen the last scroll). Lenis now re-reads the scroll position before it handles a link.
+- **The hero field's clock.** It mixed the frame timestamp with `performance.now()`; where the two drift apart (the
+  test clock), it never settled and kept drawing. It now uses one clock.
+
+### Still to come (with their phases)
+
+The per-section moments (hero, work, experience, stack, activity, GRID, contact, arcade, labs) and the surprises
+(collectible styles, the `/` hint, section name flash, the logo hold egg, scroll elongation) ship with their phases.
+Touch keeps the tap ripple; drag inertia and drifting light come with the sections that have them.
 
 ## Placeholders you need to fill in
 

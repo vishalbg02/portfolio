@@ -133,9 +133,9 @@ export function buildPaletteGroups(): PaletteGroup[] {
     } satisfies PaletteItem,
     {
       id: "act-cursor",
-      label: "Classic cursor / signature cursor",
+      label: "System cursor / site cursor",
       hint: "toggle",
-      keywords: ["cursor", "pointer", "mouse", "classic", "system cursor", "accessibility"],
+      keywords: ["cursor", "pointer", "mouse", "classic", "native", "system cursor", "accessibility"],
       action: { type: "event", name: "toggle-cursor" },
     } satisfies PaletteItem,
     ...(shipped.resume

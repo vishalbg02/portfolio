@@ -2,6 +2,7 @@ import ascii from "@/generated/portrait-ascii.json";
 import { profile } from "@/content/profile";
 import { workStatus } from "@/lib/content/work-status";
 import { RESUME_FILENAME } from "@/lib/resume/model";
+import { CURSOR_CONFIRM, parseCursorStyle, type CursorStyle } from "@/lib/cursor/styles";
 import { resumeHref, shipped } from "@/lib/site";
 
 /**
@@ -17,7 +18,7 @@ export type TerminalAction =
   | { type: "copy"; text: string; label: string }
   | { type: "game"; name: "cosmostrike" }
   | { type: "intro" }
-  | { type: "cursor"; style: "classic" | "signature" }
+  | { type: "cursor"; style: CursorStyle }
   | { type: "ask"; question?: string }
   | { type: "clear" }
   | { type: "exit" };
@@ -288,23 +289,16 @@ const commands: Record<string, Command> = {
     run: () => ({ lines: [out("waking GRID up again…", "muted")], action: { type: "intro" } }),
   },
   cursor: {
-    summary: "your pointer: classic or signature",
-    usage: "cursor classic | signature",
+    summary: "your pointer: standard, minimal or native",
+    usage: "cursor standard | minimal | native",
     run: (args) => {
-      const style = args[0]?.toLowerCase();
-      if (style === "classic" || style === "signature")
+      const style = parseCursorStyle(args[0]?.toLowerCase());
+      if (style)
         return {
-          lines: [
-            out(
-              style === "classic"
-                ? "classic cursor on: your system pointer is back."
-                : "signature cursor on.",
-              "muted",
-            ),
-          ],
+          lines: [out(CURSOR_CONFIRM[style], "muted")],
           action: { type: "cursor", style },
         };
-      return { lines: [out("usage: cursor classic | signature", "muted")] };
+      return { lines: [out("usage: cursor standard | minimal | native", "muted")] };
     },
   },
   snake: {

@@ -2,7 +2,7 @@ import type { useRouter } from "next/navigation";
 import { unlock } from "@/lib/achievements";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
-import { cursorStyle, setCursorStyle } from "@/lib/cursor/prefs";
+import { CURSOR_CONFIRM, cursorStyle, setCursorStyle, toggledCursorStyle } from "@/lib/cursor/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { toast } from "@/lib/toast";
 import type { PaletteAction } from "@/components/palette/commands";
@@ -43,11 +43,9 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
     }
     case "event":
       if (action.name === "toggle-cursor") {
-        const next = cursorStyle() === "classic" ? "signature" : "classic";
+        const next = toggledCursorStyle(cursorStyle());
         setCursorStyle(next);
-        toast.success(
-          next === "classic" ? "Classic cursor on: your system pointer is back." : "Signature cursor on.",
-        );
+        toast.success(CURSOR_CONFIRM[next]);
         break;
       }
       if (action.name === "replay-intro") {

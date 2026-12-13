@@ -3,21 +3,18 @@ import { type Locator, type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { gotoHydrated, gotoReady } from "./helpers";
 
-/** V5 · Phase 3: the signature cursor (components/delight/SignatureCursor.tsx, docs/CURSOR.md). */
 const mockStatus = (page: Page) =>
   page.route("**/api/status", (r) => r.fulfill({ json: { checkedAt: "", statuses: {} } }));
-const cursor = (page: Page) => page.getByTestId("signature-cursor");
+const cursor = (page: Page) => page.getByTestId("site-cursor");
 
 async function ready(page: Page, url = "/") {
   await mockStatus(page);
   await gotoHydrated(page, url);
-  await page.mouse.move(300, 300);
   await expect(cursor(page)).toBeAttached({ timeout: 10_000 });
-  // on a slow runner the cursor can mount after that move: move again until it has seen the pointer
   let dx = 0;
   await expect(async () => {
     dx = (dx + 3) % 12;
-    await page.mouse.move(300 + dx, 300);
+    await page.mouse.move(6 + dx, 420);
     await expect(cursor(page)).toHaveCSS("opacity", "1", { timeout: 500 });
   }).toPass({ timeout: 10_000 });
 }
@@ -27,76 +24,117 @@ async function hover(page: Page, el: Locator, dx = 0.5) {
   await page.mouse.move(b.x + b.width * dx, b.y + b.height / 2, { steps: 3 });
   return b;
 }
-const corners = (page: Page) =>
-  cursor(page).evaluate((s) =>
-    [...s.querySelectorAll(".sc-c")].map((c) => {
-      const r = c.getBoundingClientRect();
-      return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
-    }),
-  );
+const ring = (page: Page) =>
+  cursor(page).evaluate((s) => {
+    const r = s.querySelector(".cur-ring")!.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
 const nativeCursor = (el: Locator) => el.evaluate((e) => getComputedStyle(e).cursor);
 
-test.describe("signature cursor", () => {
-  test("a square on the 4 px grid; over a button the corners snap to its edges as brackets", async ({
+test.describe("site cursor", () => {
+  test("no ghost before the pointer arrives; then a dot and a ring follow it and the system cursor hides", async ({
+    page,
+  }) => {
+    await mockStatus(page);
+    await gotoHydrated(page, "/");
+    await expect(cursor(page)).toBeAttached({ timeout: 10_000 });
+    await expect(cursor(page)).toHaveAttribute("data-mode", "hidden");
+    await expect(cursor(page)).toHaveCSS("opacity", "0");
+    expect(await page.evaluate(() => document.documentElement.dataset.pointer ?? null)).toBeNull();
+
+    await ready(page);
+    await expect(cursor(page)).toHaveAttribute("data-mode", "default");
+    expect(await page.evaluate(() => document.documentElement.dataset.pointer)).toBe("custom");
+    await page.mouse.move(40, 460, { steps: 4 });
+    await expect
+      .poll(async () => {
+        const r = await ring(page);
+        return Math.hypot(r.x + r.w / 2 - 40, r.y + r.h / 2 - 460);
+      })
+      .toBeLessThan(1.5);
+    const dot = await cursor(page).evaluate((s) => {
+      const r = s.querySelector(".cur-dot")!.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    expect(Math.abs(dot.x - 40)).toBeLessThan(1);
+    expect(Math.abs(dot.y - 460)).toBeLessThan(1);
+    expect(await cursor(page).evaluate((s) => getComputedStyle(s).pointerEvents)).toBe("none");
+  });
+
+  test("over a link it turns into an arrow; over a button the ring wraps the button and leans with the magnet", async ({
     page,
   }) => {
     await ready(page);
-    expect(await page.evaluate(() => document.documentElement.dataset.pointer)).toBe("signature");
-    await page.mouse.move(6, 420, { steps: 2 });
-    await expect(cursor(page)).not.toHaveAttribute("data-state", /text|target/);
-    const dot = await cursor(page).evaluate(
-      (s) => (s.querySelector(".sc-dot") as HTMLElement).style.transform,
-    );
-    const [x, y] = dot.match(/-?[\d.]+(?=px)/g)!.map(Number);
-    expect((x! + 4) % 4).toBe(0);
-    expect((y! + 4) % 4).toBe(0);
+    const link = page.getByRole("link", { name: "View work" }).first();
+    const lb = await hover(page, link);
+    await expect(cursor(page)).toHaveAttribute("data-mode", "link");
+    expect(await nativeCursor(link)).toBe("none");
+    expect(
+      await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.textContent, {
+        x: lb.x + lb.width / 2,
+        y: lb.y + lb.height / 2,
+      }),
+    ).toContain("View work");
+    await page.mouse.move(lb.x + lb.width * 0.95, lb.y + lb.height / 2, { steps: 2 });
+    await expect
+      .poll(() => link.evaluate((e) => parseFloat(getComputedStyle(e).translate.split(" ")[0]!) || 0))
+      .toBeGreaterThan(0.5);
 
-    const button = page.getByRole("link", { name: "View work" }).first();
+    const button = page.getByRole("button", { name: "Display and sound settings" });
     const b = await hover(page, button);
-    await expect(cursor(page)).toHaveAttribute("data-state", "target");
-    // the brackets settle 4 px outside the button (±1 px: the button sits on a fractional pixel)
-    const want = [b.x - 4, b.y - 4, b.x + b.width + 4, b.y + b.height + 4];
+    await expect(cursor(page)).toHaveAttribute("data-mode", "button");
+    await expect(cursor(page)).not.toHaveAttribute("data-labelled");
+    expect(await link.evaluate((e) => e.style.getPropertyValue("--cursor-pull-x"))).toBe("");
+    await expect(cursor(page)).toHaveAttribute("data-framed", "");
     await expect
       .poll(async () => {
-        const c = await corners(page);
-        const got = [c[0]![0], c[0]![1], c[3]![2], c[3]![3]];
-        return Math.max(...got.map((v, k) => Math.abs(v! - want[k]!)));
+        const r = await ring(page);
+        return Math.max(Math.abs(r.w - (b.width + 12)), Math.abs(r.h - (b.height + 12)));
       })
-      .toBeLessThanOrEqual(1);
-    // the system cursor is hidden while the signature one shows
-    expect(await nativeCursor(button)).toBe("none");
-    // a click still reaches the real control
-    const center = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-    expect(
-      await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.textContent, center),
-    ).toContain("View work");
+      .toBeLessThanOrEqual(1.5);
+    await page.mouse.move(b.x + b.width - 1, b.y + b.height / 2, { steps: 2 });
+    await expect
+      .poll(async () => {
+        const r = await ring(page);
+        return r.x + r.w / 2 - (b.x + b.width / 2);
+      })
+      .toBeGreaterThan(0.5);
   });
 
-  test("names what you are over (copy, ask, open, drag) with a chip", async ({ page }) => {
+  test("names what it is over: copy turns into Copied, and the label leaves with the pointer", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await ready(page);
-    await hover(page, page.locator("#contact").getByRole("button", { name: /Email/ }).first());
-    await expect(cursor(page)).toHaveAttribute("data-label", "copy");
-    await expect(cursor(page).locator(".sc-chip")).toHaveText("copy");
+    const copy = page.locator("#contact").getByRole("button", { name: /Email/ }).first();
+    await hover(page, copy);
+    await expect(cursor(page)).toHaveAttribute("data-mode", "copy");
+    await expect(cursor(page).locator(".cur-label")).toHaveText("Copy");
+    await copy.click();
+    await expect(cursor(page).locator(".cur-label")).toHaveText("Copied ✓");
+    await expect(cursor(page)).toHaveAttribute("data-flash", "");
+    await expect(cursor(page)).not.toHaveAttribute("data-flash", { timeout: 3000 });
     await page.mouse.move(4, 450, { steps: 2 });
-    await expect(cursor(page)).toHaveAttribute("data-label", "");
+    await expect(cursor(page)).toHaveAttribute("data-mode", "default");
+    await expect(cursor(page).locator(".cur-label")).toHaveText("");
   });
 
-  test("over reading text it becomes a caret the height of the line", async ({ page }) => {
+  test("over reading text it becomes a bar the height of the line", async ({ page }) => {
     await ready(page);
     const p = page
       .locator("#hero p, main p")
       .filter({ hasText: /developer/i })
       .first();
     await hover(page, p, 0.2);
-    await expect(cursor(page)).toHaveAttribute("data-state", "prose");
+    await expect(cursor(page)).toHaveAttribute("data-mode", "text");
     const lh = await p.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight));
-    const scale = await cursor(page).evaluate((s) =>
-      Number((s.querySelector(".sc-dot") as HTMLElement).style.transform.match(/scaleY\(([\d.]+)\)/)![1]),
-    );
-    expect(Math.abs(scale * 8 - lh)).toBeLessThan(2);
+    await expect
+      .poll(() => cursor(page).evaluate((s) => s.querySelector(".cur-dot")!.getBoundingClientRect().height))
+      .toBeCloseTo(Math.round(lh), 0);
   });
 
-  test("the system I-beam stays in every text input: GRID chat, Omnibar, contact form, terminal", async ({
+  test("the system cursor comes back in every text input, select, iframe and over selected text", async ({
     page,
   }) => {
     await ready(page);
@@ -124,21 +162,65 @@ test.describe("signature cursor", () => {
     for (const [what, get] of fields) {
       const field = await get();
       await hover(page, field, 0.3);
-      await expect(cursor(page), what).toHaveAttribute("data-state", "away");
+      await expect(cursor(page), what).toHaveAttribute("data-mode", "native");
       await expect(cursor(page), what).toHaveCSS("opacity", "0");
       expect(await nativeCursor(field), what).toBe("text");
     }
     await page.keyboard.press("Escape");
 
-    // the terminal (its own page, opened with ~)
+    await page.evaluate(() => {
+      const box = document.createElement("div");
+      box.id = "cursor-probe";
+      box.style.cssText = "position:fixed;left:20px;top:120px;z-index:50;background:#111;padding:8px";
+      box.innerHTML =
+        '<select aria-label="probe"><option>a</option></select><iframe title="probe" srcdoc="<p>hi</p>" style="display:block;width:160px;height:80px"></iframe><p id="probe-text">Some words to select</p>';
+      document.body.append(box);
+    });
+    for (const sel of ["#cursor-probe select", "#cursor-probe iframe"]) {
+      const el = page.locator(sel);
+      await hover(page, el);
+      await expect(cursor(page), sel).toHaveAttribute("data-mode", "native");
+      expect(await nativeCursor(el), sel).toBe("auto");
+      expect(await page.evaluate(() => document.documentElement.dataset.pointer), sel).toBe("custom");
+    }
+    const text = page.locator("#probe-text");
+    await hover(page, text);
+    await expect(cursor(page)).toHaveAttribute("data-mode", "text");
+    await text.evaluate((el) => document.getSelection()!.selectAllChildren(el));
+    await expect(cursor(page)).toHaveAttribute("data-mode", "native");
+    expect(await nativeCursor(text)).toBe("auto");
+    await page.evaluate(() => document.getSelection()!.removeAllRanges());
+    await expect(cursor(page)).toHaveAttribute("data-mode", "text");
+
     await gotoReady(page, "/now");
     await page.mouse.move(300, 300);
     await page.keyboard.press("Shift+`");
     const term = page.getByRole("textbox", { name: "Terminal command" });
     await expect(term).toBeFocused();
     await hover(page, term, 0.3);
-    await expect(cursor(page)).toHaveAttribute("data-state", "away");
+    await expect(cursor(page)).toHaveAttribute("data-mode", "native");
     expect(await nativeCursor(term)).toBe("text");
+  });
+
+  test("stays above an open popover and never takes its clicks", async ({ page }) => {
+    await ready(page);
+    await page.getByRole("button", { name: "Display and sound settings" }).click();
+    const panel = page.getByRole("dialog", { name: "Settings" });
+    await expect(panel).toBeVisible();
+    const pb = await hover(page, panel, 0.5);
+    await expect(cursor(page)).not.toHaveAttribute("data-mode", "hidden");
+    expect(await cursor(page).evaluate((s) => s.matches(":popover-open"))).toBe(true);
+    expect(
+      await page.evaluate(
+        ({ x, y }) => !!document.elementFromPoint(x, y)?.closest("[data-testid=site-cursor]"),
+        { x: pb.x + pb.width / 2, y: pb.y + pb.height / 2 },
+      ),
+    ).toBe(false);
+    const order = await page.evaluate(() => {
+      const layers = [...document.querySelectorAll(":popover-open")];
+      return layers.map((l) => (l as HTMLElement).dataset.testid ?? l.id);
+    });
+    expect(order.at(-1)).toBe("site-cursor");
   });
 
   test("GRID's face on the Omnibar looks toward the pointer", async ({ page }) => {
@@ -155,61 +237,169 @@ test.describe("signature cursor", () => {
       .toBeLessThan(-1);
   });
 
-  test("a press bursts, and the cursor states pass axe (the cursor is hidden from assistive tech)", async ({
+  test("a press dips the ring and sends a ripple; the cursor is hidden from assistive tech", async ({
     page,
   }) => {
     await ready(page);
-    await page.mouse.move(700, 120);
+    await page.mouse.move(40, 460);
     await page.mouse.down();
-    await expect(cursor(page).locator(".sc-burst")).toHaveClass(/on/);
+    await expect(cursor(page)).toHaveAttribute("data-pressed", "");
+    expect(
+      await cursor(page).evaluate((s) =>
+        [...s.querySelectorAll(".cur-ripple")].reduce((n, r) => n + r.getAnimations().length, 0),
+      ),
+    ).toBeGreaterThan(0);
     await page.mouse.up();
+    await expect(cursor(page)).not.toHaveAttribute("data-pressed");
     await expect(cursor(page)).toHaveAttribute("aria-hidden", "true");
     await hover(page, page.getByRole("link", { name: "View work" }).first());
     const v = (
       await new AxeBuilder({ page })
-        .include("[data-testid=signature-cursor]")
+        .include("[data-testid=site-cursor]")
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations;
     expect(v.filter((x) => x.impact === "serious" || x.impact === "critical")).toEqual([]);
   });
+
+  test("costs well under a millisecond a frame while the pointer moves", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __frames: number };
+      w.__frames = 0;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) =>
+        raf((t) => {
+          w.__frames++;
+          cb(t);
+        });
+    });
+    await ready(page);
+    const chunk = await page.evaluate(async () => {
+      for (const r of performance.getEntriesByType("resource")) {
+        if (!r.name.endsWith(".js")) continue;
+        const text = await (await fetch(r.name)).text();
+        if (text.includes("site-cursor")) return r.name;
+      }
+      return null;
+    });
+    expect(chunk).not.toBeNull();
+    await page.locator("#experience").scrollIntoViewIfNeeded();
+    await page.mouse.move(4, 4);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Profiler.enable");
+    await cdp.send("Profiler.setSamplingInterval", { interval: 50 });
+    await page.evaluate(() => ((window as unknown as { __frames: number }).__frames = 0));
+    await cdp.send("Profiler.start");
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(1200, 120 + i * 20, { steps: 15 });
+      await page.mouse.move(60, 160 + i * 20, { steps: 15 });
+    }
+    const { profile } = await cdp.send("Profiler.stop");
+    const frames = await page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+    const parent = new Map<number, number>();
+    for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+    const url = new Map(profile.nodes.map((n) => [n.id, n.callFrame.url]));
+    const inCursor = (id: number | undefined): boolean =>
+      id !== undefined && (url.get(id) === chunk || inCursor(parent.get(id)));
+    let us = 0;
+    profile.samples!.forEach((id, k) => {
+      if (inCursor(id)) us += profile.timeDeltas![k] ?? 0;
+    });
+    const perFrame = us / 1000 / Math.max(1, frames);
+    test.info().annotations.push({
+      type: "cursor frame cost",
+      description: `${frames} frames, ${(us / 1000).toFixed(2)} ms in the cursor chunk, ${perFrame.toFixed(3)} ms per frame`,
+    });
+    expect(frames).toBeGreaterThan(20);
+    expect(perFrame).toBeLessThan(1);
+  });
 });
 
-test.describe("classic cursor", () => {
-  test("the palette switches to the system cursor, and the choice survives a reload; the terminal switches back", async ({
+test.describe("cursor styles", () => {
+  test("Settings switches between Standard, Minimal dot and Native, and the choice survives a reload", async ({
     page,
   }) => {
     await ready(page);
-    await page.keyboard.press("Control+k");
-    await expect(page.getByRole("combobox")).toBeFocused();
-    await page.keyboard.type("classic cursor");
-    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Display and sound settings" }).click();
+    const panel = page.getByRole("dialog", { name: "Settings" });
+    await panel.getByRole("radio", { name: "Minimal dot" }).click();
+    await expect(cursor(page)).toHaveAttribute("data-look", "minimal");
+    await expect(cursor(page).locator(".cur-ring")).toBeHidden();
+    await panel.getByRole("radio", { name: "Native" }).click();
     await expect(cursor(page)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.dataset.pointer ?? null)).toBeNull();
-    expect(await nativeCursor(page.getByRole("link", { name: "View work" }).first())).toBe("pointer");
-
+    expect(await page.evaluate(() => localStorage.getItem("cursor:v1"))).toBe("native");
     await page.reload();
     await page.mouse.move(300, 300);
     await page.waitForTimeout(800);
     await expect(cursor(page)).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem("cursor:v1"))).toBe("classic");
+    await page.getByRole("button", { name: "Display and sound settings" }).click();
+    await page.getByRole("dialog", { name: "Settings" }).getByRole("radio", { name: "Standard" }).click();
+    await page.mouse.move(320, 320);
+    await expect(cursor(page)).toHaveAttribute("data-look", "standard");
+  });
+
+  test("the palette switches to the system cursor; the terminal switches back", async ({ page }) => {
+    await ready(page);
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("combobox")).toBeFocused();
+    await page.keyboard.type("system cursor");
+    await page.keyboard.press("Enter");
+    await expect(cursor(page)).toHaveCount(0);
+    expect(await nativeCursor(page.getByRole("link", { name: "View work" }).first())).toBe("pointer");
 
     await page.keyboard.press("Shift+`");
     const term = page.getByRole("textbox", { name: "Terminal command" });
     await expect(term).toBeFocused();
-    await term.fill("cursor signature");
+    await term.fill("cursor standard");
     await term.press("Enter");
     await page.keyboard.press("Escape");
     await page.mouse.move(320, 320);
     await expect(cursor(page)).toBeAttached();
   });
 
-  test("never mounted for touch, reduced motion or forced colours (its code is never fetched)", async ({
-    browser,
-  }) => {
+  test("a visitor who chose the old classic cursor keeps the system pointer", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("cursor:v1", "classic"));
+    await mockStatus(page);
+    await gotoHydrated(page, "/");
+    await page.mouse.move(300, 300);
+    await page.waitForTimeout(800);
+    await expect(cursor(page)).toHaveCount(0);
+  });
+
+  test("reduced motion gets a plain dot: no ring, no spring, no ripple", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    await ctx.addInitScript(() => {
+      sessionStorage.setItem("intro:v2", "1");
+      localStorage.setItem("intro:seen", String(Date.now()));
+    });
+    const page = await ctx.newPage();
+    await ready(page);
+    await expect(cursor(page)).toHaveAttribute("data-look", "plain");
+    await expect(cursor(page).locator(".cur-ring")).toBeHidden();
+    await page.mouse.move(500, 300);
+    await expect
+      .poll(() =>
+        cursor(page).evaluate((s) => {
+          const r = s.querySelector(".cur-dot")!.getBoundingClientRect();
+          return Math.round(r.left + r.width / 2);
+        }),
+      )
+      .toBe(500);
+    await page.mouse.down();
+    expect(
+      await cursor(page).evaluate((s) =>
+        [...s.querySelectorAll(".cur-ripple")].reduce((n, r) => n + r.getAnimations().length, 0),
+      ),
+    ).toBe(0);
+    await page.mouse.up();
+    await ctx.close();
+  });
+
+  test("never mounted for touch or forced colours (its code is never fetched)", async ({ browser }) => {
     for (const opts of [
       { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } },
-      { reducedMotion: "reduce" as const },
       { forcedColors: "active" as const },
     ]) {
       const ctx = await browser.newContext(opts);
@@ -218,8 +408,6 @@ test.describe("classic cursor", () => {
         localStorage.setItem("intro:seen", String(Date.now()));
       });
       const page = await ctx.newPage();
-      const chunks: string[] = [];
-      page.on("request", (r) => r.url().includes("SignatureCursor") && chunks.push(r.url()));
       await mockStatus(page);
       await gotoHydrated(page, "/");
       await page.mouse.move(300, 300);
@@ -247,9 +435,7 @@ const hitIsReal = (page: Page, x: number, y: number) =>
   page.evaluate(
     ([x, y]) => {
       const el = document.elementFromPoint(x!, y!);
-      return (
-        !!el && !el.closest(".px-fx, [data-fx], [data-testid=tap-ripple], [data-testid=signature-cursor]")
-      );
+      return !!el && !el.closest(".px-fx, [data-fx], [data-testid=tap-ripple], [data-testid=site-cursor]");
     },
     [x, y],
   );

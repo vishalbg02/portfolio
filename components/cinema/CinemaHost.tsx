@@ -253,7 +253,16 @@ export default function CinemaHost() {
             node.matches('[role="dialog"], dialog, [data-scroll-native], [aria-modal="true"], textarea, pre'),
         });
         (window as Window & { __lenis?: unknown }).__lenis = lenis;
-        offs.push(() => lenis.destroy());
+        const syncBeforeJump = (e: MouseEvent) => {
+          const link = (e.target as Element | null)?.closest?.('a[href*="#"]');
+          if (link && lenis.isScrolling !== "smooth" && Math.abs(lenis.animatedScroll - window.scrollY) > 1)
+            lenis.reset();
+        };
+        document.addEventListener("click", syncBeforeJump, true);
+        offs.push(() => {
+          document.removeEventListener("click", syncBeforeJump, true);
+          lenis.destroy();
+        });
       });
     }
 

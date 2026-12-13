@@ -186,7 +186,7 @@ export function Scene({
 
       <div className="scene-media">
         {/* A phone card's media: one clip or still, tap to open full screen. */}
-        <div className="scene-hero stage-grid" data-cursor="open">
+        <div className="scene-hero stage-grid" data-cursor-label="Open">
           <Framed scene={scene} project={project} openable={openable}>
             {/* every deck card but the first waits until it is about to be swiped to */}
             <Content media={scene.hero} defer={index > 0} />

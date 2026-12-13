@@ -60,7 +60,7 @@ export function SectionHeader({
             prefetch={false}
             data-grid-open=""
             data-grid-question={ask}
-            data-cursor="ask"
+            data-cursor-label="Ask GRID"
             aria-label={`Ask about this: ${label}`}
             className="needs-grid inline-flex items-center gap-1.5 rounded-sm text-[11px] tracking-normal text-muted normal-case transition-colors hover:text-accent pointer-coarse:min-h-11"
           >

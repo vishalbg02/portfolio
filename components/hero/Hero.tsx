@@ -3,7 +3,6 @@ import { profile } from "@/content/profile";
 import { buttonClass } from "@/components/ui/Button";
 import { LocalTime } from "@/components/layout/LocalTime";
 import { NightStatus } from "./NightStatus";
-import { Magnetic } from "./Magnetic";
 import { HeroFieldLoader } from "./HeroFieldLoader";
 import { KineticName } from "./KineticName";
 import { LiveStatus } from "./LiveStatus";
@@ -67,32 +66,29 @@ export function Hero() {
           </div>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Magnetic>
-              <Link
-                href="/#work"
-                prefetch={false}
-                data-cursor="open"
-                className="hero-primary inline-flex h-13 items-center gap-2 rounded-pill bg-accent px-7 text-base font-semibold text-accent-ink shadow-[var(--shadow-soft)] transition-transform duration-300 ease-[var(--ease-spring)] hover:scale-[1.03] active:scale-[0.98]"
-              >
-                View work
-                <span aria-hidden="true">↓</span>
-              </Link>
-            </Magnetic>
-            <Magnetic>
-              <Link
-                href="/#ask"
-                prefetch={false}
-                data-grid-open=""
-                data-cursor="ask"
-                className={buttonClass(
-                  "ghost",
-                  "md",
-                  "h-13 rounded-pill glass px-6 hover:border-[var(--border-2)]",
-                )}
-              >
-                Ask GRID
-              </Link>
-            </Magnetic>
+            <Link
+              href="/#work"
+              prefetch={false}
+              data-cursor-magnetic=""
+              className="hero-primary inline-flex h-13 items-center gap-2 rounded-pill bg-accent px-7 text-base font-semibold text-accent-ink shadow-[var(--shadow-soft)] transition-transform duration-300 ease-[var(--ease-spring)] hover:scale-[1.03] active:scale-[0.98]"
+            >
+              View work
+              <span aria-hidden="true">↓</span>
+            </Link>
+            <Link
+              href="/#ask"
+              prefetch={false}
+              data-grid-open=""
+              data-cursor-label="Ask GRID"
+              data-cursor-magnetic=""
+              className={buttonClass(
+                "ghost",
+                "md",
+                "h-13 rounded-pill glass px-6 hover:border-[var(--border-2)]",
+              )}
+            >
+              Ask GRID
+            </Link>
           </div>
 
           <PathChooser />

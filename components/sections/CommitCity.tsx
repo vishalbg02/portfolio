@@ -529,7 +529,7 @@ export default function CommitCity({
               }}
               type="button"
               data-landmark={a.id}
-              data-cursor="open"
+              data-cursor-label="Open"
               aria-expanded={openId === a.id}
               aria-label={`${a.title}, ${a.when}. ${wide ? "Fly to it" : `Pin ${n + 1}`}`}
               onClick={() => openLandmark(a.id)}

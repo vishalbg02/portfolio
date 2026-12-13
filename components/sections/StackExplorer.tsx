@@ -202,7 +202,7 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
           )}
           <button
             type="button"
-            data-cursor="ask"
+            data-cursor-label="Ask GRID"
             onClick={() => openGrid({ question: `Where did he use ${activeItem.name}?` })}
             className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border-2 px-2.5 py-1 text-text transition-colors hover:border-accent hover:text-accent pointer-coarse:min-h-11"
           >

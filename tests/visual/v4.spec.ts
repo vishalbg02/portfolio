@@ -144,15 +144,15 @@ test.describe("@1440 pointer layer", () => {
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test("cursor: brackets on a button", async ({ page }) => {
+  test("cursor: the link arrow on a button-styled link", async ({ page }) => {
     await page.addStyleTag({ content: '[data-testid="hero-field"] { visibility: hidden !important; }' });
     await page.mouse.move(300, 300);
-    await expect(page.getByTestId("signature-cursor")).toHaveCSS("opacity", "1");
+    await expect(page.getByTestId("site-cursor")).not.toHaveAttribute("data-mode", "hidden");
     const b = (await page.getByRole("link", { name: "View work" }).first().boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
-    await expect(page.getByTestId("signature-cursor")).toHaveAttribute("data-state", "target");
-    await page.waitForTimeout(600); // the corners ease onto the edges
-    await expect(page).toHaveScreenshot("cursor-brackets-1440.png", {
+    await expect(page.getByTestId("site-cursor")).toHaveAttribute("data-mode", "link");
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot("cursor-link-1440.png", {
       clip: { x: b.x - 24, y: b.y - 24, width: b.width + 48, height: b.height + 48 },
     });
   });

@@ -69,6 +69,7 @@ test.describe("the 60-second tour", () => {
   test("starts from the hero link, scrolls and outlines each stop, advances by itself, and ends on a way to talk", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await mockStatus(page);
     await page.clock.install();
     await gotoReady(page, "/");

@@ -5,6 +5,14 @@ import { parsePrefs, prefsSnapshot, savePrefs, subscribePrefs, type Prefs } from
 import { setSound } from "@/lib/sound";
 import { useSoundOn } from "@/lib/use-sound";
 import { readUnlocked, snapshot as achSnapshot, subscribe as achSubscribe } from "@/lib/achievements";
+import { cursorStyle, setCursorStyle, subscribeCursor, type CursorStyle } from "@/lib/cursor/prefs";
+
+const subscribeFine = (cb: () => void) => {
+  const m = window.matchMedia("(pointer: fine) and (hover: hover)");
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const fineSnapshot = () => window.matchMedia("(pointer: fine) and (hover: hover)").matches;
 
 type Option<V extends string> = { value: V; label: string };
 
@@ -90,6 +98,8 @@ export default function SettingsPanel() {
   const raw = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => "");
   const prefs = parsePrefs(raw || null);
   const sound = useSoundOn();
+  const pointer = useSyncExternalStore<CursorStyle>(subscribeCursor, cursorStyle, () => "standard");
+  const fine = useSyncExternalStore(subscribeFine, fineSnapshot, () => false);
   const ach = useSyncExternalStore(achSubscribe, achSnapshot, () => "");
   const hidden = ach !== "" && readUnlocked().length >= 4;
   const set = (patch: Partial<Prefs>) => savePrefs({ ...prefs, ...patch });
@@ -116,6 +126,18 @@ export default function SettingsPanel() {
           window.setTimeout(() => location.reload(), 120);
         }}
       />
+      {fine ? (
+        <Segmented
+          label="Pointer"
+          value={pointer}
+          options={[
+            { value: "standard", label: "Standard" },
+            { value: "minimal", label: "Minimal dot" },
+            { value: "native", label: "Native" },
+          ]}
+          onChange={setCursorStyle}
+        />
+      ) : null}
       <div className="grid gap-1 border-t border-border pt-4">
         <Toggle
           label="Sound"

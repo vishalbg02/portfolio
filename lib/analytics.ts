@@ -42,7 +42,7 @@ export type AnalyticsEvent =
   | "intro_skipped"
   | "intro_completed"
   | "intro_replay"
-  | "cursor_classic"
+  | "cursor_style"
   | "try_live"
   | "intro_greeting_click"
   | "portrait_reveal"
