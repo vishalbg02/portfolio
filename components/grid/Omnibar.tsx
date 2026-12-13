@@ -259,7 +259,7 @@ export function Omnibar() {
           onClick={() => show()}
           onPointerEnter={() => void loadPanel()}
           onFocus={() => void loadPanel()}
-          className="omni-puck pointer-events-auto absolute right-5 bottom-0 grid size-12 place-items-center rounded-card border border-border-2 bg-surface transition-colors hover:border-accent focus-visible:border-accent"
+          className="omni-puck pointer-events-auto absolute right-5 bottom-0 grid size-12 place-items-center rounded-pill border border-border-2 bg-surface transition-colors hover:border-accent focus-visible:border-accent"
         >
           <GridFace state={face} size={24} label="" />
         </button>

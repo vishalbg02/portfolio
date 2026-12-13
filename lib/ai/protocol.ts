@@ -14,7 +14,7 @@
  *                                                              retrieval, ranking and the answer; tools have their own
  *                                                              "tool" events. Drives "How GRID works" and GRID's face.
  */
-export type Source = { n: number; title: string; url: string };
+export type Source = { n: number; title: string; url: string; excerpt?: string };
 
 export type ChatMode = "ai" | "offline" | "refusal" | "router";
 export type OfflineReason = "no_key" | "budget" | "error" | "off_topic";
@@ -137,6 +137,7 @@ export type UiPart =
       movedUp: string[];
       emphasised: string[];
       gaps: string[];
+      diff?: Array<{ section: string; before: string[]; after: string[] }>;
     }
   | { kind: "book"; calLink: string | null; mailto: string }
   | { kind: "interview"; question: string; answer: string | null; matched: string | null; mailto: string }

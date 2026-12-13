@@ -46,7 +46,16 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     title: "GRID (AI assistant)",
     body: [
       "When the AI is online, your question and the last few messages of the conversation are sent to Google's Gemini API to write the answer. If Gemini is unavailable, the same text goes to Groq instead. When the AI is offline, nothing leaves this site's server and the answer comes straight from the site's own content.",
-      "The site's servers do not store your questions. Server logs hold anonymous counts only. The conversation is kept in your own browser (local storage) so it is still there when you come back; “New chat” clears it. The job-description matcher works the same way: the text you paste is processed to extract requirements and is not saved.",
+      "The site's servers do not store your questions unless you turn on sharing (see the next section). Server logs hold anonymous counts only. The conversation is kept in your own browser (local storage) so it is still there when you come back; “New chat” clears it. The job-description matcher works the same way: the text you paste is processed to extract requirements and is not saved.",
+    ],
+  },
+  {
+    id: "grid-insights",
+    title: "Sharing your GRID questions (opt-in)",
+    body: [
+      "Under GRID's text box there is a switch: “Share my questions anonymously to improve GRID”. It is off unless you turn it on, and your choice is kept only in your browser. Turn it off at any time and nothing more is sent.",
+      `While it is on, after each answer this site stores three things, so ${profile.name} can see which questions people ask, which ones GRID could not answer, and which projects people ask about: the question itself, whether it was answered, and the names of any of his projects in the answer. Before it is saved, the question is lower-cased, email addresses, links and long numbers are removed, and anything longer than 200 characters is dropped.`,
+      "Nothing that identifies you is kept with it: no name, no email, no IP address, no time, no conversation, and no link between one question and the next. Questions are only counted, so the store holds a list of questions and how often each was asked. Job descriptions, messages to Vishal, drafts and tailored résumés are never shared. The counts are kept in the same Upstash Redis store as the rate limits and the whole list is deleted 90 days after the most recent shared question. Only Vishal can read them, with a private key.",
     ],
   },
   {

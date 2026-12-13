@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { parseBlocks, type Inline } from "@/lib/ai/sanitize";
+import { citationLabels, parseBlocks, type Inline } from "@/lib/ai/sanitize";
 import type { Source } from "@/lib/ai/protocol";
 
 /**
@@ -10,13 +10,22 @@ export function AnswerText({
   text,
   sources,
   streaming = false,
+  labels,
+  hot = null,
+  onHot,
+  onCite,
 }: {
   text: string;
   sources: Source[];
   /** Shows a caret after the last word while the answer is still arriving. */
   streaming?: boolean;
+  labels?: Map<number, number>;
+  hot?: number | null;
+  onHot?: (n: number | null) => void;
+  onCite?: (src: Source) => void;
 }) {
   const blocks = parseBlocks(text, sources.length);
+  const numbers = labels ?? citationLabels(text, sources.length);
   const caret = streaming ? <span aria-hidden="true" className="grid-caret" /> : null;
   const renderInline = (parts: Inline[]) =>
     parts.map((p, i) => {
@@ -28,14 +37,26 @@ export function AnswerText({
           </strong>
         );
       const src = sources[p.n - 1];
+      const label = numbers.get(p.n) ?? p.n;
       return src ? (
         <sup key={i} className="mx-px">
           <Link
             href={src.url}
-            aria-label={`Source ${p.n}: ${src.title}`}
-            className="font-mono text-[11px] text-link underline-offset-2 hover:underline"
+            data-cite={label}
+            data-cursor-label="Jump to source"
+            aria-label={`Source ${label}: ${src.title}`}
+            onClick={(e) => {
+              if (!onCite) return;
+              e.preventDefault();
+              onCite(src);
+            }}
+            onPointerEnter={() => onHot?.(p.n)}
+            onPointerLeave={() => onHot?.(null)}
+            onFocus={() => onHot?.(p.n)}
+            onBlur={() => onHot?.(null)}
+            className={`rounded-[2px] font-mono text-[11px] text-link underline-offset-2 hover:underline ${hot === p.n ? "bg-surface-2 underline" : ""}`}
           >
-            [{p.n}]
+            [{label}]
           </Link>
         </sup>
       ) : null;

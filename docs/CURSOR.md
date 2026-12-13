@@ -148,6 +148,20 @@ the site cursor names what a click does. The 3D city runs one animation loop of 
 idle turn, a flick coasting down, the ripple easing) and stops drawing once everything has settled or it is off
 screen; it turns by itself only with motion allowed, and the flick and the ripple are for a mouse.
 
+## GRID moments
+
+- **Ask GRID about this.** Selecting 12 to 280 characters of page text with a mouse puts a small chip just below and
+  to the right of the pointer (`chipSpot` in `components/grid/SelectionAsk.tsx`); a selection made without the mouse
+  gets it above the selection instead. One click opens GRID with the passage as context. Not on touch screens, where
+  the system menu sits in the same place, and not inside fields, dialogs, the chat or the tour bar.
+- **GRID's pointer.** A second, labelled cursor ("GRID") that GRID moves during page actions and the tour
+  (`lib/grid/pointer.ts`). It waits until its target is on screen and has stopped moving, glides there in 720 ms,
+  pulses its ring twice and fades after 2.6 s (it stays put during a tour stop). It never takes the visitor's cursor:
+  the page stays fully usable, and any wheel, touch or click outside the tour bar pauses the tour. Reduced motion and
+  touch screens skip the glide. It is hidden in print.
+- **Jump to source.** Citation numbers and chips carry `data-cursor-label="Jump to source"`; hovering one lights the
+  passage.
+
 ## Budget
 
 Each piece is a lazy chunk, checked by `pnpm check:bundle` (each is bundled on its own, which is the most its chunk can

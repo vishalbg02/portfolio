@@ -283,7 +283,7 @@ describe("full match result", () => {
   it("exports Markdown with links back to the site", () => {
     const md = toMarkdown(result, "https://vishalbg.vercel.app");
     expect(md).toContain("# Job description match");
-    expect(md).toContain("## Kubernetes — ⚪ Gap");
+    expect(md).toContain("## Kubernetes — [ ] Missing");
     expect(md).toContain("_No evidence on the portfolio._");
     expect(md).toMatch(/\]\(https:\/\/vishalbg\.vercel\.app\/(#experience|work\/[a-z-]+|#stack)/);
     expect(md).toContain("keyword extraction");

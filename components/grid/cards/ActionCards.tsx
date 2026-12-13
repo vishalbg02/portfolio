@@ -7,6 +7,41 @@ import { startTour } from "@/lib/tour/events";
 import { ConfirmCard } from "./ConfirmCard";
 import { card, primary, quiet } from "./styles";
 
+const where = (href: string) => {
+  try {
+    const u = new URL(href);
+    return `${u.host}${u.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return href;
+  }
+};
+
+function BookingPreview({ href }: { href: string }) {
+  const [zone] = useState(() =>
+    typeof Intl === "undefined" ? null : Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+  return (
+    <div data-booking-preview="" className="mt-3 rounded-sm border border-border text-sm">
+      <dl className="divide-y divide-border">
+        {[
+          ["With", "Vishal B G"],
+          ["Length", "15 minutes"],
+          ["Opens", where(href)],
+          ...(zone ? [["Your time zone", zone.replace(/_/g, " ")]] : []),
+        ].map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-3 px-3 py-1.5">
+            <dt className="font-mono text-[11px] tracking-[0.1em] text-muted uppercase">{k}</dt>
+            <dd className="min-w-0 truncate text-right text-text">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="border-t border-border px-3 py-1.5 text-xs text-muted">
+        Nothing is booked until you pick a time on Cal.com.
+      </p>
+    </div>
+  );
+}
+
 /** "Book a call": the Cal.com link when he has set one; otherwise an offer to leave a message. */
 export function BookCard({ part, mailto }: { part: Extract<UiPart, { kind: "book" }>; mailto: string }) {
   const [message, setMessage] = useState(false);
@@ -16,6 +51,7 @@ export function BookCard({ part, mailto }: { part: Extract<UiPart, { kind: "book
         {part.calLink ? (
           <>
             <p className="text-sm text-text">Pick a time that suits you and he&apos;ll get the invite.</p>
+            <BookingPreview href={part.calLink} />
             <a href={part.calLink} target="_blank" rel="noopener noreferrer" className={`${primary} mt-3`}>
               Book a 15-minute call <span aria-hidden="true">↗</span>
               <span className="sr-only"> (opens Cal.com in a new tab)</span>

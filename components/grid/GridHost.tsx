@@ -16,6 +16,18 @@ const GridSheet = dynamic(loadSheet, { ssr: false });
 
 const fit = (q: string) => q.slice(0, inputLimit(q));
 
+const pointer = () => import("@/lib/grid/pointer");
+
+function pointTo(el: Element | null) {
+  if (!el) return;
+  void pointer().then((m) => m.pointAt(el));
+}
+
+const headingOf = (id: string) => {
+  const el = document.getElementById(id);
+  return el?.querySelector("h2, h3") ?? el;
+};
+
 /**
  * Always mounted, tiny. It opens GRID's panel (a window event, or any element marked `data-grid-open`), carries out
  * what GRID does on the page (take you somewhere, open a project's walkthrough), and lets everything else load
@@ -72,13 +84,16 @@ export function GridHost() {
       window.setTimeout(() => {
         if (part.kind === "tour") return startTour();
         if (part.kind === "demo") {
-          if (pathRef.current === "/") workGo(part.slug, part.beat ?? undefined);
-          else router.push(`/work/${part.slug}`);
+          if (pathRef.current === "/") {
+            workGo(part.slug, part.beat ?? undefined);
+            pointTo(document.getElementById(`scene-${part.slug}-h`));
+          } else router.push(`/work/${part.slug}`);
           return;
         }
         const t = jumpTarget(part.href, pathRef.current);
-        if (t.type === "scroll") flashProof(t.id);
-        else if (t.href === pathRef.current) window.scrollTo({ top: 0, behavior: "smooth" });
+        if (t.type === "scroll") {
+          if (flashProof(t.id)) pointTo(headingOf(t.id));
+        } else if (t.href === pathRef.current) window.scrollTo({ top: 0, behavior: "smooth" });
         else router.push(t.href);
       }, reveal);
     };

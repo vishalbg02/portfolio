@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils/cn";
 
-export type FaceState = "idle" | "listening" | "thinking" | "speaking" | "acting";
+export type FaceState = "idle" | "listening" | "thinking" | "speaking" | "acting" | "found" | "missed";
 
 /** Which squares (column,row) are lit in each state, so reduced motion still shows the state as a still pattern. */
 const LIT: Record<FaceState, string[]> = {
@@ -9,6 +9,8 @@ const LIT: Record<FaceState, string[]> = {
   thinking: ["1,0", "3,0", "1,3", "2,3", "3,3"], // eyes up, a flat mouth
   speaking: ["1,1", "3,1", "1,3", "2,3", "3,3", "1,4", "3,4"], // an open mouth
   acting: ["1,1", "3,1", "2,3"], // eyes and the dot that travels
+  found: ["1,0", "3,0", "1,1", "3,1", "0,3", "4,3", "1,4", "2,4", "3,4"], // eyes wide and a smile
+  missed: ["1,1", "3,1", "1,3", "2,3", "3,3", "0,4", "4,4"], // eyes and a small frown
 };
 const STATES = Object.keys(LIT) as FaceState[];
 

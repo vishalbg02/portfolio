@@ -16,7 +16,7 @@ import {
 import { unlock } from "@/lib/achievements";
 import { track as realTrack } from "@/lib/analytics";
 import { ACT_EVENT } from "@/lib/grid/events";
-import { emitStage } from "@/lib/grid/stages";
+import { emitStage, idlePipeline, pipelineReduce, type Pipeline, type StageSignal } from "@/lib/grid/stages";
 
 /**
  * GRID's conversation, outside React: one store that the side sheet, the full-screen sheet and the inline
@@ -40,6 +40,7 @@ export type Msg = {
   reason?: OfflineReason;
   pending?: boolean;
   error?: string;
+  trace?: Pipeline;
 };
 
 export type GridState = {
@@ -153,6 +154,7 @@ export function createGridStore(deps: Partial<Deps> = {}) {
         ...m,
         id: i + 1,
         pending: false,
+        trace: undefined,
         tools: [],
         parts: m.parts
           .filter((p) => isUiPart(p?.part))
@@ -205,14 +207,18 @@ export function createGridStore(deps: Partial<Deps> = {}) {
       ],
     });
     d.track("grid_question");
-    emitStage({ kind: "question" });
+    const signal = (sig: StageSignal) => {
+      emitStage(sig);
+      patch(botId, (m) => ({ ...m, trace: pipelineReduce(m.trace ?? idlePipeline(), sig) }));
+    };
+    signal({ kind: "question" });
     abort = new AbortController();
     let failed = false;
 
     const onEvent = (e: ChatEvent) => {
       switch (e.t) {
         case "stage":
-          emitStage({ kind: "stage", s: e.s, state: e.state, n: e.n });
+          signal({ kind: "stage", s: e.s, state: e.state, n: e.n });
           break;
         case "meta":
           patch(botId, (m) => ({ ...m, mode: e.mode, reason: e.reason, sources: e.sources }));
@@ -221,7 +227,7 @@ export function createGridStore(deps: Partial<Deps> = {}) {
           patch(botId, (m) => ({ ...m, sources: e.sources }));
           break;
         case "tool":
-          emitStage({ kind: "tool", name: e.name, state: e.state });
+          signal({ kind: "tool", name: e.name, state: e.state });
           if (e.state === "running") d.track("grid_tool_used", { tool: e.name });
           patch(botId, (m) => ({
             ...m,
@@ -275,7 +281,7 @@ export function createGridStore(deps: Partial<Deps> = {}) {
         fail("That message couldn't be sent. Keep it under 1,000 characters.");
       else fail("Couldn't reach GRID. Check your connection and try again.");
     } finally {
-      emitStage({ kind: "end", error: failed });
+      signal({ kind: "end", error: failed });
       abort = null;
       set({ busy: false, messages: state.messages.map((m) => (m.pending ? { ...m, pending: false } : m)) });
     }

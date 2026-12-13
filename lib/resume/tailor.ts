@@ -9,7 +9,16 @@ import type { ResumeModel } from "./model";
  * come first in their group. No sentence is written, rephrased, added or removed, so the résumé still fits one page and
  * every line is something Vishal wrote. Requirements the résumé does not support are reported as gaps, never hidden.
  */
-export type TailorSummary = { movedUp: string[]; emphasised: string[]; gaps: string[] };
+export type OrderChange = { section: string; before: string[]; after: string[] };
+export type TailorSummary = { movedUp: string[]; emphasised: string[]; gaps: string[]; diff: OrderChange[] };
+
+const DIFF_ROWS = 4;
+const DIFF_ITEMS = 4;
+
+function orderChange(section: string, before: string[], after: string[]): OrderChange | null {
+  if (before.every((b, i) => b === after[i])) return null;
+  return { section, before: before.slice(0, DIFF_ITEMS), after: after.slice(0, DIFF_ITEMS) };
+}
 export type Tailored = { model: ResumeModel; summary: TailorSummary; filename: string };
 
 const WEIGHT: Record<Importance, number> = { high: 3, medium: 2, low: 1 };
@@ -102,12 +111,37 @@ export function tailorResume(base: ResumeModel, requirements: Requirement[], rol
   ].join("\n");
   const gaps = ws.filter((w) => !w.terms.some((t) => containsTerm(everything, t))).map((w) => w.name);
 
+  const diff = [
+    orderChange(
+      "Projects",
+      base.projects.map((p) => p.title),
+      projectsOut.map((p) => p.title),
+    ),
+    ...base.skills.map((g, i) =>
+      orderChange(
+        `Skills · ${g.label}`,
+        g.text.split(", "),
+        (skills.find((x) => x.label === g.label) ?? skills[i]!).text.split(", "),
+      ),
+    ),
+    ...base.experience.map((e, i) =>
+      orderChange(
+        e.org.split(",")[0]!,
+        e.bullets.map((b) => clip(b, 48)),
+        experience[i]!.bullets.map((b) => clip(b, 48)),
+      ),
+    ),
+  ]
+    .filter((d): d is OrderChange => d !== null)
+    .slice(0, DIFF_ROWS);
+
   return {
     model: { ...base, experience, projects: projectsOut, skills, leadership, achievements },
     summary: {
       movedUp: movedUp.slice(0, 5),
       emphasised: [...new Set(emphasised)].slice(0, 8),
       gaps: [...new Set(gaps)],
+      diff,
     },
     filename: `Vishal_BG_Resume_${roleSlug(role)}.pdf`,
   };

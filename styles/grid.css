@@ -13,7 +13,9 @@
 .gf[data-state="listening"] rect[data-on~="listening"],
 .gf[data-state="thinking"] rect[data-on~="thinking"],
 .gf[data-state="speaking"] rect[data-on~="speaking"],
-.gf[data-state="acting"] rect[data-on~="acting"] {
+.gf[data-state="acting"] rect[data-on~="acting"],
+.gf[data-state="found"] rect[data-on~="found"],
+.gf[data-state="missed"] rect[data-on~="missed"] {
   fill: var(--grid-4);
   opacity: 1;
 }
@@ -37,6 +39,14 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: gf-eq 0.46s ease-in-out calc(var(--c) * 70ms) infinite alternate;
+}
+.gf[data-state="found"]:not([data-still]) rect[data-on~="found"] {
+  animation: gf-pop 0.5s var(--ease-out) calc(var(--d) * 30ms) 1 both;
+}
+@keyframes gf-pop {
+  from {
+    opacity: 0.4;
+  }
 }
 @keyframes gf-breathe {
   50% {
@@ -201,9 +211,21 @@ html[data-grid-dock="open"] body {
     animation: grid-sheet-in 200ms ease-out;
   }
 }
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (pointer: fine) {
+  .grid-sheet[data-state="open"] {
+    transform-origin: 100% 100%;
+    animation: grid-sheet-orb 260ms var(--ease-out);
+  }
+}
 @keyframes grid-sheet-in {
   from {
     transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes grid-sheet-orb {
+  from {
+    transform: translate(16px, 24px) scale(0.94);
     opacity: 0;
   }
 }
@@ -350,5 +372,213 @@ html[data-grid-dock="open"] body {
   }
   .gf-live rect {
     transition: none !important;
+  }
+}
+
+.grid-passage {
+  max-width: 62ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid-passage,
+  .grid-trace-step {
+    animation: demo-in 180ms var(--ease-out);
+  }
+  .grid-trace-step[data-state="active"] .grid-trace-sq {
+    animation: grid-step-blink 0.8s steps(2, jump-none) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fit-row,
+  .grid-card-in {
+    animation: card-in 260ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .grid-card-in [data-grid-card="project"] li {
+    animation: card-in 220ms var(--ease-out) both;
+    animation-delay: calc(160ms + var(--i, 0) * 35ms);
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-build] .arch-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arch-node-in 360ms var(--ease-out) both;
+    animation-delay: calc(var(--n) * 320ms);
+  }
+  [data-build] .arch-edge {
+    stroke-dasharray: 1;
+    animation: arch-edge-in 300ms linear both;
+    animation-delay: calc(var(--n) * 320ms);
+  }
+  [data-build] .arch-step {
+    animation: arch-node-in 300ms var(--ease-out) both;
+    animation-delay: calc(var(--n) * 320ms);
+  }
+}
+@keyframes arch-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@keyframes arch-edge-in {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.grid-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  pointer-events: none;
+  transition: opacity 160ms linear;
+}
+.grid-pointer[data-glide="on"] {
+  transition:
+    transform 720ms var(--ease-out),
+    opacity 160ms linear;
+}
+.grid-pointer[data-state="hidden"] {
+  opacity: 0;
+}
+.grid-pointer-arrow {
+  display: block;
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.grid-pointer-label {
+  position: absolute;
+  top: 15px;
+  left: 13px;
+  border-radius: 3px;
+  background: var(--accent);
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 14px;
+  color: var(--bg);
+}
+.grid-pointer-ring {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  opacity: 0;
+}
+.grid-pointer[data-state="arrived"] .grid-pointer-ring {
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid-pointer[data-state="arrived"] .grid-pointer-ring {
+    animation: grid-ring 900ms var(--ease-out) 2 both;
+  }
+}
+@keyframes grid-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media print {
+  .grid-pointer {
+    display: none;
+  }
+}
+
+.grid-wave {
+  display: inline-flex;
+  height: 16px;
+  align-items: center;
+  gap: 2px;
+}
+.grid-wave > span {
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transition: height 140ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-wave > span {
+    height: 50% !important;
+    transition: none;
+  }
+}
+
+.omni-puck::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .omnibar:not([data-mode="pill"]) .omni-puck::after {
+    animation: orb-pulse 3.6s ease-in-out infinite;
+  }
+}
+@keyframes orb-pulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.14);
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .omni-overlay {
+    background: color-mix(in srgb, var(--bg) 62%, transparent);
+    backdrop-filter: blur(6px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .omni-overlay {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .omni-overlay[data-state="open"] {
+    animation: omni-fade 160ms linear;
+  }
+}
+@keyframes omni-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  .omni-overlay {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: none;
   }
 }

@@ -1,4 +1,5 @@
 import { profile } from "@/content/profile";
+import { sceneFor } from "@/content/scenes";
 import { RESUME_FILENAME } from "@/lib/resume/model";
 import { resumeHref, shipped } from "@/lib/site";
 import type { AnalyticsEvent } from "@/lib/analytics";
@@ -13,6 +14,7 @@ export type PaletteAction =
   | { type: "download"; href: string; filename?: string; event?: AnalyticsEvent }
   | { type: "tel"; href: string }
   | { type: "copy"; text: string; label: string; event?: AnalyticsEvent }
+  | { type: "walkthrough"; slug: string; name: string }
   | {
       type: "event";
       name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" | "toggle-cursor";
@@ -231,6 +233,15 @@ export function buildPaletteGroups(): PaletteGroup[] {
         hint: p.tagline,
         keywords: [p.slug, ...p.stack],
         action: { type: "route", href: `/work/${p.slug}` },
+      });
+    }
+    if (sceneFor(p.slug)) {
+      items.push({
+        id: `proj-${p.slug}-walk`,
+        label: `Play the ${p.name} walkthrough`,
+        hint: "on the Work stage",
+        keywords: [p.slug, "walkthrough", "demo", "play", "show me"],
+        action: { type: "walkthrough", slug: p.slug, name: p.name },
       });
     }
     if (p.live) {

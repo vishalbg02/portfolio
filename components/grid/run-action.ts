@@ -5,6 +5,7 @@ import { copyText } from "@/lib/clipboard";
 import { CURSOR_CONFIRM, cursorStyle, setCursorStyle, toggledCursorStyle } from "@/lib/cursor/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { toast } from "@/lib/toast";
+import { ACT_EVENT } from "@/lib/grid/events";
 import type { PaletteAction } from "@/components/palette/commands";
 
 /** Carries out a command from the Omnibar (route, external link, download, call, copy, or an app event). */
@@ -28,6 +29,22 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
       a.remove();
       break;
     }
+    case "walkthrough":
+      window.dispatchEvent(
+        new CustomEvent(ACT_EVENT, {
+          detail: {
+            part: {
+              kind: "demo",
+              slug: action.slug,
+              name: action.name,
+              beat: null,
+              label: `${action.name} on the Work stage`,
+            },
+            manual: true,
+          },
+        }),
+      );
+      break;
     case "tel":
       window.location.assign(action.href);
       break;

@@ -21,6 +21,7 @@ const EVENTS = [
   "live_chat_start",
   "live_chat_message",
   "jd_match_run",
+  "fit_report_pdf",
   "project_live_click",
   "contact_submit",
   "easter_egg_found",

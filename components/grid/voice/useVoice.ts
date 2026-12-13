@@ -23,6 +23,7 @@ export function useVoice(lang: Lang, onTranscript: (text: string) => void) {
   const [speaking, setSpeaking] = useState(false);
   const [speakOn, setSpeakOn] = useState(false);
   const [note, setNote] = useState("");
+  const [beat, setBeat] = useState(0);
   const rec = useRef<Recognition | null>(null);
   const voices = useRef<SpeechSynthesisVoice[]>([]);
 
@@ -55,6 +56,7 @@ export function useVoice(lang: Lang, onTranscript: (text: string) => void) {
       let text = "";
       for (let i = 0; i < e.results.length; i++) text += e.results[i]![0]!.transcript;
       onTranscript(text);
+      setBeat((b) => b + 1);
     };
     r.onerror = (e) =>
       setNote(
@@ -96,6 +98,7 @@ export function useVoice(lang: Lang, onTranscript: (text: string) => void) {
       else if (!tag.startsWith("en"))
         setNote("No spoken voice for this language on this device. The reply is shown as text.");
       u.onstart = () => setSpeaking(true);
+      u.onboundary = () => setBeat((b) => b + 1);
       u.onend = () => setSpeaking(false);
       u.onerror = () => setSpeaking(false);
       window.speechSynthesis.speak(u);
@@ -119,6 +122,7 @@ export function useVoice(lang: Lang, onTranscript: (text: string) => void) {
     speaking,
     speakOn,
     note,
+    beat,
     startListening,
     stopListening,
     speak,

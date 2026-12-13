@@ -44,6 +44,7 @@ export default function Tour({ onExit }: { onExit: () => void }) {
 
   const exit = useCallback(() => {
     window.speechSynthesis?.cancel();
+    void import("@/lib/grid/pointer").then((m) => m.hidePointer());
     window.dispatchEvent(
       new CustomEvent<TourStepDetail>(TOUR_STEP_EVENT, {
         detail: { index: -1, total: TOUR.length, sectionId: null },
@@ -73,6 +74,7 @@ export default function Tour({ onExit }: { onExit: () => void }) {
       ? section
       : section.querySelector<HTMLElement>(stop.highlight);
     target?.setAttribute("data-tour-hit", "");
+    if (target) void import("@/lib/grid/pointer").then((m) => m.pointAt(target, { hold: true }));
     window.dispatchEvent(
       new CustomEvent<TourStepDetail>(TOUR_STEP_EVENT, {
         detail: { index: i, total: TOUR.length, sectionId: stop.sectionId },
@@ -123,7 +125,33 @@ export default function Tour({ onExit }: { onExit: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [exit, go, i]);
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(
+    () => () => {
+      window.speechSynthesis?.cancel();
+      void import("@/lib/grid/pointer").then((m) => m.hidePointer());
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (finished) void import("@/lib/grid/pointer").then((m) => m.hidePointer());
+  }, [finished]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const interrupt = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest("[data-testid='tour']")) return;
+      setPlaying(false);
+    };
+    window.addEventListener("wheel", interrupt, { passive: true });
+    window.addEventListener("touchmove", interrupt, { passive: true });
+    window.addEventListener("pointerdown", interrupt);
+    return () => {
+      window.removeEventListener("wheel", interrupt);
+      window.removeEventListener("touchmove", interrupt);
+      window.removeEventListener("pointerdown", interrupt);
+    };
+  }, [playing]);
 
   // while the tour is up the Omnibar steps aside (they would sit on top of each other)
   useEffect(() => {

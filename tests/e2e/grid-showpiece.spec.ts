@@ -52,10 +52,10 @@ test.describe("Meet GRID @desktop", () => {
     await expect(strip.locator("[data-step]")).toHaveCount(5);
     await expect(strip.locator('[data-state="idle"]')).toHaveCount(5);
 
-    await section.getByRole("link", { name: /^Shows projects/ }).click();
+    await section.getByRole("link", { name: /^Proves skills/ }).click();
     const log = section.getByRole("log", { name: /Conversation/ });
-    await expect(log.getByText("Show me Talnio")).toBeVisible();
-    await expect(log.locator('[data-grid-card="project"]')).toBeVisible();
+    await expect(log.getByText("Where did he use Java?")).toBeVisible();
+    await expect(log.locator('[data-grid-card="skill"]')).toBeVisible();
     // no panel opened: the run happened here
     await expect(page.getByRole("dialog", { name: /GRID/ })).toHaveCount(0);
 
@@ -80,6 +80,17 @@ test.describe("Meet GRID @desktop", () => {
         return box.y + box.height;
       })
       .toBeLessThanOrEqual(900);
+  });
+
+  test("the project tile draws the card, then opens the project on the Work stage", async ({ page }) => {
+    const section = await openMeet(page);
+    await section.getByRole("link", { name: /^Shows projects/ }).click();
+    await expect(
+      section.getByRole("log", { name: /Conversation/ }).locator('[data-grid-card="project"]'),
+    ).toHaveCount(1);
+    await expect(page.locator('[data-scene][data-project="talnio"]')).toHaveAttribute("data-active", "", {
+      timeout: 8_000,
+    });
   });
 
   test("each router tile gets its card: architecture, skill evidence, job match, résumé, message", async ({
@@ -161,10 +172,22 @@ test.describe("Meet GRID @phone", () => {
     await gotoHydrated(page, "/");
     const section = page.locator("#ask");
     await section.scrollIntoViewIfNeeded();
-    await section.getByRole("link", { name: /^Shows projects/ }).click();
+    await section.getByRole("link", { name: /^Proves skills/ }).click();
     const dialog = page.getByRole("dialog", { name: /GRID/ });
-    await expect(dialog.locator('[data-grid-card="project"]')).toBeVisible();
+    await expect(dialog.getByRole("log").getByText("Where did he use Java?")).toBeVisible();
     await expect(dialog.locator("[data-grid-handle]")).toBeVisible();
+  });
+
+  test("the project tile steps the sheet aside and opens the project on the Work stage", async ({ page }) => {
+    await mockStatus(page);
+    await gotoHydrated(page, "/");
+    const section = page.locator("#ask");
+    await section.scrollIntoViewIfNeeded();
+    await section.getByRole("link", { name: /^Shows projects/ }).click();
+    await expect(page.getByRole("dialog", { name: /GRID/ })).toHaveCount(0, { timeout: 8_000 });
+    await expect(page.locator('[data-scene][data-project="talnio"]')).toHaveAttribute("data-active", "", {
+      timeout: 8_000,
+    });
   });
 });
 

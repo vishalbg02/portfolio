@@ -184,9 +184,9 @@ test.describe("GRID: rendering model output safely (mocked stream)", () => {
     await box.fill("Tell me about Talnio");
     await box.press("Enter");
     await expect(log.locator("strong", { hasText: "Talnio" })).toBeVisible();
-    // a model that writes 【2】 (some do) still gets a working citation
-    await expect(log.getByRole("link", { name: "Source 2: Talnio" })).toHaveAttribute("href", "/work/talnio");
-    await expect(log.getByRole("link", { name: "Source 1: Skills" })).toHaveAttribute("href", "/#stack");
+    // a model that writes 【2】 (some do) still gets a working citation, numbered in reading order
+    await expect(log.getByRole("link", { name: "Source 1: Talnio" })).toHaveAttribute("href", "/work/talnio");
+    await expect(log.getByRole("link", { name: "Source 2: Skills" })).toHaveAttribute("href", "/#stack");
     await expect(log.getByRole("listitem")).toHaveCount(2);
     // nothing hostile survives
     await expect(log.locator("a[href*='evil']")).toHaveCount(0);

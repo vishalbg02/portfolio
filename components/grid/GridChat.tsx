@@ -1,9 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { LANGS, LANG_LABEL, type Lang } from "@/lib/ai/lang";
-import { MODE_LABEL, MODE_SUGGESTIONS, BRIEF_PROMPT, availableModes } from "@/lib/ai/modes";
+import {
+  MODE_KIT,
+  MODE_LABEL,
+  MODE_SUGGESTIONS,
+  BRIEF_PROMPT,
+  availableModes,
+  type KitItem,
+} from "@/lib/ai/modes";
 import type { ChatMode } from "@/lib/ai/protocol";
 import { inputLimit } from "@/lib/ai/agent/jd";
 import { TOOL_DONE, TOOL_WORKING } from "@/lib/grid/demo";
@@ -13,13 +20,26 @@ import { useGridStore } from "@/lib/grid/use-store";
 import { copyText } from "@/lib/clipboard";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils/cn";
-import { AnswerText } from "./AnswerText";
+import { CitedAnswer } from "./Citations";
+import { Trace } from "./Trace";
+import { ModeKit } from "./ModeKit";
 import { PartView } from "./cards/PartView";
 import { GridFace, type FaceState } from "./GridFace";
-import { SourcesRow } from "./SourcesRow";
 import { usePresence } from "@/lib/live/use-presence";
 import { useVoice } from "./voice/useVoice";
+import { Waveform } from "./voice/Waveform";
 import { emitFace } from "@/lib/grid/stages";
+import { MOMENT_MS, momentFor, unanswered } from "@/lib/grid/moment";
+import { slashMatches } from "@/lib/grid/slash";
+import { NEARBY, sectionInView } from "@/lib/grid/nearby";
+import {
+  chooseInsights,
+  insightFor,
+  insightsOn,
+  localStore,
+  sendInsight,
+  subscribeInsights,
+} from "@/lib/grid/insight-shared";
 
 /** What a screen reader hears when GRID's state changes (politely, once per change). */
 const FACE_SAY: Record<FaceState, string> = {
@@ -28,6 +48,8 @@ const FACE_SAY: Record<FaceState, string> = {
   thinking: "GRID is thinking…",
   acting: "GRID is using a tool…",
   speaking: "GRID is answering…",
+  found: "",
+  missed: "",
 };
 
 const MODE_NOTE: Partial<Record<ChatMode, string>> = {
@@ -46,9 +68,11 @@ export function faceFor(
   last: Msg | undefined,
   typing: boolean,
   voice: { listening?: boolean; speaking?: boolean } = {},
+  moment: "found" | "missed" | null = null,
 ): FaceState {
   if (voice.listening) return "listening";
   if (voice.speaking) return "speaking";
+  if (!busy && moment) return moment;
   if (busy) {
     if (last?.tools.some((t) => t.state === "running")) return "acting";
     return last?.text ? "speaking" : "thinking";
@@ -132,10 +156,35 @@ export function GridChat({
     void gridStore.send(q);
     field.current?.focus();
   };
-  const submit = () => {
-    if (!input.trim() || tooLong || busy) return;
-    const q = input;
+  const [slashAt, setSlashAt] = useState(0);
+  const [kitAt, setKitAt] = useState<number | null>(null);
+  const [near] = useState(() =>
+    variant === "sheet" && typeof window !== "undefined" ? sectionInView(document, window.innerHeight) : null,
+  );
+  const nearAsk = near ? NEARBY[near] : null;
+  const showNear =
+    Boolean(nearAsk) && !busy && !messages.some((m) => m.role === "user" && m.text === nearAsk);
+  const [jdHint, setJdHint] = useState(false);
+  const pick = (item: KitItem) => {
+    setKitAt(null);
+    if (item.ask) return ask(item.ask);
+    if (item.action === "tour") return void import("@/lib/tour/events").then((m) => m.startTour());
+    setJdHint(true);
+    field.current?.focus();
+  };
+  const commands = slashMatches(input);
+  const slashIndex = Math.min(slashAt, Math.max(0, commands.length - 1));
+  const submit = (picked?: string) => {
+    const q = picked ?? input;
+    if (!q.trim() || tooLong || busy) return;
     setInput("");
+    setSlashAt(0);
+    setJdHint(false);
+    if (q.trim().toLowerCase() === "/clear") {
+      gridStore.reset();
+      field.current?.focus();
+      return;
+    }
     ask(q);
   };
 
@@ -159,20 +208,45 @@ export function GridChat({
   );
   const voice = useVoice(lang, onTranscript);
   const wasBusy = useRef(false);
+  const share = useSyncExternalStore(
+    subscribeInsights,
+    () => insightsOn(localStore()),
+    () => false,
+  );
   const { speak, speakOn } = voice;
+  const [moment, setMoment] = useState<"found" | "missed" | null>(null);
   useEffect(() => {
     // Read an answer aloud the moment it finishes, only if the speaker is on. Turning the speaker on does not read the
     // previous answer: it only affects the next one.
     const finished = wasBusy.current && !busy;
     wasBusy.current = busy;
-    if (!finished || !speakOn || !last || last.role !== "assistant" || !last.text || last.error) return;
-    speak(last.text);
-  }, [busy, last, speak, speakOn]);
+    if (!finished || !last || last.role !== "assistant") return;
+    const next = momentFor(last);
+    const asked = messages.at(-2);
+    if (share && asked?.role === "user") {
+      const payload = insightFor(
+        asked.text,
+        { ...last, parts: last.parts.map((p) => p.part as { kind: string; slug?: string }) },
+        !unanswered(last),
+      );
+      if (payload) sendInsight(payload);
+    }
+    const show = window.setTimeout(() => setMoment(next), 0);
+    const clear = window.setTimeout(() => setMoment(null), MOMENT_MS);
+    if (speakOn && last.text && !last.error) speak(last.text);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(clear);
+    };
+  }, [busy, last, speak, speakOn, share, messages]);
 
-  const face = faceFor(busy, last, focused && input.length > 0, {
-    listening: voice.listening,
-    speaking: voice.speaking,
-  });
+  const face = faceFor(
+    busy,
+    last,
+    focused && input.length > 0,
+    { listening: voice.listening, speaking: voice.speaking },
+    moment,
+  );
   // every GRID face on the page (Omnibar, puck, dock, the Meet GRID stage) mirrors this one
   useEffect(() => emitFace(face), [face]);
   const small =
@@ -182,7 +256,7 @@ export function GridChat({
     <div
       className={cn(
         "flex flex-col",
-        variant === "sheet" ? "h-full" : "rounded-card border border-border bg-surface",
+        variant === "sheet" ? "min-h-0 flex-1" : "rounded-card border border-border bg-surface",
       )}
     >
       <div className="relative flex items-center gap-3 border-b border-border px-4 py-3">
@@ -206,6 +280,9 @@ export function GridChat({
             {ai === null ? "checking…" : ai ? "online" : "offline mode"}
           </p>
         </div>
+        {voice.speaking || voice.listening ? (
+          <Waveform beat={voice.beat} label={voice.speaking ? "GRID is speaking" : "Listening"} />
+        ) : null}
         {voice.support.speak ? (
           <button
             type="button"
@@ -214,7 +291,7 @@ export function GridChat({
             title={voice.speakOn ? "Spoken replies on: press to mute" : "Speak replies aloud"}
             onClick={voice.toggleSpeak}
             className={cn(
-              "inline-flex size-8 items-center justify-center rounded-sm border text-muted transition-colors hover:border-border-2 hover:text-text pointer-coarse:size-11",
+              "inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-sm border px-2 font-mono text-[11px] text-muted transition-colors hover:border-border-2 hover:text-text pointer-coarse:h-11 pointer-coarse:min-w-11",
               voice.speakOn ? "border-accent text-accent" : "border-border",
             )}
           >
@@ -226,6 +303,9 @@ export function GridChat({
                 <path d="M10 5l3 4M13 5l-3 4" stroke="currentColor" strokeWidth="1.3" />
               )}
             </svg>
+            <span aria-hidden="true" className="max-sm:hidden">
+              {voice.speakOn ? "Voice on" : "Voice off"}
+            </span>
           </button>
         ) : null}
         {controls}
@@ -271,7 +351,10 @@ export function GridChat({
               key={m}
               type="button"
               aria-pressed={mode === m}
-              onClick={() => gridStore.setMode(m)}
+              onClick={() => {
+                gridStore.setMode(m);
+                setKitAt(empty || m === "default" ? null : messages.length);
+              }}
               className={cn(
                 "inline-flex min-h-7 shrink-0 items-center rounded-pill px-3 font-mono text-xs whitespace-nowrap transition-colors pointer-coarse:min-h-11",
                 mode === m ? "bg-surface-2 text-text" : "text-muted hover:text-text",
@@ -309,11 +392,12 @@ export function GridChat({
                 from this site, with sources), or ask me to show you something: a project, an architecture
                 diagram, where he used a skill. Paste a job description and I&apos;ll match it.
               </p>
+              <ModeKit mode={mode} onPick={pick} disabled={busy} />
               <ul
                 className={cn(inline ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2")}
                 aria-label="Suggested questions"
               >
-                {MODE_SUGGESTIONS[mode].map((s) => (
+                {(MODE_KIT[mode] ? [] : MODE_SUGGESTIONS[mode]).map((s) => (
                   <li key={s}>
                     <button
                       type="button"
@@ -352,6 +436,7 @@ export function GridChat({
                   className="mt-0.5 max-sm:hidden"
                 />
                 <div className="min-w-0 flex-1 space-y-3">
+                  {m.trace ? <Trace trace={m.trace} /> : null}
                   {m.tools.map((t) =>
                     t.state === "running" ? (
                       <p key={t.id} role="status" className="font-mono text-xs text-muted">
@@ -370,24 +455,30 @@ export function GridChat({
                       </p>
                     ) : null,
                   )}
-                  {m.parts.map((p) => (
-                    <PartView
-                      key={p.id}
-                      part={p.part}
-                      done={p.done}
-                      onResolve={(d) => gridStore.resolvePart(m.id, p.id, d)}
-                      onAsk={busy ? undefined : ask}
-                    />
+                  {m.parts.map((p, j) => (
+                    <div key={p.id} className="grid-card-in" style={{ ["--i" as string]: j }}>
+                      <PartView
+                        part={p.part}
+                        done={p.done}
+                        onResolve={(d) => gridStore.resolvePart(m.id, p.id, d)}
+                        onAsk={busy ? undefined : ask}
+                      />
+                    </div>
                   ))}
                   {m.pending &&
                   !m.text &&
                   m.tools.every((t) => t.state !== "running") &&
                   m.parts.length === 0 ? (
-                    <p className="font-mono text-sm text-muted" role="status">
+                    <p className={m.trace ? "sr-only" : "font-mono text-sm text-muted"} role="status">
                       Thinking<span className="animate-blink">…</span>
                     </p>
                   ) : m.text ? (
-                    <AnswerText text={m.text} sources={m.sources} streaming={Boolean(m.pending)} />
+                    <CitedAnswer
+                      text={m.text}
+                      sources={m.sources}
+                      streaming={Boolean(m.pending)}
+                      onJump={onJump}
+                    />
                   ) : null}
                   {m.mode && MODE_NOTE[m.mode] ? (
                     <p className="font-mono text-[11px] text-muted">{MODE_NOTE[m.mode]}</p>
@@ -397,7 +488,6 @@ export function GridChat({
                       {m.error}
                     </p>
                   ) : null}
-                  <SourcesRow text={m.text} sources={m.sources} onJump={onJump} />
                   {m.text && !m.pending && !m.error ? (
                     <button
                       type="button"
@@ -416,6 +506,21 @@ export function GridChat({
                       Copy answer
                     </button>
                   ) : null}
+                  {i === messages.length - 1 && !busy && !m.error && unanswered(m) && messages[i - 1] ? (
+                    <div
+                      data-grid-card="unknown"
+                      className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-bg px-3.5 py-3"
+                    >
+                      <p className="text-sm text-text">I don&apos;t know that one. Want to ask Vishal?</p>
+                      <button
+                        type="button"
+                        onClick={() => ask(`Send Vishal this question: ${messages[i - 1]!.text}`)}
+                        className={chip}
+                      >
+                        Ask Vishal this
+                      </button>
+                    </div>
+                  ) : null}
                   {i === messages.length - 1 && !busy && m.followups.length > 0 ? (
                     <ul className="flex flex-wrap gap-2 pt-1" aria-label="Suggested follow-ups">
                       {m.followups.map((f) => (
@@ -431,11 +536,27 @@ export function GridChat({
               </div>
             );
           })}
+          {!empty && kitAt === messages.length && !busy ? <ModeKit mode={mode} onPick={pick} /> : null}
         </div>
       </div>
 
+      {showNear ? (
+        <p
+          data-nearby={near}
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border px-4 pt-2.5 text-xs text-muted"
+        >
+          <span>While you&apos;re here:</span>
+          <button
+            type="button"
+            onClick={() => ask(nearAsk!)}
+            className="min-h-6 text-left text-link underline-offset-4 hover:underline"
+          >
+            {nearAsk}
+          </button>
+        </p>
+      ) : null}
       <form
-        className="border-t border-border p-3"
+        className={cn("relative p-3", !showNear && "border-t border-border")}
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -444,6 +565,36 @@ export function GridChat({
         <label htmlFor={`${uid}-in`} className="sr-only">
           Ask GRID
         </label>
+        {commands.length ? (
+          <ul
+            id={`${uid}-slash`}
+            role="listbox"
+            aria-label="Commands"
+            data-slash-menu=""
+            className="demo-in absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-card border border-border bg-surface py-1"
+          >
+            {commands.map((c, i) => (
+              <li
+                key={c.name}
+                id={`${uid}-slash-${i}`}
+                role="option"
+                aria-selected={i === slashIndex}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  submit(c.name);
+                }}
+                onPointerEnter={() => setSlashAt(i)}
+                className={cn(
+                  "flex min-h-10 cursor-pointer items-baseline gap-3 px-3 py-2 text-sm",
+                  i === slashIndex ? "bg-surface-2 text-text" : "text-muted",
+                )}
+              >
+                <span className="font-mono text-accent">{c.name}</span>
+                <span>{c.hint}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="flex items-end gap-2 rounded-card border border-border bg-bg p-2 transition-colors focus-within:border-accent hover:border-border-2 focus-within:hover:border-accent">
           <textarea
             id={`${uid}-in`}
@@ -451,15 +602,32 @@ export function GridChat({
             value={input}
             rows={2}
             maxLength={LIMITS_HARD}
-            placeholder="Ask about his work, or paste a job description…"
+            placeholder={
+              jdHint ? "Paste the job description here…" : "Ask about his work, or paste a job description…"
+            }
             aria-describedby={`${uid}-hint`}
+            role={commands.length ? "combobox" : undefined}
+            aria-expanded={commands.length ? true : undefined}
+            aria-controls={commands.length ? `${uid}-slash` : undefined}
+            aria-activedescendant={commands.length ? `${uid}-slash-${slashIndex}` : undefined}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
+              if (commands.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                e.preventDefault();
+                const step = e.key === "ArrowDown" ? 1 : -1;
+                setSlashAt((slashIndex + step + commands.length) % commands.length);
+                return;
+              }
+              if (commands.length && e.key === "Tab" && !e.shiftKey) {
+                e.preventDefault();
+                setInput(commands[slashIndex]!.name);
+                return;
+              }
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                submit();
+                submit(commands.length ? commands[slashIndex]!.name : undefined);
               }
             }}
             className="min-h-11 flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-text placeholder:text-muted focus:outline-none"
@@ -568,6 +736,37 @@ export function GridChat({
             ) : null}
           </span>
         </div>
+        <p className="mt-1.5 flex items-center gap-x-3 text-[11px] whitespace-nowrap text-muted">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={share}
+            data-insights={share ? "on" : "off"}
+            onClick={() => chooseInsights(!share)}
+            className="inline-flex min-h-6 items-center gap-1.5 text-left hover:text-text pointer-coarse:min-h-11"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "inline-grid size-3.5 shrink-0 place-items-center rounded-[3px] border",
+                share ? "border-accent bg-accent text-bg" : "border-border-2",
+              )}
+            >
+              {share ? (
+                <svg width="9" height="9" viewBox="0 0 10 10">
+                  <path d="M1.5 5.2 4 7.6 8.5 2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                </svg>
+              ) : null}
+            </span>
+            Share my questions anonymously
+          </button>
+          <a
+            href="/privacy#grid-insights"
+            className="inline-flex min-h-6 items-center text-link underline underline-offset-2 pointer-coarse:min-h-11"
+          >
+            What is kept
+          </a>
+        </p>
       </form>
     </div>
   );

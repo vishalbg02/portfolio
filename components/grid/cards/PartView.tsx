@@ -448,7 +448,7 @@ function DiagramLoader({ slug }: { slug: string }) {
     };
   }, [slug]);
   return graph ? (
-    <ArchitectureDiagram graph={graph} />
+    <ArchitectureDiagram graph={graph} build />
   ) : (
     <div
       className="h-48 animate-pulse rounded-card bg-surface-2"

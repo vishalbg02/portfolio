@@ -407,6 +407,84 @@ Gradient guard passes (only the three functional masks). The new pieces use exis
 the city. The Experience marker is a neutral ring with no shadow; the tooltips are flat with a 1 px border. No glow,
 neon, gradient or coloured shadow was added.
 
+## Phase 4: GRID
+
+GRID keeps what it already did well: answers grounded in the site's own content with sources, a refusal when the
+match is too weak, a full offline mode, nothing sent without the visitor pressing Send, three languages, personas,
+voice input and export. The details are in `docs/GRID-AGENT.md`.
+
+### What changed
+
+- **It shows its work.** Every answer keeps a short trace of the real pipeline ("Matched a request, no model needed",
+  or searching → found N passages → kept the best N → answered), driven by the same stage events as the "How GRID
+  works" strip. A refusal reads "Nothing close enough".
+- **Citations you can check.** `[n]` numbers follow the order they appear in the answer and match the chips below.
+  Hovering a number or chip lights both and shows the quoted passage; a click jumps to the source and flashes it. The
+  cursor says "Jump to source".
+- **It decides.** "What's his best backend work?" gets one pick, one reason with a citation, and a runner-up, with
+  no hedging opener. Answers no longer end with a question; the follow-up chips do that job.
+- **Visual answers.** Project cards and their stack chips animate in; the architecture diagram draws itself node by
+  node and edge by edge; a pasted job description becomes a fit report (requirement | evidence, Matched / Partial /
+  Missing with an icon and a word) that downloads as a PDF graded again on the server.
+- **Personas with kits.** Recruiter: 30-second summary, availability, fit report, tailored résumé (now with a
+  before/after view of what moved). Engineer: the architecture, the key decisions, the résumé PDF bug, where to read
+  his code. Tour: GRID drives the page.
+- **Page actions with GRID's own pointer.** "Show me Talnio" opens Talnio on the Work stage; "take me to experience"
+  scrolls there. A labelled "GRID" pointer glides to the target once it has stopped moving, pulses twice and fades.
+  The tour uses it at every stop, and the visitor can interrupt the tour at any time with a scroll, a touch or a click.
+- **Personality.** Face states for idle, thinking, found and couldn't find. "I don't know that one. Want to ask
+  Vishal?" with a button that drafts the message for review. Slash commands: `/hire`, `/brief`, `/coffee`,
+  `/roast-my-resume`, `/tour`, `/clear`, with a menu when you type `/`.
+- **Tools.** A booking preview (who, how long, where, your time zone, nothing booked until you pick a time); "leave
+  a message" keeps its preview and explicit Send.
+- **Voice.** Spoken replies stay off until the labelled "Voice" toggle is turned on; a small waveform moves while GRID
+  listens or speaks.
+- **Orb and palette.** The launcher is a round orb with a slow opacity and scale pulse (no glow), and on a desktop the
+  panel grows out of it. The `/` palette blurs the page behind it (a plain dim on touch screens and under reduced
+  transparency) and gains "Play the X walkthrough" for every project with a stage scene.
+- **While you're here.** The panel suggests one question about the section in view.
+- **Ask GRID about this.** Selecting text with the mouse puts the chip next to the pointer.
+- **Opt-in question insights.** A switch under the input, off by default: "Share my questions anonymously". Only the
+  scrubbed question, whether it was answered and project names are counted, with nothing that identifies the visitor,
+  for 90 days. Job descriptions, messages and résumés are never shared. The Privacy page has a new section on it, and
+  `/grid-insights` (not indexed) shows the counts to whoever has `GRID_INSIGHTS_TOKEN`.
+- **Fixed:** on phones the full-screen sheet was 20 px taller than the screen (the drag handle sat above a chat that
+  was 100 % of the sheet), which hid the bottom of the footer. Live chat had the same fault.
+
+### What you need to set
+
+- `GRID_INSIGHTS_TOKEN` in Vercel (any long random string) if you want the insights dashboard. Without it the page
+  says insights are not switched on and the record endpoint stores nothing unless Upstash is set.
+
+### Verification
+
+- Unit tests (new): decisive picks and runner-up, citation order and excerpts, the trace (including a refusal),
+  closing-question trimming, slash commands, face moments, page actions, the pointer's aim, persona kits answerable
+  from the site, the section suggestions, the selection chip's position, the fit report (labels, counts, server
+  grading, PDF headers, 400 and 403 cases, a request cannot forge grades), the résumé diff, the insights (off by
+  default, what is never shared, scrubbing, counting, the dashboard key and its 404 without one). Existing tests for
+  the retrieval ranking, the 0.4 refusal threshold, citation numbering and confirm-before-send still pass.
+- E2E (new, `tests/e2e/grid-phase4.spec.ts`): the trace and a pick, citations hover and passage, the slash menu, the
+  "don't know" card never sending without Send, the recruiter kit, the fit report and its PDF, the pointer landing
+  on its target, insights off by default and sending nothing until turned on, the voice toggle, the palette
+  walkthrough and blur, the phone sheet's footer on screen; and the selection chip next to the cursor.
+- Full e2e suite (under `taskpolicy -b`): 633 of 645 passed. Of the 12 misses, three were real and are fixed:
+  two older GRID tests expected the old citation numbers and the "Thinking…" line (which is now kept as a hidden
+  status for screen readers while the trace shows), and the selection chip did not move to the pointer when a drag
+  paused before release. Two Products tests passed on a rerun. The other seven are the intro timing tests; at normal
+  priority 25 of 27 pass, and the two skip tests take 187 to 256 ms against the local 180 ms bound (CI allows 300).
+  The Phase 3 commit, built and timed the same way, gives 188 to 250 ms, so this is the machine running warm, not
+  this phase. The GRID, AI, showpiece, match, palette and products specs were rerun after the fixes: all pass.
+- Bundle: home initial JS 167.8 KB (was 167.2, budget 170). Lint, typecheck, 1,205 unit tests, the static and
+  embeddings checks and the production build all pass.
+
+### Colour audit (start and end of the phase)
+
+Gradient guard passes (only the three functional masks). Everything new uses the existing tokens: the accent for
+the active citation, Matched rows and the GRID pointer's ring; neutral borders and muted text for Partial; the
+existing danger red (5.3:1 on night, 6.2:1 on paper) for Missing, always with an icon and a word. The orb's pulse is
+opacity and scale only. No glow, neon, gradient or coloured shadow was added.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.

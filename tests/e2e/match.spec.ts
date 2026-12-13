@@ -60,19 +60,16 @@ test.describe("job-description matcher on /resume", () => {
 
     const row = (name: string) =>
       result.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
-    await expect(row("Java").getByText("Strong match", { exact: true })).toBeVisible();
-    await expect(row("Spring Boot").getByText("Strong match", { exact: true })).toBeVisible();
-    await expect(row("React").getByText("Strong match", { exact: true })).toBeVisible();
-    await expect(row("Docker").getByText("Gap", { exact: true })).toBeVisible();
-    await expect(row("Kubernetes").getByText("Gap", { exact: true })).toBeVisible();
-    await expect(row("Docker").getByText(/shown as a gap/)).toBeVisible();
-    // ~16 months of work (internships + freelance, overlaps counted once): under 2 years, so a Gap
-    await expect(row("2+ years of experience").getByText("Gap", { exact: true })).toBeVisible();
+    await expect(row("Java").getByText("Matched", { exact: true })).toBeVisible();
+    await expect(row("Spring Boot").getByText("Matched", { exact: true })).toBeVisible();
+    await expect(row("React").getByText("Matched", { exact: true })).toBeVisible();
+    await expect(row("Docker").getByText("Missing", { exact: true })).toBeVisible();
+    await expect(row("Kubernetes").getByText("Missing", { exact: true })).toBeVisible();
+    await expect(row("Docker").getByText(/shown as missing/)).toBeVisible();
+    // ~16 months of work (internships + freelance, overlaps counted once): under 2 years, so Missing
+    await expect(row("2+ years of experience").getByText("Missing", { exact: true })).toBeVisible();
     await expect(result.getByText(/Not covered: .*Docker.*Kubernetes/)).toBeVisible();
 
-    await row("Java")
-      .getByText(/Evidence \(/)
-      .click();
     const link = row("Java").getByRole("link").first();
     await expect(link).toHaveAttribute("href", /^\/(#experience|work\/|#stack)/);
   });
@@ -84,8 +81,8 @@ test.describe("job-description matcher on /resume", () => {
     );
     await run.click();
     const result = tool.getByRole("region", { name: "Match result" });
-    await expect(result.getByText("0 strong")).toBeVisible();
-    await expect(result.getByText("Strong match", { exact: true })).toHaveCount(0);
+    await expect(result.getByText("0 matched")).toBeVisible();
+    await expect(result.getByText("Matched", { exact: true })).toHaveCount(0);
   });
 
   test("Copy as Markdown puts a full report on the clipboard", async ({ page }) => {
@@ -96,8 +93,8 @@ test.describe("job-description matcher on /resume", () => {
     await expect(page.getByText("Markdown copied")).toBeVisible();
     const md = await page.evaluate(() => navigator.clipboard.readText());
     expect(md).toContain("# Job description match — Vishal B G");
-    expect(md).toContain("## Java — ✅ Strong");
-    expect(md).toContain("## Kubernetes — ⚪ Gap");
+    expect(md).toContain("## Java — [x] Matched");
+    expect(md).toContain("## Kubernetes — [ ] Missing");
     expect(md).toMatch(/\]\(http:\/\/localhost:\d+\/(#experience|work\/)/);
   });
 
@@ -122,7 +119,7 @@ test.describe("job-description matcher on /resume", () => {
     const result = tool.getByRole("region", { name: "Match result" });
     await expect(result).toBeVisible();
     await result
-      .getByText(/Evidence \(/)
+      .getByText(/More evidence \(/)
       .first()
       .click();
     await settleAnimations(page);
