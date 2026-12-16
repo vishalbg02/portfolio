@@ -29,7 +29,7 @@ html[data-theme="day"] .backdrop::before,
 html[data-theme="day"] .backdrop::after {
   filter: invert(1);
 }
-:root {
+.backdrop {
   --light-mask: radial-gradient(260px circle at var(--mx) var(--my), #000, transparent 70%);
 }
 .portrait-photo {
@@ -292,7 +292,7 @@ html[data-theme="day"] [data-edge]::after {
 }
 @keyframes skel-pulse {
   50% {
-    background-color: var(--surface-3);
+    opacity: 0.55;
   }
 }
 

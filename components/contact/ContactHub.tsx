@@ -119,12 +119,12 @@ export function ContactHub({
         )}
       </div>
       <section aria-labelledby={`${idPrefix}-other`}>
-        <h3
+        <h2
           id={`${idPrefix}-other`}
           className="mb-2 font-mono text-xs tracking-[0.12em] text-muted uppercase"
         >
           Or reach him directly
-        </h3>
+        </h2>
         <ul className="grid grid-cols-2 gap-2">
           {links.map((l) => (
             <li key={l.label}>

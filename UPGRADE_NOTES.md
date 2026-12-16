@@ -948,6 +948,71 @@ chalk neutrals, like the existing QR codes. The availability dot is the accent w
 The selected tab is marked by an accent border as well as a fill, so it is not shown by colour alone. There is no
 glow, shadow or gradient.
 
+## Final measurements
+
+### Performance found while measuring, fixed after the Phase 8 commit
+
+- **The cursor light wrote to the root element on every move.** On touch screens it also drifts by itself, so it
+  set `--mx` / `--my` on `<html>` every third frame, forever. A custom property on the root is inherited by every
+  element, so each write restyled the whole page (2,431 elements). The light's position now lives on `.backdrop`,
+  the only element that reads it. Home's style-and-layout time under Lighthouse fell from 3.1 s to 0.9 s and Speed
+  Index from 2.8 s to 2.0 s. The light looks and moves the same.
+- **Skeleton placeholders pulsed `background-color`**, which repaints on the main thread. They now pulse opacity,
+  which the compositor runs.
+- **`/contact` heading order:** the "Or reach him directly" heading was an `h3` straight after the page's `h1`; it is
+  an `h2` now. Accessibility on `/contact` went from 99 to 100.
+
+### Lighthouse, mobile (5 runs each, median performance)
+
+Measured on this Mac on 16 December, back to back. The preview deployment of this branch sits behind Vercel's login,
+so it could not be measured without creating a share link, which needs your OK. "Local" means `next start` on this
+Mac with every key blanked; it has no CDN or HTTP/2, so it reads lower than production (the Talnio case study scores
+99 on production and 91 locally with nearly the same page).
+
+| Page           | Production today (`main`) | `main`, local | This branch, local | A11y / BP / SEO (branch) |
+| -------------- | ------------------------- | ------------- | ------------------ | ------------------------ |
+| `/`            | 91                        | 94            | 89                 | 100 / 100 / 100          |
+| `/work/talnio` | 99                        | 92            | 90                 | 100 / 100 / 100          |
+| `/contact`     | (new page)                | (new page)    | 93                 | 100 / 100 / 100          |
+
+- Accessibility, Best Practices and SEO are 100 on every page measured.
+- **The home page misses 90 locally by one point** (89 in four runs of five, 93 in one). The gap from `main` is the
+  simulated LCP: 3.6 s against 3.1 s. Since Phase 1 the portrait is shown on phones and is the largest element, and
+  about 60 KB more is in flight before it (8 KB of HTML, 8 KB of CSS, the 23 KB display face, the 15 KB photo). In a
+  real Chrome load the two builds paint the same way: the first contentful paint and LCP are at 116 ms on this branch
+  and 108 ms on `main`. TBT is 4–28 ms and CLS 0.014.
+- Production should score higher than local, as Talnio shows, but that is not measured. Measure the preview or
+  production after the merge before relying on it; the `lighthouse-prod` workflow records it on every deploy.
+
+### Before and after
+
+| Measure                         | Before (`main` @ 72188dc)  | After (this branch)                              |
+| ------------------------------- | -------------------------- | ------------------------------------------------ |
+| Home initial JS (gzip)          | 164.3 KB                   | 169.9 KB (budget 170 KB)                         |
+| Intro                           | 5.6 s desktop, 4.8 s phone | 3.8 s desktop, 3.5 s phone, skippable throughout |
+| Lighthouse mobile, home (local) | 94 / 100 / 100 / 100       | 89 / 100 / 100 / 100                             |
+| CLS, home (Lighthouse, local)   | 0.002                      | 0.014                                            |
+| New runtime dependencies        |                            | `lenis` only                                     |
+
+## Not done, and why
+
+- **Lighthouse ≥ 90 on the home page is not proven.** It is 89 locally (see above) and production for this branch
+  is unmeasured, because the preview needs a Vercel login. Everything else in the performance rule holds: heavy
+  effects load lazily, nothing blocks first paint, and the home bundle stays under its 170 KB budget.
+- **Two intro timing tests miss the local 180 ms bound** on this Mac's headless Chromium (184–197 ms). The skip
+  itself is a 120 ms fade; CI allows 300 ms. Every other intro test passes.
+- **The shader playground was not built.** Live shaders are mostly gradients, glow and saturated colour, which the
+  colour direction rules out. The palette tool and the regex tester take its place.
+- **GSAP and React Three Fiber were not added.** They would cost about 40 KB and 150 KB gzip; CSS scroll timelines,
+  IntersectionObserver, `motion` and canvas 2D cover the same effects.
+- **Booking finishes on Cal.com.** The site shows live free times and deep-links the chosen slot to Cal.com's confirm
+  step. Booking inside the site would need a Cal.com API key and storing visitors' details here.
+- **No CAPTCHA on the contact form.** It has a honeypot, a minimum fill time and a rate limit. A CAPTCHA adds a
+  third-party script and friction; add one only if spam gets through.
+- **Nothing was changed on GitHub, LinkedIn or Vercel.** The GitHub suggestions are a draft in
+  `GITHUB_IMPROVEMENTS.md`, kept out of git. No repository, profile, pinned item or setting was touched.
+- **Content that needs you** is listed below. No metric, testimonial or number was invented.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.

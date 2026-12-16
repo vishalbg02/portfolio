@@ -137,9 +137,11 @@ function armLight(animate: boolean) {
   let raf = 0;
   let frame = 0;
 
+  const light = document.querySelector<HTMLElement>(".backdrop") ?? root;
+
   const paint = () => {
-    root.style.setProperty("--mx", `${x.toFixed(0)}px`);
-    root.style.setProperty("--my", `${y.toFixed(0)}px`);
+    light.style.setProperty("--mx", `${x.toFixed(0)}px`);
+    light.style.setProperty("--my", `${y.toFixed(0)}px`);
     for (const el of lit) {
       if (!el.hasAttribute("data-edge")) continue;
       const r = el.getBoundingClientRect();
