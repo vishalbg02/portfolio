@@ -93,7 +93,14 @@ export function draftMessage(kind: DraftKind, ctx: DraftContext): { subject: str
 
 export function draftPart(kind: DraftKind, ctx: DraftContext = {}): UiPart {
   const { subject, body } = draftMessage(kind, ctx);
-  return { kind: "draft", draftKind: kind, subject, body, mailto: profile.contact.email };
+  return {
+    kind: "draft",
+    draftKind: kind,
+    subject,
+    body,
+    mailto: profile.contact.email,
+    whatsapp: profile.contact.whatsapp ?? null,
+  };
 }
 
 export const isDraftKind = (v: unknown): v is DraftKind =>

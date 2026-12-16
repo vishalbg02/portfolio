@@ -199,19 +199,21 @@ test.describe("phone dock", () => {
     await desktop.close();
   });
 
-  test("Work scrolls to the work section; Contact to contact; Résumé navigates; GRID opens the chat", async ({
+  test("Work scrolls to the work section; Contact opens the panel; Résumé navigates; GRID opens the chat", async ({
     page,
   }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await dock(page).getByRole("link", { name: "Contact" }).click();
-    await expect(page).toHaveURL(/#contact$/);
-    await expect
-      .poll(() => page.evaluate(() => document.getElementById("contact")!.getBoundingClientRect().top))
-      .toBeLessThan(400);
-    await page.evaluate(() => window.scrollBy(0, -40)); // scrolling up brings the dock back
+    const panel = page.getByRole("dialog", { name: "Let's talk" });
+    await expect(panel).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await dock(page).getByRole("link", { name: "Work" }).click();
     await expect(page).toHaveURL(/#work$/);
+    await page.evaluate(() => window.scrollBy(0, -40));
+    await expect(dock(page)).toHaveAttribute("data-hidden", "false");
     await dock(page).getByRole("button", { name: "Ask GRID" }).click();
     await expect(page.getByRole("dialog", { name: /GRID/ })).toBeVisible();
     await page.keyboard.press("Escape");

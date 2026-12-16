@@ -1,4 +1,5 @@
 import { NAV_BACK, NAV_FORWARD, PageSlide } from "@/components/transitions/PageSlide";
+import { ContactNudge } from "@/components/contact/ContactNudge";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MetricList } from "@/components/work/MetricList";
@@ -168,9 +169,16 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           <AskProject slug={project.slug} name={project.name} />
         </div>
 
+        <ContactNudge
+          className="mt-16"
+          line={`Building something like ${project.name}, or want to know how it was made? I'd be glad to talk.`}
+          detail={{ topic: "hiring" }}
+          share
+        />
+
         <nav
           aria-label="More projects"
-          className="mt-20 grid gap-4 border-t border-border pt-10 sm:grid-cols-2"
+          className="mt-12 grid gap-4 border-t border-border pt-10 sm:grid-cols-2"
         >
           {[
             { dir: "Previous", p: adjacent.prev, align: "text-left" },

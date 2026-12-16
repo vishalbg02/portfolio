@@ -50,7 +50,7 @@ test.describe("GRID: inline section (offline mode: the e2e server has no API key
     const card = log.locator('[data-grid-card="contact"]');
     await expect(card).toBeVisible();
     await expect(card.getByText("vishalbg02@gmail.com")).toBeVisible();
-    await expect(log.getByRole("link", { name: /^Source 1:/ })).toHaveAttribute("href", "/#contact");
+    await expect(log.getByRole("link", { name: /^Source 1:/ })).toHaveAttribute("href", "/contact");
   });
 
   test("an open question gets an answer from the site's content, marked as offline, with a source", async ({

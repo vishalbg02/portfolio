@@ -62,7 +62,8 @@ test.describe("home rhythm @1440", () => {
     await expect(nav.getByRole("link", { name: "Experience" })).toHaveAttribute("aria-current", "location");
     await expect(nav.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current", /.+/);
     await page.locator("#contact").evaluate((e) => window.scrollTo(0, (e as HTMLElement).offsetTop + 200));
-    await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("aria-current", "location");
+    await expect(nav.getByRole("link", { name: "Experience" })).not.toHaveAttribute("aria-current", /.+/);
+    await expect(nav.getByRole("link", { name: "Let's talk" })).toHaveAttribute("href", "/contact");
   });
 
   test("axe: the whole home page, every island loaded", async ({ page }) => {

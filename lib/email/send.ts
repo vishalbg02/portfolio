@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import type { Conv } from "@/lib/live/types";
 import { threadLink, unsubscribeLink } from "@/lib/live/token";
 import { ownerEmail, replyEmail, type Submission } from "./templates";
+import { reachKind } from "@/lib/contact/rules";
 
 // Resend's shared sender works without a verified domain (mail goes to the account owner).
 // Switch to a verified domain later by setting CONTACT_FROM_EMAIL (see README).
@@ -16,7 +17,7 @@ export async function sendOwnerEmail(sub: Submission, source?: string): Promise<
   const { error } = await resend.emails.send({
     from: FROM,
     to: env.CONTACT_TO_EMAIL!,
-    replyTo: sub.email,
+    ...(reachKind(sub.email) === "email" ? { replyTo: sub.email } : {}),
     subject: mail.subject,
     html: mail.html,
     text: mail.text,

@@ -45,7 +45,7 @@ export const navLinks: ReadonlyArray<{ label: string; href: string }> = [
   ...(shipped.log ? [{ label: "Log", href: "/log" }] : []),
   ...(shipped.now ? [{ label: "Now", href: "/now" }] : []),
   ...(shipped.arcade ? [{ label: "Arcade", href: "/arcade" }] : []),
-  { label: "Contact", href: "/#contact" },
+  { label: "Let's talk", href: "/contact" },
 ];
 
 export const resumeHref = "/resume.pdf";

@@ -1,5 +1,6 @@
 import { profile } from "@/content/profile";
-import { singleLine } from "@/lib/contact/rules";
+import { reachKind, singleLine, topicOf } from "@/lib/contact/rules";
+import { replyPromise } from "@/lib/availability";
 import { site } from "@/lib/site";
 
 /**
@@ -24,7 +25,14 @@ const C = {
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-export type Submission = { name: string; email: string; org?: string | null; message: string };
+export type Submission = {
+  name: string;
+  email: string;
+  org?: string | null;
+  message: string;
+  topic?: string | null;
+  page?: string | null;
+};
 export type Email = { subject: string; html: string; text: string };
 
 export const esc = (s: string) =>
@@ -109,23 +117,39 @@ export function ownerEmail(
 ): Email {
   const name = singleLine(sub.name);
   const org = sub.org ? singleLine(sub.org) : "";
-  const subject = `Portfolio message from ${subj(name)}${org ? ` (${subj(org)})` : ""}`;
-  const reply = `mailto:${sub.email}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
+  const reach = singleLine(sub.email);
+  const isPhone = reachKind(reach) === "phone";
+  const topic = topicOf(sub.topic ?? undefined);
+  const page = sub.page ? singleLine(sub.page) : "";
+  const subject = `${topic ? `[${topic.tag}] ` : ""}Portfolio message from ${subj(name)}${org ? ` (${subj(org)})` : ""}`;
+  const digits = reach.replace(/[^\d+]/g, "");
+  const reply = isPhone ? `tel:${digits}` : `mailto:${reach}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
   const row = (k: string, v: string) =>
     `<tr><td style="padding:5px 16px 5px 0;font-family:${MONO};font-size:12px;color:${C.muted};white-space:nowrap;vertical-align:top;">${esc(k)}</td><td style="padding:5px 0;font-family:${SANS};font-size:14px;color:${C.text};">${v}</td></tr>`;
+  const reachRow = isPhone
+    ? row(
+        "Phone",
+        `<a href="tel:${esc(digits)}" style="color:${C.link};text-decoration:none;">${esc(reach)}</a>`,
+      )
+    : row(
+        "Email",
+        `<a href="mailto:${esc(reach)}" style="color:${C.link};text-decoration:none;">${esc(reach)}</a>`,
+      );
   const html = shell({
     preheader: `${name}: ${singleLine(sub.message).slice(0, 90)}`,
     title: subject,
     body: `<h1 style="margin:0 0 18px 0;font-size:22px;line-height:1.3;color:${C.text};font-family:${SANS};">New message from ${esc(firstName(name))}</h1>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
-${row("From", esc(name))}${row("Email", `<a href="mailto:${esc(sub.email)}" style="color:${C.link};text-decoration:none;">${esc(sub.email)}</a>`)}${org ? row("Role / company", esc(org)) : ""}${row("Sent", esc(istStamp(now)))}
+${row("From", esc(name))}${reachRow}${topic ? row("About", esc(topic.label)) : ""}${org ? row("Role / company", esc(org)) : ""}${page ? row("Page", esc(page)) : ""}${row("Sent", esc(istStamp(now)))}
 </table>
 ${label("Message")}
 ${quote(sub.message)}
-<p style="margin:24px 0 0 0;">${button(reply, `Reply to ${firstName(name)}`, true)}${button(site.url, "Open the portfolio", false)}</p>`,
-    footer: `Sent from ${esc(source)} at ${esc(site.url.replace(/^https?:\/\//, ""))}. Replying to this email goes straight to ${esc(name)}.`,
+<p style="margin:24px 0 0 0;">${button(reply, isPhone ? `Call ${firstName(name)}` : `Reply to ${firstName(name)}`, true)}${button(site.url, "Open the portfolio", false)}</p>`,
+    footer: isPhone
+      ? `Sent from ${esc(source)} at ${esc(site.url.replace(/^https?:\/\//, ""))}. ${esc(name)} left a phone number, not an email, so replying to this email will not reach them.`
+      : `Sent from ${esc(source)} at ${esc(site.url.replace(/^https?:\/\//, ""))}. Replying to this email goes straight to ${esc(name)}.`,
   });
-  const text = `New message from ${name}\n\nFrom: ${name}\nEmail: ${sub.email}${org ? `\nRole / company: ${org}` : ""}\nSent: ${istStamp(now)}\n\n${sub.message}\n\n—\nReply to this email to answer ${firstName(name)} directly.\nSent from ${source} at ${site.url}`;
+  const text = `New message from ${name}\n\nFrom: ${name}\n${isPhone ? "Phone" : "Email"}: ${reach}${topic ? `\nAbout: ${topic.label}` : ""}${org ? `\nRole / company: ${org}` : ""}${page ? `\nPage: ${page}` : ""}\nSent: ${istStamp(now)}\n\n${sub.message}\n\n—\n${isPhone ? `They left a phone number: call or WhatsApp ${reach}.` : `Reply to this email to answer ${firstName(name)} directly.`}\nSent from ${source} at ${site.url}`;
   return { subject, html, text };
 }
 
@@ -139,14 +163,14 @@ export function visitorEmail(sub: Submission): Email {
     preheader: `Thanks for reaching out, ${first}. I'll reply from ${contact.email}.`,
     title: subject,
     body: `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${C.text};font-family:${SANS};">Got your message, ${esc(first)}.</h1>
-<p style="margin:0 0 20px 0;font-size:15px;line-height:1.65;color:${C.muted};font-family:${SANS};">Thanks for reaching out. It landed in my inbox and I'll reply from ${esc(contact.email)}, usually within a few hours (Bengaluru, IST).</p>
+<p style="margin:0 0 20px 0;font-size:15px;line-height:1.65;color:${C.muted};font-family:${SANS};">Thanks for reaching out. It landed in my inbox and I'll reply from ${esc(contact.email)}, ${esc(replyPromise())} (Bengaluru, IST).</p>
 ${label("What you sent")}
 ${quote(sub.message)}
 <p style="margin:22px 0 6px 0;font-family:${MONO};font-size:12px;line-height:1.6;color:${C.muted};"><span style="color:${C.accent};">●</span> ${esc(reach)}</p>
 <p style="margin:18px 0 0 0;">${button(`${site.url}/resume.pdf`, "Résumé (PDF)", true)}${button(contact.github, "GitHub", false)}${button(contact.linkedin, "LinkedIn", false)}</p>`,
     footer: `You're getting this once because you used the contact form at ${esc(site.url.replace(/^https?:\/\//, ""))}. No newsletter, no tracking, nothing else will follow.`,
   });
-  const text = `Got your message, ${first}.\n\nThanks for reaching out. It landed in my inbox and I'll reply from ${contact.email}, usually within a few hours (Bengaluru, IST).\n\nWhat you sent:\n${sub.message}\n\n${reach}\nRésumé: ${site.url}/resume.pdf\nGitHub: ${contact.github}\nLinkedIn: ${contact.linkedin}\n\nYou're getting this once because you used the contact form at ${site.url}. No newsletter, no tracking.`;
+  const text = `Got your message, ${first}.\n\nThanks for reaching out. It landed in my inbox and I'll reply from ${contact.email}, ${replyPromise()} (Bengaluru, IST).\n\nWhat you sent:\n${sub.message}\n\n${reach}\nRésumé: ${site.url}/resume.pdf\nGitHub: ${contact.github}\nLinkedIn: ${contact.linkedin}\n\nYou're getting this once because you used the contact form at ${site.url}. No newsletter, no tracking.`;
   return { subject, html, text };
 }
 

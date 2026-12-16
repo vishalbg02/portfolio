@@ -1,5 +1,7 @@
 "use client";
 
+import { BookSlots } from "@/components/contact/BookSlots";
+import { ReachLine } from "@/components/contact/ReachLine";
 import { openArcade } from "@/lib/arcade/events";
 import { useState } from "react";
 import type { UiPart } from "@/lib/ai/protocol";
@@ -52,6 +54,8 @@ export function BookCard({ part, mailto }: { part: Extract<UiPart, { kind: "book
         {part.calLink ? (
           <>
             <p className="text-sm text-text">Pick a time that suits you and he&apos;ll get the invite.</p>
+            <ReachLine className="mt-2" />
+            <BookSlots calLink={part.calLink} compact className="mt-3" />
             <BookingPreview href={part.calLink} />
             <a href={part.calLink} target="_blank" rel="noopener noreferrer" className={`${primary} mt-3`}>
               Book a 15-minute call <span aria-hidden="true">↗</span>

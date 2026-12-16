@@ -131,7 +131,14 @@ export type UiPart =
       /** Where to write instead if delivery is not possible (built on the server from the profile). */
       mailto: string;
     }
-  | { kind: "draft"; draftKind: DraftKind; subject: string; body: string; mailto: string }
+  | {
+      kind: "draft";
+      draftKind: DraftKind;
+      subject: string;
+      body: string;
+      mailto: string;
+      whatsapp?: string | null;
+    }
   | {
       kind: "resume";
       role: string | null;

@@ -4,18 +4,35 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
-import { PUSH_LINE_MS, PUSH_RESULT, pushLines, type PushLine } from "@/lib/contact/push";
-import { mailtoHref, validateContact, type ContactErrors } from "@/lib/contact/rules";
+import { PUSH_LINE_MS, parseDelivered, pushLines, pushResult, type PushLine } from "@/lib/contact/push";
+import {
+  DEFAULT_PLACEHOLDER,
+  TOPICS,
+  asksForOrg,
+  mailtoHref,
+  topicOf,
+  validateContact,
+  type ContactErrors,
+  type TopicId,
+} from "@/lib/contact/rules";
+import { replyPromise } from "@/lib/availability";
 import { cursorSignal } from "@/lib/cursor/signal";
 import { motionAllowed } from "@/lib/prefs";
 import { play } from "@/lib/sound";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils/cn";
 
-type Values = { name: string; email: string; org: string; message: string; website: string };
+type Values = {
+  name: string;
+  email: string;
+  org: string;
+  message: string;
+  website: string;
+  topic: TopicId | "";
+};
 type Status = "idle" | "sending" | "sent" | "fallback" | "error";
 
-const EMPTY: Values = { name: "", email: "", org: "", message: "", website: "" };
+const EMPTY: Values = { name: "", email: "", org: "", message: "", website: "", topic: "" };
 
 const TONE: Record<PushLine["tone"], string> = {
   prompt: "text-text",
@@ -26,7 +43,17 @@ const TONE: Record<PushLine["tone"], string> = {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function PushLog({ lines, done, onAgain }: { lines: PushLine[]; done: boolean; onAgain: () => void }) {
+function PushLog({
+  lines,
+  done,
+  onAgain,
+  after,
+}: {
+  lines: PushLine[];
+  done: boolean;
+  onAgain: () => void;
+  after?: React.ReactNode;
+}) {
   return (
     <div
       data-push={done ? "done" : "running"}
@@ -66,6 +93,7 @@ function PushLog({ lines, done, onAgain }: { lines: PushLine[]; done: boolean; o
       <p role="status" className={done ? "mt-4 font-sans text-text" : "sr-only"}>
         {done ? "Message sent. Thanks — I'll get back to you soon." : "Sending your message…"}
       </p>
+      {done ? after : null}
       {done ? (
         <Button variant="ghost" size="sm" className="mt-4 font-sans" onClick={onAgain}>
           Send another
@@ -106,8 +134,62 @@ function Field({
   );
 }
 
-export function ContactForm({ toEmail }: { toEmail: string }) {
-  const [values, setValues] = useState<Values>(EMPTY);
+function TopicPicker({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: TopicId | "";
+  onChange: (t: TopicId | "") => void;
+}) {
+  return (
+    <fieldset>
+      <legend id={`${id}-topic-label`} className="mb-2 text-sm text-text">
+        What&apos;s this about? <span className="font-mono text-xs text-muted">optional</span>
+      </legend>
+      <div className="flex flex-wrap gap-2" data-testid="contact-topics">
+        {TOPICS.map((t) => {
+          const on = value === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? "" : t.id)}
+              className={cn(
+                "inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm transition-colors pointer-coarse:min-h-11",
+                on
+                  ? "border-accent bg-accent/10 text-text"
+                  : "border-border text-muted hover:border-border-2 hover:text-text",
+              )}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+type FormProps = {
+  toEmail: string;
+  idPrefix?: string;
+  initialTopic?: TopicId | "";
+  initialMessage?: string;
+  compact?: boolean;
+};
+
+export function ContactForm({
+  toEmail,
+  idPrefix = "contact",
+  initialTopic = "",
+  initialMessage = "",
+  compact = false,
+}: FormProps) {
+  const [values, setValues] = useState<Values>({ ...EMPTY, topic: initialTopic, message: initialMessage });
+  const [sentTopic, setSentTopic] = useState<TopicId | "">("");
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [note, setNote] = useState("");
@@ -143,7 +225,7 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
     if (!parsed.ok) {
       setErrors(parsed.errors);
       const first = (["name", "email", "message", "org"] as const).find((k) => parsed.errors[k]);
-      if (first) form.current?.querySelector<HTMLElement>(`#contact-${first}`)?.focus();
+      if (first) form.current?.querySelector<HTMLElement>(`#${idPrefix}-${first}`)?.focus();
       return;
     }
     setErrors({});
@@ -155,14 +237,20 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
         fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed.data),
+          body: JSON.stringify({
+            ...parsed.data,
+            org: asksForOrg(parsed.data.topic) || !parsed.data.topic ? parsed.data.org : "",
+            page: window.location.pathname,
+          }),
         }),
         reveal(pushLines(parsed.data), animate),
       ]);
       if (res.ok) {
-        await reveal(PUSH_RESULT, animate);
+        const body = (await res.json().catch(() => null)) as { delivered?: unknown } | null;
+        await reveal(pushResult(parseDelivered(body?.delivered)), animate);
         if (!alive.current) return;
         setStatus("sent");
+        setSentTopic(values.topic);
         setValues(EMPTY);
         toast.success("Message sent");
         play("chime");
@@ -174,7 +262,8 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
         } | null;
         const errs: ContactErrors = {};
         for (const i of body?.issues ?? [])
-          if (i.path in EMPTY && i.path !== "website") errs[i.path as keyof ContactErrors] ??= i.message;
+          if (i.path in EMPTY && i.path !== "website" && i.path !== "topic")
+            errs[i.path as keyof ContactErrors] ??= i.message;
         setErrors(errs);
         setStatus("idle");
       } else if (res.status === 429) {
@@ -194,7 +283,24 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
   };
 
   if (status === "sent" || (status === "sending" && log.length > 0)) {
-    return <PushLog lines={log} done={status === "sent"} onAgain={() => setStatus("idle")} />;
+    return (
+      <PushLog
+        lines={log}
+        done={status === "sent"}
+        onAgain={() => setStatus("idle")}
+        after={
+          sentTopic === "hiring" ? (
+            <p className="mt-2 font-sans text-sm text-muted">
+              While you wait, the{" "}
+              <a href="/recruiter" className="text-link underline-offset-4 hover:underline">
+                recruiter kit
+              </a>{" "}
+              has the résumé, a role fit and interview notes on one page.
+            </p>
+          ) : null
+        }
+      />
+    );
   }
 
   if (status === "fallback") {
@@ -231,15 +337,23 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
 
   const aria = (k: keyof ContactErrors) => ({
     "aria-invalid": errors[k] ? true : undefined,
-    "aria-describedby": errors[k] ? `contact-${k}-error` : undefined,
+    "aria-describedby": errors[k] ? `${idPrefix}-${k}-error` : undefined,
   });
+  const id = (k: string) => `${idPrefix}-${k}`;
+  const topic = topicOf(values.topic);
+  const showOrg = !values.topic || asksForOrg(values.topic);
 
   return (
     <form ref={form} noValidate onSubmit={submit} className="space-y-4" aria-label="Contact form">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="contact-name" label="Name" error={errors.name}>
+      <TopicPicker
+        id={idPrefix}
+        value={values.topic}
+        onChange={(t) => setValues((v) => ({ ...v, topic: t }))}
+      />
+      <div className={cn("grid gap-4", !compact && "sm:grid-cols-2")}>
+        <Field id={id("name")} label="Name" error={errors.name}>
           <input
-            id="contact-name"
+            id={id("name")}
             name="name"
             autoComplete="name"
             value={values.name}
@@ -248,12 +362,15 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
             {...aria("name")}
           />
         </Field>
-        <Field id="contact-email" label="Email" error={errors.email}>
+        <Field id={id("email")} label="Email or phone" error={errors.email}>
           <input
-            id="contact-email"
+            id={id("email")}
             name="email"
-            type="email"
+            type="text"
+            inputMode="email"
             autoComplete="email"
+            autoCapitalize="off"
+            spellCheck={false}
             value={values.email}
             onChange={set("email")}
             className={cn(input, errors.email ? "border-danger" : "border-border")}
@@ -261,22 +378,25 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
           />
         </Field>
       </div>
-      <Field id="contact-org" label="Role / company" optional error={errors.org}>
-        <input
-          id="contact-org"
-          name="org"
-          autoComplete="organization"
-          value={values.org}
-          onChange={set("org")}
-          className={cn(input, errors.org ? "border-danger" : "border-border")}
-          {...aria("org")}
-        />
-      </Field>
-      <Field id="contact-message" label="Message" error={errors.message}>
+      {showOrg ? (
+        <Field id={id("org")} label="Role / company" optional error={errors.org}>
+          <input
+            id={id("org")}
+            name="org"
+            autoComplete="organization"
+            value={values.org}
+            onChange={set("org")}
+            className={cn(input, errors.org ? "border-danger" : "border-border")}
+            {...aria("org")}
+          />
+        </Field>
+      ) : null}
+      <Field id={id("message")} label="Message" error={errors.message}>
         <textarea
-          id="contact-message"
+          id={id("message")}
           name="message"
-          rows={5}
+          rows={compact ? 4 : 5}
+          placeholder={topic?.placeholder ?? DEFAULT_PLACEHOLDER}
           value={values.message}
           onChange={set("message")}
           className={cn(input, "resize-y", errors.message ? "border-danger" : "border-border")}
@@ -311,7 +431,7 @@ export function ContactForm({ toEmail }: { toEmail: string }) {
         <p role="status" className={cn("text-sm", status === "error" ? "text-danger" : "text-muted")}>
           {status === "error"
             ? note
-            : "Goes to Vishal's inbox · usually replies within a few hours · Bengaluru (IST)"}
+            : `Goes straight to Vishal · replies ${replyPromise()} · Bengaluru (IST)`}
         </p>
       </div>
     </form>

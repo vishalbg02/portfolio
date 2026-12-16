@@ -212,6 +212,8 @@ html[data-theme="day"] [data-edge]::after {
       animation-range: exit -10% exit 100%;
       transform-origin: 50% 0;
     }
+  }
+  @media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
     html:not([data-motion="reduce"]) [data-weight] {
       animation: weight linear both;
       animation-timeline: view();

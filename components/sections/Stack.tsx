@@ -15,8 +15,8 @@ export function Stack() {
         ask="What are his strongest skills, and where is the proof?"
       />
       <StackLoader groups={buildStackGroups()} nodes={buildUseNodes()} />
-      <p className="mt-2 flex justify-end">
-        <Shard id="stack" />
+      <p className="relative h-0">
+        <Shard id="stack" className="absolute top-2 right-0" />
       </p>
     </section>
   );

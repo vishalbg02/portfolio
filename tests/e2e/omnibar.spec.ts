@@ -87,7 +87,7 @@ test.describe("Omnibar: commands and questions in one input", () => {
     await openOmnibar(page);
     await page.keyboard.type(">contact");
     await expect(dialog(page).getByRole("option", { name: /Ask GRID|“/ })).toHaveCount(0);
-    await expect(dialog(page).getByRole("option").first()).toHaveText(/Contact/);
+    await expect(dialog(page).getByRole("option").first()).toHaveText(/Let's talk/);
     await page.keyboard.press("Control+a");
     await page.keyboard.type("?contact");
     await expect(dialog(page).getByRole("option")).toHaveCount(1);

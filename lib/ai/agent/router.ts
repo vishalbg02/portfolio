@@ -36,6 +36,8 @@ import { routeSlash } from "./slash";
 import { buildStackGroups, buildUseNodes } from "@/lib/stack/usage";
 import type { SkillGroup } from "@/lib/content/profile-schema";
 import { latestRelease } from "@/content/changelog";
+import { localTime, nightHint, reachStatus } from "@/lib/availability";
+import { nowMs } from "@/lib/utils/now";
 
 export { looksLikeJobDescription, norm };
 
@@ -143,6 +145,8 @@ const CONTACT_Q =
 /** "Is he available, and how do I reach him?": the how-to-reach part may come after something else. */
 const CONTACT_ANYWHERE =
   /\b(?:how|where) (?:do|can|could|should) (?:i|we) (?:contact|reach|hire|email|call|message|get in touch with)\b/;
+const REACH_Q =
+  /\b(?:how (?:long|quickly|fast|soon) (?:does|will|would|did) (?:he|vishal)(?: usually)? (?:take to )?(?:reply|respond|answer|get back)|when (?:will|would|does|can|could) (?:he|vishal) (?:reply|respond|answer|get back)|(?:reply|response) time|is (?:he|vishal) (?:available|free|open to (?:work|offers|roles|opportunities))|what time is it (?:for (?:him|vishal)|in bengaluru|there)|(?:his|vishal s) (?:local time|time zone|timezone))\b/;
 const DIAGRAM = /\b(architecture|diagram|system design|data flow|flow chart)\b/;
 const DEMO = /\b(demo|walkthrough|walk through|walkthru|story)\b/;
 const SHOW = /\b(show|play|run|start|watch|open|see|view|display|launch)\b/;
@@ -359,6 +363,17 @@ async function routeAction(text: string, q: string, mode?: GridMode): Promise<Ro
     };
   }
 
+  if (REACH_Q.test(lead) && !CONTACT_ANYWHERE.test(lead)) {
+    const now = nowMs();
+    const status = reachStatus();
+    const night = nightHint(now);
+    return {
+      parts: [{ tool: "book_call", part: bookPart() }],
+      text: `${status.state === "available" ? `${profile.status}. ` : ""}${status.reply} It's ${localTime(now)} in ${status.city} right now.${night ? ` ${night}` : ""} You can book a 15-minute call below, or leave a message.`,
+      sources: [],
+    };
+  }
+
   if (BOOK.test(lead)) {
     const part = bookPart();
     return {
@@ -550,7 +565,7 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
   if (CONTACT_Q.test(q) || (CONTACT_ANYWHERE.test(q) && q.split(" ").length <= 14)) {
     const kind = contactKind(q);
     const reg = new SourceRegistry();
-    const n = reg.addLink("contact", "How to contact Vishal", "/#contact");
+    const n = reg.addLink("contact", "How to contact Vishal", "/contact");
     const email = profile.contact.email;
     return {
       parts: [{ tool: "get_contact", part: contactCard(kind) }],

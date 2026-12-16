@@ -14,6 +14,8 @@ export type OwnerPing = {
   org?: string | null;
   page?: string;
   ipHash?: string;
+  via?: string;
+  topic?: string | null;
 };
 
 /** The org line from the card's two optional fields. */
@@ -26,8 +28,9 @@ export const orgOf = (company?: string, role?: string) =>
  */
 export function ownerPing(m: OwnerPing, now: Date = new Date()): string {
   return [
-    "💬 <b>New message via GRID</b>",
+    `💬 <b>New message via ${escapeHtml(m.via ?? "GRID")}</b>`,
     `<b>From:</b> ${escapeHtml(m.name)} &lt;${escapeHtml(m.email)}&gt;`,
+    m.topic ? `<b>Topic:</b> ${escapeHtml(m.topic)}` : null,
     m.org ? `<b>About:</b> ${escapeHtml(m.org)}` : null,
     m.page ? `<b>Page:</b> ${escapeHtml(site.url.replace(/^https?:\/\//, ""))}${escapeHtml(m.page)}` : null,
     `<b>Sent:</b> ${escapeHtml(istStamp(now))}`,

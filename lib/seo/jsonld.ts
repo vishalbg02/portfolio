@@ -188,3 +188,38 @@ export function postJsonLd(post: {
     ],
   };
 }
+
+export function contactJsonLd(path: string) {
+  const { contact } = profile;
+  return {
+    "@context": ctx,
+    "@graph": [
+      {
+        ...personNode(),
+        email: `mailto:${contact.email}`,
+        telephone: contact.phone.replace(/\s+/g, ""),
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "professional enquiries",
+          email: contact.email,
+          telephone: contact.phone.replace(/\s+/g, ""),
+          availableLanguage: profile.languages,
+          areaServed: "Worldwide",
+        },
+      },
+      {
+        "@type": "ContactPage",
+        "@id": `${abs(path)}#page`,
+        url: abs(path),
+        name: `Contact ${profile.name}`,
+        isPartOf: { "@id": id("website") },
+        about: { "@id": id("person") },
+        mainEntity: { "@id": id("person") },
+      },
+      breadcrumbNode([
+        { name: "Home", path: "/" },
+        { name: "Contact", path },
+      ]),
+    ],
+  };
+}

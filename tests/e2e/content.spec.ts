@@ -274,7 +274,7 @@ test.describe("contact", () => {
     const form = page.getByRole("form", { name: "Contact form" });
     await form.getByRole("button", { name: /git push/ }).click();
     await expect(form.getByText("Please enter your name.")).toBeVisible();
-    await expect(form.getByText("Please enter a valid email address.")).toBeVisible();
+    await expect(form.getByText("Please enter an email address or a phone number.")).toBeVisible();
     await expect(form.getByText(/at least 10 characters/)).toBeVisible();
     await expect(form.getByLabel("Name")).toBeFocused();
     await expect(form.getByLabel("Name")).toHaveAttribute("aria-invalid", "true");

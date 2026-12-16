@@ -23,10 +23,20 @@ export function pushLines(m: Message): PushLine[] {
   ];
 }
 
-export const PUSH_RESULT: PushLine[] = [
-  { text: `To ${new URL(site.url).host}`, tone: "muted" },
-  { text: "   message -> inbox", tone: "muted" },
-  { text: PUSH_DONE, tone: "accent" },
-];
+export type Destination = "inbox" | "phone";
+
+export function pushResult(delivered: readonly Destination[] = ["inbox"]): PushLine[] {
+  const to: Destination[] = delivered.length > 0 ? [...delivered] : ["inbox"];
+  return [
+    { text: `To ${new URL(site.url).host}`, tone: "muted" },
+    ...to.map((d): PushLine => ({ text: `   message -> ${d}`, tone: "muted" })),
+    { text: PUSH_DONE, tone: "accent" },
+  ];
+}
+
+export const PUSH_RESULT: PushLine[] = pushResult();
+
+export const parseDelivered = (v: unknown): Destination[] =>
+  Array.isArray(v) ? v.filter((d): d is Destination => d === "inbox" || d === "phone") : [];
 
 export const pushScriptMs = (lines: number): number => lines * PUSH_LINE_MS;

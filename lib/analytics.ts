@@ -52,7 +52,10 @@ export type AnalyticsEvent =
   | "game_start"
   | "game_over"
   | "score_share"
-  | "score_submit";
+  | "score_submit"
+  | "contact_open"
+  | "book_call"
+  | "share_link";
 
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined") return;

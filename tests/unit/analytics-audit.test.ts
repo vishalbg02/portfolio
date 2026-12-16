@@ -58,6 +58,9 @@ const EVENTS = [
   "game_over",
   "score_share",
   "score_submit",
+  "contact_open",
+  "book_call",
+  "share_link",
 ];
 
 function* files(dir: string): Generator<string> {

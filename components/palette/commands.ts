@@ -100,10 +100,10 @@ export function buildPaletteGroups(): PaletteGroup[] {
       : []),
     {
       id: "nav-contact",
-      label: "Contact",
-      hint: "#contact",
-      keywords: ["email", "reach", "hire"],
-      action: { type: "route", href: "/#contact" },
+      label: "Let's talk",
+      hint: "/contact",
+      keywords: ["contact", "email", "reach", "hire", "book", "call", "whatsapp", "message"],
+      action: { type: "route", href: "/contact" },
     },
   ];
 

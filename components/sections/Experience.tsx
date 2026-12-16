@@ -212,8 +212,8 @@ export function Experience() {
           {tagsBelow.map((e, n) => tagRow(e, rows.length + 1 + n, "root"))}
         </ol>
       </GraphReveal>
-      <p className="mt-2 flex justify-end">
-        <Shard id="experience" />
+      <p className="relative h-0">
+        <Shard id="experience" className="absolute top-2 right-0" />
       </p>
     </section>
   );

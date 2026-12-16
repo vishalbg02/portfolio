@@ -35,9 +35,12 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
   },
   {
     id: "contact",
-    title: "Contact form",
+    title: "Contact form and booking",
     body: [
-      `What you type in the form (name, email, role or company, message) is emailed to ${profile.name} through Resend so he can reply. It is not kept in a database on this site.`,
+      `The form asks only for what a reply needs: your name, an email address or phone number, your message, and optionally what it is about and your role or company. It also sends the path of the page you were on (for example /work/talnio), so ${profile.name} knows what you were reading. Nothing else about you or your device is sent.`,
+      `Your message goes to ${profile.name}'s inbox through Resend and, where it is set up, as a notification to his phone through Telegram. It is not kept in a database on this site. If you gave an email address and the site can send from its own domain, you get one confirmation email; nothing else will follow.`,
+      "Your contact details are used only to reply to you: never for a newsletter, never shared, never sold. The server counts recent messages per visitor using a salted hash of your IP address, kept for ten minutes, to stop spam; a hidden field catches bots, and there is no CAPTCHA.",
+      "Free call times are fetched by this site's server from Cal.com's public calendar for his booking page and shown in your browser's time zone, which never leaves your browser. Booking itself happens on Cal.com, under Cal.com's privacy policy.",
       "Please do not send sensitive information.",
     ],
   },

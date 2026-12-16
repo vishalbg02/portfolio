@@ -76,9 +76,29 @@ export function DraftCard({ part, mailto }: { part: Draft; mailto: string }) {
           <button type="button" className={quiet} onClick={() => setSending(true)} disabled={sending}>
             Send to Vishal
           </button>
+          <a
+            className={quiet}
+            href={`mailto:${mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+            data-draft-email=""
+          >
+            Open in my email app
+          </a>
+          {part.whatsapp ? (
+            <a
+              className={quiet}
+              href={`${part.whatsapp}?text=${encodeURIComponent(body)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-draft-whatsapp=""
+            >
+              Open in WhatsApp <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens WhatsApp with this text; you send it there)</span>
+            </a>
+          ) : null}
         </div>
         <p className="mt-2.5 font-mono text-[11px] text-muted">
-          Fill in anything in [brackets] first. GRID wrote nothing about him here.
+          Fill in anything in [brackets] first. GRID wrote nothing about him here, and nothing is sent until
+          you press send yourself.
         </p>
       </section>
       {sending ? (

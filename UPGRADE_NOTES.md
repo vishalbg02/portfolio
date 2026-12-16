@@ -798,6 +798,156 @@ colours are chalk, stone, slate, leaf and moss. The time-of-day tints move the b
 There is no glow, no coloured shadow, no gradient, no confetti and no flashing. The collection animation is a single
 turn of the shard, and it is off under reduced motion.
 
+## Phase 8: Effortless to connect with me
+
+Anyone who wants to reach Vishal can now do it in one or two taps from any page, on any device, without hunting for
+details.
+
+### What changed
+
+1. **"Let's talk" everywhere.** The nav item, the phone dock's Contact button, a short line at the end of every case
+   study and Ship Log post, the 404 page and the empty Ship Log all open a compact contact panel without leaving the
+   page. On a phone it is a bottom sheet; from 640 px it is a 460 px side panel. It is a real link to the new
+   `/contact` page, so a middle click, a new tab, no JavaScript or a slow connection all still work. The panel
+   offers:
+   - send a message and book a 15-minute call, as two tabs;
+   - email, WhatsApp (with a friendly first line already typed), LinkedIn and GitHub;
+   - the résumé download and Save contact (vCard);
+   - a "Copy a link to this page" button;
+   - on desktop, a QR code that opens the same contact page on a phone.
+
+   Focus moves into the panel and returns to the button that opened it. Esc closes it.
+
+2. **Smarter form.** Name, "Email or phone" and message, plus an optional "What's this about?" choice: Hiring,
+   Freelance project, Hackathon teammate or Just saying hi. The topic:
+   - changes the message placeholder;
+   - shows "Role / company" only for hiring and freelance;
+   - tags the email subject (for example `[Hiring]`).
+
+   Each message also carries the page it was sent from. Validation is inline, and a phone number is accepted (7 to 15
+   digits). Spam protection is unchanged and invisible: a hidden field plus five messages per ten minutes per visitor
+   on the server. No CAPTCHA was needed.
+
+   Delivery now goes to the inbox (Resend) and the phone (Telegram) in parallel. The server reports which ones
+   succeeded, and the `git push` animation shows one line for each. The message only fails if both channels fail. If
+   the sender gave an email address, they get the confirmation email. If they gave a phone number, the email to
+   Vishal offers a Call button and warns that replying to the email won't reach them.
+
+3. **Booking built in.** `/api/slots` reads the next seven days of free times from Cal.com's public slots API (no key
+   needed; cached for five minutes). The panel shows the next three days, in the visitor's own time zone, labelled
+   with its readable name (for example "India Standard Time"). Each time opens Cal.com already on that slot. I checked
+   this on the live booking page: it goes straight to "Confirm your details". If Cal.com is slow or down, the tab
+   falls back to the plain booking link, and the space is reserved, so nothing jumps.
+4. **GRID.**
+   - "How long does he take to reply?", "Is he available?" and "What time is it for him?" get an answer from the
+     availability file: the reply time, his local time and a night note when it is late in Bengaluru. The answer
+     comes with the booking card.
+   - The booking card now shows the same availability line and live free times.
+   - Drafts (interview invite, intro, project enquiry, hackathon team) gained "Open in my email app" and "Open in
+     WhatsApp", both filled with the draft text.
+
+   Nothing is ever sent by GRID itself. The visitor sees the exact text and presses send in their own app, or Send on
+   GRID's confirm card as before.
+
+5. **Reply expectations.** `content/availability.ts` holds the real setting: `available` or `away`, "usually replies
+   within …", an optional away-until date and note, the city and the time zone. The panel, the `/contact` page, the
+   form's status line, the confirmation email and GRID all read it. The line shows Available or Away, his local
+   time, and a note at night.
+6. **Share and be found.**
+   - Every page now has its own share image: `/arcade`, `/daily`, `/labs`, each lab, `/mission`, `/changelog`,
+     `/wall`, `/contact` and `/privacy` were missing one.
+   - Every page uses the large Twitter card.
+   - `/contact` has Person and ContactPage structured data, with a ContactPoint carrying the email address, phone
+     number and languages. It is also in the sitemap and in the command palette as "Let's talk".
+   - The share button copies a clean link, with no query string or hash.
+   - Added `/humans.txt` and `/.well-known/security.txt`. The latter expires 2027-12-14; renew it before then.
+7. **Every dead end has a contact.**
+   - The 404 page: "Followed a link that should have worked? Tell me and I'll fix it."
+   - The error page and the last-resort error page: an email link, kept to one tiny module so they stay light.
+   - The empty Ship Log, and the end of every case study and post: a friendly line with Let's talk and the email
+     address.
+   - A failed GRID answer: an "Or email him directly" link next to the error, like GRID's message card already had.
+8. **Privacy.** The Privacy page's contact section now says exactly what the form collects (name, email or phone,
+   message, optional topic and role, and the page path) and why. It says where messages go: the inbox, plus the phone
+   where set up. It says contact details are used only to reply: never a newsletter, never shared, never sold. It
+   covers the ten-minute salted-hash rate limit, and the fact that free times are fetched by the server without any
+   visitor data while the time zone stays in the browser.
+
+Fixed along the way (from the Phase 7 full run):
+
+- A stale test (12 → 20 achievements).
+- The home page had grown past its 11,000 px budget at 1440, because two hidden shards had their own rows. They now
+  sit in the gap between sections.
+- Home CLS at 360 px was 0.054. Three causes:
+  - the hero eyebrow and the "I'm here to" row changed line count when the web font loaded;
+  - the scroll-linked weight effect on section titles changed letter spacing, which re-wrapped "Where I've shipped"
+    on phones. It now runs only from 768 px, where every title fits on one line.
+
+  CLS at 360 px is now about 0.002.
+
+### What you need to set
+
+- `content/availability.ts`: check `replyWithin` ("a few hours" is a placeholder; put what is honest). Switch
+  `state` to `away` with `awayUntil` and an optional `awayNote` when you are travelling or busy.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel, if you want form messages on your phone too. Without them
+  messages go to the inbox only, and the sent message lists only the inbox.
+- `public/.well-known/security.txt` expires on 14 Dec 2027.
+
+### Verification
+
+- Unit tests (new, `tests/unit/contact-phase8.test.ts`, 26 tests):
+  - availability: pinned to the profile; the away wording; local time; and the night note only at night.
+  - Cal.com:
+    - the event comes only from cal.com links;
+    - the slots parser drops malformed data;
+    - grouping happens by the visitor's day, with caps;
+    - deep links carry the slot;
+    - the route falls back on errors.
+  - the form:
+    - email or phone;
+    - topics and placeholders;
+    - topic and page cleaned on the server (unknown values dropped);
+    - the tagged mailto subject.
+  - the owner email shows the topic, the page and a Call button for phone numbers.
+  - delivery lines, the contact structured data and GRID's reply-time answer.
+- E2E (new, `tests/e2e/overhaul-phase8.spec.ts`, 14 tests, all pass):
+  - the nav opens the panel without navigating, with the reach line and all six direct links; axe passes; Esc
+    returns focus.
+  - booking with mocked slots, which deep-link to Cal.com; and the fallback with none.
+  - from a case study, Hiring is preselected; switching to "Just saying hi" hides Role / company; a phone number
+    sends topic and page; inbox and phone both show.
+  - the invalid-reach message; the clean share link; and GRID's reply-time answer with live slots.
+  - `/contact` has structured data, a share image, a large card and passes axe; so do the seven other new pages.
+  - the QR, `humans.txt` and `security.txt` are served.
+  - the 404 nudge opens the panel; the privacy wording is in place.
+  - at 375 px the dock opens a bottom sheet with no sideways scroll, slot buttons are at least 44 px, and `/contact`
+    fits and passes axe.
+- Updated existing tests for the new email error text, the `/contact` source link, the dock (Contact now opens the
+  panel) and the nav (Let's talk is a link, not a scroll target).
+- Checked by hand at 375, 768 and 1440 px, dark and day: the panel from the nav, the case study and the dock; both
+  tabs with live Cal.com times; `/contact`; and the 404 page.
+- Lint (6 known warnings, 0 errors), typecheck, 1,319 unit tests, the static check (47 prerendered routes, 24 API
+  routes), the embeddings check (66 passages, unchanged) and the production build pass.
+- Home initial JS: 169.9 KB (budget 170). The error boundaries load on every page, so they import only the email
+  address, not the whole contact block. The contact panel is a lazy 24.6 KB and the slot picker is 3.2 KB.
+- Full e2e run for Phase 7 (finished after that commit): 648 passed and 3 failed. The failures were the stale
+  achievement count, the home height and the 360 px CLS, all fixed above.
+- Island placeholder heights were re-measured (`pnpm islands --write`) after the smart form grew a topic row, so the
+  form's placeholder matches its loaded height at every width.
+- Full e2e run on the final Phase 8 build (intro tests run on their own, see below): 665 passed, 0 failed.
+- Screenshots of the finished site are in `docs/overhaul-screens/`: 11 views (hero, Work, a case study, Experience,
+  the contact panel, booking, GRID, the arcade, Daily, Mission, the 404) in dark and day at 375 px and 1440 px.
+- The intro tests, run alone at normal priority: 25 of 27 pass. As in every earlier phase, the two skip-timing tests
+  miss the local 180 ms bound on this Mac's headless Chromium (184 to 197 ms over a repeat run); CI allows 300 ms.
+  Phase 8 does not touch the intro.
+
+### Colour audit (start and end of the phase)
+
+The gradient guard passes. The only colours added are palette tokens. The QR code uses the palette's own ink and
+chalk neutrals, like the existing QR codes. The availability dot is the accent when available and muted when away.
+The selected tab is marked by an accent border as well as a fill, so it is not shown by colour alone. There is no
+glow, shadow or gradient.
+
 ## Placeholders you need to fill in
 
 Tracked as the phases add them.
@@ -807,3 +957,5 @@ Tracked as the phases add them.
   new post.
 - `content/now.ts` → `reading`: a book or paper you are reading (shown on `/now` once set). Also check `learning`
   and `elsewhere` still read the way you want; both appear on the home page's Now section or the `/now` page.
+- `content/availability.ts` → `replyWithin`: "a few hours" is a placeholder. Set the reply time you can honestly keep,
+  and switch `state` to `away` when you are.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LazySnake } from "@/components/games/LazySnake";
 import { ButtonLink } from "@/components/ui/Button";
+import { ContactNudge } from "@/components/contact/ContactNudge";
 
 export const metadata: Metadata = { title: "404", robots: { index: false } };
 
@@ -14,8 +15,8 @@ export default function NotFound() {
           </p>
           <h1 className="page-title mt-3">404 — this page didn&apos;t ship.</h1>
           <p className="mt-3 max-w-md text-lg text-muted">
-            The route you asked for doesn&apos;t exist (yet). While you&apos;re here, the board on the{" "}
-            <span className="hidden lg:inline">right</span>
+            The route you asked for doesn&apos;t exist (yet). While you&apos;re here, the board{" "}
+            <span className="hidden lg:inline">on the right</span>
             <span className="lg:hidden">below</span> is playable.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -26,6 +27,11 @@ export default function NotFound() {
               See my work
             </ButtonLink>
           </div>
+          <ContactNudge
+            className="mt-8 max-w-md"
+            line="Followed a link that should have worked? Tell me and I'll fix it."
+            detail={{ topic: "hi" }}
+          />
         </div>
         <div className="flex justify-center lg:justify-end">
           <div className="brackets">

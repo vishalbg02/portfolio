@@ -7,6 +7,7 @@ import { OPEN_GAME_EVENT, OPEN_TERMINAL_EVENT } from "@/lib/delight";
 import { OPEN_HELP_EVENT, isTypingTarget } from "@/lib/shortcuts";
 import { START_TOUR_EVENT } from "@/lib/tour/events";
 import { OPEN_AMBIENT_EVENT } from "@/lib/ambient";
+import { OPEN_CONTACT_EVENT } from "@/lib/contact/panel";
 
 const LateHosts = dynamic(() => import("./LateHosts"), { ssr: false });
 
@@ -20,6 +21,7 @@ const LATE_EVENTS = [
   OPEN_GAME_EVENT,
   OPEN_ARCADE_EVENT,
   OPEN_AMBIENT_EVENT,
+  OPEN_CONTACT_EVENT,
 ];
 
 export type Replay = { key: string } | { event: string; detail?: unknown };

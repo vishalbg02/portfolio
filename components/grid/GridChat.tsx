@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_EMAIL } from "@/content/contact-email";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { LANGS, LANG_LABEL, type Lang } from "@/lib/ai/lang";
@@ -489,7 +490,10 @@ export function GridChat({
                   ) : null}
                   {m.error ? (
                     <p role="alert" className="text-sm text-danger">
-                      {m.error}
+                      {m.error}{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="text-link underline underline-offset-4">
+                        Or email him directly
+                      </a>
                     </p>
                   ) : null}
                   {m.text && !m.pending && !m.error ? (

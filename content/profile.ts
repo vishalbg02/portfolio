@@ -1,4 +1,5 @@
 import { ProfileSchema, type Profile } from "@/lib/content/profile-schema";
+import { contact } from "./contact";
 
 /**
  * SINGLE SOURCE OF TRUTH for every fact about Vishal.
@@ -27,16 +28,7 @@ const data = {
       "RAG fundamentals",
     ],
   },
-  contact: {
-    phone: "+91 96639 72259",
-    phoneHref: "tel:+919663972259",
-    whatsapp: "https://wa.me/919663972259",
-    email: "vishalbg02@gmail.com",
-    collegeEmail: "vishal.bg@mca.christuniversity.in",
-    linkedin: "https://linkedin.com/in/vishalbg",
-    github: "https://github.com/vishalbg02",
-    calLink: "https://cal.com/vishal-b-g-02/15min", // his public 15-minute booking page (verified 2026-10-04)
-  },
+  contact,
 
   education: [
     {

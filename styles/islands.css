@@ -33,7 +33,10 @@
 @media (min-width: 1140px) { .island-stack { min-height: 765px; } }
 @media (min-width: 1160px) { .island-stack { min-height: 775px; } }
 @media (min-width: 1180px) { .island-stack { min-height: 790px; } }
-.island-form { min-height: 580px; }
-@media (min-width: 360px) { .island-form { min-height: 560px; } }
-@media (min-width: 520px) { .island-form { min-height: 520px; } }
-@media (min-width: 640px) { .island-form { min-height: 430px; } }
+.island-form { min-height: 715px; }
+@media (min-width: 520px) { .island-form { min-height: 695px; } }
+@media (min-width: 560px) { .island-form { min-height: 645px; } }
+@media (min-width: 640px) { .island-form { min-height: 555px; } }
+@media (min-width: 660px) { .island-form { min-height: 515px; } }
+@media (min-width: 1024px) { .island-form { min-height: 600px; } }
+@media (min-width: 1060px) { .island-form { min-height: 555px; } }

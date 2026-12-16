@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TalkTrigger } from "@/components/contact/TalkTrigger";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GridFace } from "@/components/grid/GridFace";
@@ -192,9 +193,7 @@ export function MobileDock() {
           {ICONS.recruiter}
           Recruiter
         </Link>
-        <Link
-          href="/#contact"
-          prefetch={false}
+        <TalkTrigger
           onClick={() => tap("contact")}
           className={cn(item, tone("contact"))}
           aria-current={active === "contact" ? "true" : undefined}
@@ -202,7 +201,7 @@ export function MobileDock() {
           {dot("contact")}
           {ICONS.contact}
           Contact
-        </Link>
+        </TalkTrigger>
       </div>
     </nav>
   );

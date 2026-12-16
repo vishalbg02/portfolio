@@ -34,6 +34,7 @@ describe("palette registry", () => {
       "/#work",
       "/#experience",
       "/#contact",
+      "/contact",
       "/daily",
       "/labs",
       "/mission",

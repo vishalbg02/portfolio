@@ -5,6 +5,7 @@ import { AmbientHost } from "@/components/ambient/AmbientHost";
 import { ArcadeHost } from "@/components/arcade/ArcadeHost";
 import { CollectionHost } from "@/components/collection/CollectionHost";
 import { VisitHost } from "@/components/collection/VisitHost";
+import { ContactHost } from "@/components/contact/ContactHost";
 import { CompanyLinkHost } from "@/components/links/CompanyLinkHost";
 import { CursorHost } from "@/components/delight/CursorHost";
 import { DelightHost } from "@/components/delight/DelightHost";
@@ -40,6 +41,7 @@ export default function LateHosts({ handOver }: { handOver: () => Replay[] }) {
       <CollectionHost />
       <VisitHost />
       <AmbientHost />
+      <ContactHost />
     </>
   );
 }

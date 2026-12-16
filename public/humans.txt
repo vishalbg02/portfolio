@@ -1,0 +1,18 @@
+/* TEAM */
+Developer: Vishal B G
+Role: Full-stack developer
+Location: Bengaluru, India
+Contact: vishalbg02 [at] gmail.com
+Site: https://vishalbg.vercel.app/contact
+GitHub: https://github.com/vishalbg02
+
+/* SITE */
+Standards: HTML, CSS, TypeScript
+Components: Next.js 16, React 19, Tailwind CSS 4
+Assistant: GRID, retrieval over this site's own content
+Hosting: Vercel
+Fonts: Geist, Geist Mono, Space Grotesk
+Language: English
+
+/* THANKS */
+Thanks to everyone who plays the daily route, leaves a pixel on the wall, or says hello.

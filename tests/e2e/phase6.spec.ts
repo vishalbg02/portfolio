@@ -204,7 +204,7 @@ test.describe("explorer achievements", () => {
     await page.keyboard.type("how can I contact him?");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", { name: /GRID/ })).toBeVisible();
-    await expect(page.getByTestId("ach-count")).toHaveText(/^1\/12/);
+    await expect(page.getByTestId("ach-count")).toHaveText(/^1\/20/);
   });
 });
 

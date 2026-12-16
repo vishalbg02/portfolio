@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactNudge } from "@/components/contact/ContactNudge";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { NAV_FORWARD, PageSlide } from "@/components/transitions/PageSlide";
@@ -48,9 +49,15 @@ export default async function LogPage() {
         </p>
 
         {posts.length === 0 ? (
-          <p className="mt-10 rounded-card border border-border bg-surface p-6 text-muted">
-            The first post is on its way. Subscribe via RSS or check back soon.
-          </p>
+          <div className="mt-10 grid gap-4">
+            <p className="rounded-card border border-border bg-surface p-6 text-muted">
+              The first post is on its way. Subscribe via RSS or check back soon.
+            </p>
+            <ContactNudge
+              line="Want to hear about something in particular? Ask, and it may become the first post."
+              detail={{ topic: "hi" }}
+            />
+          </div>
         ) : (
           <ul className="mt-10 divide-y divide-border border-y border-border">
             {posts.map(({ frontmatter: f, minutes }) => (

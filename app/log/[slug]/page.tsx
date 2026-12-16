@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactNudge } from "@/components/contact/ContactNudge";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { NAV_BACK, NAV_FORWARD, PageSlide } from "@/components/transitions/PageSlide";
@@ -111,6 +112,13 @@ export default async function PostPage({ params }: PageProps<"/log/[slug]">) {
             </nav>
           ) : null}
         </div>
+
+        <ContactNudge
+          className="mt-14"
+          line="Thoughts on this, or something to add? I read every message."
+          detail={{ topic: "hi" }}
+          share
+        />
 
         {newer || older ? (
           <nav

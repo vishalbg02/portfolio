@@ -12,7 +12,7 @@ export function PathChooser() {
       aria-label="I'm here to"
       className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-xs text-muted"
     >
-      <span>I&apos;m here to</span>
+      <span className="basis-full sm:basis-auto">I&apos;m here to</span>
       {PATHS.map((p, i) => (
         <span key={p.href} className="inline-flex items-center gap-2">
           {i > 0 ? <span aria-hidden="true">·</span> : null}

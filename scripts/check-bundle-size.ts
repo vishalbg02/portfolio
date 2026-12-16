@@ -88,6 +88,8 @@ const EXTRAS: Record<string, string> = {
   "lab: flow field": "components/labs/FlowField.tsx",
   "lab: calm palette": "components/labs/PaletteLab.tsx",
   "lab: regex tester": "components/labs/RegexLab.tsx",
+  "contact panel": "components/contact/ContactPanel.tsx",
+  "booking slots": "components/contact/BookSlots.tsx",
 };
 
 export function scriptSources(html: string): string[] {
@@ -164,7 +166,9 @@ async function main() {
       failed = true;
     }
   }
-  console.log(`Return-visit extras, each loaded only when opened (budget ${EXTRAS_BUDGET_KB} KB gz each):`);
+  console.log(
+    `Return-visit and contact extras, each loaded only when opened (budget ${EXTRAS_BUDGET_KB} KB gz each):`,
+  );
   for (const [name, entry] of Object.entries(EXTRAS)) {
     const kb = (await lazySize(entry)) / 1024;
     console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);

@@ -33,7 +33,7 @@ export function Hero() {
           <div className="mb-5">
             <Greeting />
           </div>
-          <p className="flex items-center gap-2 eyebrow">
+          <p className="flex min-w-0 items-center gap-2 overflow-hidden eyebrow whitespace-nowrap">
             <span aria-hidden="true" className="text-accent">
               ~/
             </span>
