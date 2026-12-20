@@ -2,8 +2,19 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const releases: Release[] = [
   {
+    version: "6.8",
+    date: "2026-12-20",
+    title: "Easy to reach",
+    notes: [
+      "A Let's talk panel on every page, with a topic-aware message form that accepts an email or a phone number.",
+      "Live free times from Cal.com, a reply-time promise and the local time in Bengaluru.",
+      "A /contact page with a QR code and a contact card, share images for every page, humans.txt and security.txt.",
+      "Every dead end, from the 404 page to an empty log, now offers a way to get in touch.",
+    ],
+  },
+  {
     version: "6.7",
-    date: "2026-12-14",
+    date: "2026-12-20",
     title: "Reasons to come back",
     notes: [
       "A daily Packet Router route, the same for everyone, with a local streak and a shareable result.",

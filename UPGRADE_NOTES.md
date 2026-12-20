@@ -1015,12 +1015,13 @@ Mac with every key blanked; it has no CDN or HTTP/2, so it reads lower than prod
 
 ## Placeholders you need to fill in
 
-Tracked as the phases add them.
+Settled on 20 December: the reply time is "2–4 hours" (`content/availability.ts`, also used by GRID's knowledge
+base); the three Ship Log posts are published as written; the KSP Datathon result reads "Took part"; the Space Apps
+result waits for NASA's announcement; changelog 6.7 and the new 6.8 carry the merge date.
 
-- `content/log/*.mdx`: the three Ship Log posts are drafts written from the repository. Rewrite each in your own
-  voice and set `draft: false`; until then `/log` shows no posts in production and the welcome card never reports a
-  new post.
-- `content/now.ts` → `reading`: a book or paper you are reading (shown on `/now` once set). Also check `learning`
-  and `elsewhere` still read the way you want; both appear on the home page's Now section or the `/now` page.
-- `content/availability.ts` → `replyWithin`: "a few hours" is a placeholder. Set the reply time you can honestly keep,
-  and switch `state` to `away` when you are.
+Still open. Each one stays hidden on the site until it has a value:
+
+- `content/now.ts` → `reading`: a book or paper you are reading.
+- `content/profile.ts` metrics: Golden Verdict "Clients served", Talnio "Play Store installs", Virtual Tour
+  "Visitors", and Global Fire's "Space Apps result" once it is announced.
+- `content/interview.ts`: your own answers to GRID's 12 interview questions.

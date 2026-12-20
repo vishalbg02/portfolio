@@ -11,7 +11,7 @@ export type Availability = {
 
 export const availability: Availability = {
   state: "available",
-  replyWithin: "a few hours",
+  replyWithin: "2–4 hours",
   awayUntil: null,
   awayNote: null,
   city: "Bengaluru",

@@ -65,7 +65,6 @@ describe("profile (single source of truth)", () => {
       "global-fire-harmonization: Space Apps result",
       "talnio: Play Store installs",
       "virtual-tour: Visitors",
-      "ksp-crimemind-ai: Datathon result",
     ]);
   });
 

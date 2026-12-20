@@ -288,7 +288,7 @@ const data = {
       stack: ["TypeScript", "Zoho Catalyst"],
       summary:
         "Built so no application code depends on one dataset: every source passes through validation, mapping and a canonical schema.",
-      metrics: [{ label: "Datathon result", value: null, ask: "The Datathon 2026 result, if there was one" }],
+      metrics: [{ label: "Datathon result", value: "Took part", ask: "Vishal, 20 Dec 2026: did not win" }],
     },
     {
       slug: "zeroconnect-workspace",

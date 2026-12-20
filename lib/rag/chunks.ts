@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { graphs } from "@/components/diagram/graphs";
 import { GAMES, GAME_IDS } from "@/lib/arcade/games";
+import { availability } from "@/content/availability";
 import { answeredNotes } from "@/content/interview";
 import { profile as defaultProfile } from "@/content/profile";
 import { filledMetrics, type Profile } from "@/lib/content/profile-schema";
@@ -187,7 +188,7 @@ export function profileChunks(p: Profile = defaultProfile): Chunk[] {
     url: "/#contact",
     text: join([
       `Contact ${p.name}: email ${contact.email}, phone ${contact.phone}, WhatsApp ${contact.whatsapp}, LinkedIn ${contact.linkedin}, GitHub ${contact.github}.`,
-      "There is also a contact form on the site; he usually replies within a few hours (Bengaluru, IST).",
+      `There is also a contact form on the site; he usually replies within ${availability.replyWithin} (Bengaluru, IST).`,
     ]),
   });
   chunks.push({
