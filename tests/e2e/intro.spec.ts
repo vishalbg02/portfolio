@@ -52,7 +52,8 @@ test.describe("the opening sequence", () => {
     expect(await page.evaluate(() => (window as W).__intro?.kind)).toBe("full");
     expect(await showing(page)).toBe(true);
     await expect.poll(() => fx(page), { timeout: 1500 }).toMatch(/^(worker|main)$/);
-    await page.waitForTimeout(2600);
+    const elapsed = await page.evaluate(() => Date.now() - (window as W).__intro!.t0);
+    await page.waitForTimeout(Math.max(0, 3100 - elapsed));
     expect(await showing(page)).toBe(true); // still playing at ~3.1 s
     await expect.poll(() => state(page), { timeout: 3000 }).toBe("ended");
     const at = await endedAt(page);
