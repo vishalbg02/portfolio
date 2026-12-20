@@ -965,7 +965,7 @@ glow, shadow or gradient.
 ### Lighthouse, mobile (5 runs each, median performance)
 
 Measured on this Mac on 16 December, back to back. The preview deployment of this branch sits behind Vercel's login,
-so it could not be measured without creating a share link, which needs your OK. "Local" means `next start` on this
+so my local runs could not reach it; the pull request's own Lighthouse check could (below). "Local" means `next start` on this
 Mac with every key blanked; it has no CDN or HTTP/2, so it reads lower than production (the Talnio case study scores
 99 on production and 91 locally with nearly the same page).
 
@@ -981,8 +981,11 @@ Mac with every key blanked; it has no CDN or HTTP/2, so it reads lower than prod
   about 60 KB more is in flight before it (8 KB of HTML, 8 KB of CSS, the 23 KB display face, the 15 KB photo). In a
   real Chrome load the two builds paint the same way: the first contentful paint and LCP are at 116 ms on this branch
   and 108 ms on `main`. TBT is 4–28 ms and CLS 0.014.
-- Production should score higher than local, as Talnio shows, but that is not measured. Measure the preview or
-  production after the merge before relying on it; the `lighthouse-prod` workflow records it on every deploy.
+- **The deployed preview passes.** The pull request's `lighthouse` check (Lighthouse CI on the Vercel preview, 3 runs,
+  through the automation bypass) passed every error-level assertion on 20 December: home performance ≥ 0.90 and the
+  Golden Verdict case study ≥ 0.95 (median run), accessibility, best practices and SEO ≥ 0.95, CLS ≤ 0.05. The only
+  warnings were LCP at 2.7 s and 2.9 s against a 1.8 s goal. The `lighthouse-prod` workflow records exact production
+  scores after the merge.
 
 ### Before and after
 
@@ -996,9 +999,9 @@ Mac with every key blanked; it has no CDN or HTTP/2, so it reads lower than prod
 
 ## Not done, and why
 
-- **Lighthouse ≥ 90 on the home page is not proven.** It is 89 locally (see above) and production for this branch
-  is unmeasured, because the preview needs a Vercel login. Everything else in the performance rule holds: heavy
-  effects load lazily, nothing blocks first paint, and the home bundle stays under its 170 KB budget.
+- **Exact Lighthouse scores on the deployed preview are not recorded.** The CI check proves home performance ≥ 90
+  there but keeps no report; locally it reads 89 (see above). Exact production scores arrive with the first
+  `lighthouse-prod` run after the merge. Accessibility 100 is measured locally; the CI bar is 95.
 - **Two intro timing tests miss the local 180 ms bound** on this Mac's headless Chromium (184–197 ms). The skip
   itself is a 120 ms fade; CI allows 300 ms. Every other intro test passes.
 - **The shader playground was not built.** Live shaders are mostly gradients, glow and saturated colour, which the
