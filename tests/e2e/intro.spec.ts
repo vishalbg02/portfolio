@@ -183,9 +183,7 @@ test.describe("the opening sequence", () => {
       await status(page);
       await page.goto("/", { waitUntil: "commit" });
       await expect.poll(() => fx(page)).toMatch(/^(worker|main)$/);
-      await page.waitForTimeout(
-        how === "a key" ? 300 : how === "a click" ? 1200 : how === "the wheel" ? 2200 : 3000,
-      );
+      await page.waitForTimeout(how === "a key" ? 300 : how === "a click" ? 1200 : 2200);
       await armSkip(page);
       if (how === "a key") await page.keyboard.press("Shift");
       else if (how === "a click") await page.mouse.click(200, 300);

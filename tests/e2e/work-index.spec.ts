@@ -78,7 +78,9 @@ test.describe("Projects page: filters, sorting, also built", () => {
     );
   });
 
-  test("every also-built project has an anchor, its repository, and no empty metric", async ({ page }) => {
+  test("every also-built project has an anchor, its repository, and only filled metrics", async ({
+    page,
+  }) => {
     await gotoReady(page, "/work#suraksha-ai");
     const card = page.locator("#suraksha-ai");
     await expect(card).toBeInViewport();
@@ -96,8 +98,9 @@ test.describe("Projects page: filters, sorting, also built", () => {
         "href",
         /^https:\/\/github\.com\/vishalbg02\//,
       );
-    await expect(page.locator("#ksp-crimemind-ai [data-metrics]")).toHaveCount(0);
-    await expect(page.getByText("Datathon result")).toHaveCount(0);
+    const datathonMetric = page.locator("#ksp-crimemind-ai [data-metrics]");
+    await expect(datathonMetric.locator("dt")).toHaveText("Datathon result");
+    await expect(datathonMetric.locator("dd")).toHaveText("Took part");
   });
 
   test("the page has no serious axe violations, and works without the filters at 375", async ({ page }) => {

@@ -134,7 +134,18 @@ export function LanSim() {
     const from = pos[nearestPeer(pos, to)];
     setPing((last) => ({ id: (last?.id ?? 0) + 1, from, to }));
   };
-  const connect = (who: "B" | "D") => setLayout({ ...pos, [who]: NEAR[who]! });
+  const cancelFlight = () => {
+    flight.current++;
+    drag.current = null;
+  };
+  const connect = (who: "B" | "D") => {
+    cancelFlight();
+    setLayout({ ...pos, [who]: NEAR[who]! });
+  };
+  const reset = () => {
+    cancelFlight();
+    setLayout(START);
+  };
 
   return (
     <div
@@ -307,7 +318,7 @@ export function LanSim() {
         <button type="button" className="lan-btn" onClick={() => connect("D")}>
           Connect C and D
         </button>
-        <button type="button" className="lan-btn" onClick={() => setLayout(START)}>
+        <button type="button" className="lan-btn" onClick={reset}>
           Reset
         </button>
       </div>
