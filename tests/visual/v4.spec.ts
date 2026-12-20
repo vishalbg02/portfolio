@@ -13,11 +13,11 @@ const SIZES = [
 ];
 /** V5's opening sequence (docs/INTRO.md): one frame per beat, desktop and phone times (lib/intro/engine → BEATS). */
 const FRAMES = [
-  { name: "boot", ms: { "1440": 560, "390": 520 } },
-  { name: "rain", ms: { "1440": 1700, "390": 1400 } },
-  { name: "hi", ms: { "1440": 3300, "390": 2800 } },
-  { name: "grid", ms: { "1440": 4300, "390": 3650 } },
-  { name: "hand-over", ms: { "1440": 5050, "390": 4300 } },
+  { name: "boot", ms: { "1440": 350, "390": 320 } },
+  { name: "rain", ms: { "1440": 1000, "390": 880 } },
+  { name: "hi", ms: { "1440": 2000, "390": 1780 } },
+  { name: "grid", ms: { "1440": 2800, "390": 2520 } },
+  { name: "hand-over", ms: { "1440": 3400, "390": 3100 } },
 ];
 
 // One moment for every run: the hero's availability line and other time-of-day text (IST) change with the clock, and
