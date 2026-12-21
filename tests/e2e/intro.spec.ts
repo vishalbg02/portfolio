@@ -184,6 +184,11 @@ test.describe("the opening sequence", () => {
       await status(page);
       await page.goto("/", { waitUntil: "commit" });
       await expect.poll(() => fx(page)).toMatch(/^(worker|main)$/);
+      if (how === "a click") await page.mouse.move(200, 300, { steps: 4 });
+      if (how === "the Skip button") {
+        const box = (await page.getByRole("button", { name: "Skip intro" }).boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      }
       await page.waitForTimeout(how === "a key" ? 300 : how === "a click" ? 1200 : 2200);
       await armSkip(page);
       if (how === "a key") await page.keyboard.press("Shift");
