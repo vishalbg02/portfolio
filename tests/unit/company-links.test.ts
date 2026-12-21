@@ -242,7 +242,7 @@ describe("GET /api/link", () => {
     const [id, sig] = token.split(".");
     const bodies = new Set<string>();
     for (const bad of [
-      `${id}.${sig!.slice(0, -1)}A`,
+      `${id}.${sig!.startsWith("A") ? "B" : "A"}${sig!.slice(1)}`,
       `${id}.`,
       `zzzzzzzz.${sig}`,
       "garbage",
