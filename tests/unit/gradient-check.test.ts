@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findGradients, scan } from "@/scripts/check-no-gradients";
+import { findGradients, isFunctionalMask, scan } from "@/scripts/check-no-gradients";
 
 describe("gradient checker", () => {
   it.each([
@@ -37,7 +37,16 @@ describe("gradient checker", () => {
     expect(m).toMatchObject({ file: "x.css", line: 3 });
   });
 
-  it("finds no gradients in the repository", () => {
+  it("finds no gradients in the repository beyond the cursor-light masks", () => {
     expect(scan(process.cwd())).toEqual([]);
+  });
+
+  it("allows a gradient only as a cursor-light mask variable in the cinema stylesheet", () => {
+    const mask =
+      "  --light-mask: radial-gradient(260px circle at var(--mx) var(--my), #000, transparent 70%);";
+    expect(isFunctionalMask("styles/cinema.css", mask)).toBe(true);
+    expect(isFunctionalMask("styles/work.css", mask)).toBe(false);
+    expect(isFunctionalMask("styles/cinema.css", "  background: linear-gradient(red, blue);")).toBe(false);
+    expect(isFunctionalMask("styles/cinema.css", "  --grad: linear-gradient(red, blue);")).toBe(false);
   });
 });

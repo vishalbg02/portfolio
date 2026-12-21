@@ -64,6 +64,7 @@ export default function TerminalDialog({
     }
     const result = run(command);
     if (result.egg) track("easter_egg_found", { name: result.egg });
+    if (result.found) unlock(result.found);
     if (result.action?.type !== "clear") {
       setEntries((e) => [...e, { id: nextId.current++, command, lines: result.lines }]);
     }

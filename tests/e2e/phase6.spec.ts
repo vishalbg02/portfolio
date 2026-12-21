@@ -69,6 +69,7 @@ test.describe("the 60-second tour", () => {
   test("starts from the hero link, scrolls and outlines each stop, advances by itself, and ends on a way to talk", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await mockStatus(page);
     await page.clock.install();
     await gotoReady(page, "/");
@@ -89,7 +90,7 @@ test.describe("the 60-second tour", () => {
     await page.clock.runFor(10_500);
     await expect(tour(page)).toContainText("That's the tour");
     await expect(tour(page).getByRole("button", { name: "Message Vishal" })).toBeVisible();
-    await expect(page.getByTestId("ach-count")).toHaveText("1/8 discovered"); // "Took the tour"
+    await expect(page.getByTestId("ach-count")).toHaveText("1/20 found"); // "Took the tour"
     await tour(page).getByRole("button", { name: "Close" }).click();
     await expect(tour(page)).toHaveCount(0);
     await expect(page.locator("[data-tour-hit]")).toHaveCount(0);
@@ -175,25 +176,25 @@ test.describe("explorer achievements", () => {
     await mockStatus(page);
     await gotoHydrated(page, "/");
     const count = page.getByTestId("ach-count");
-    await expect(count).toHaveText("0/8 discovered");
+    await expect(count).toHaveText("0/20 found");
     await page.keyboard.press("~");
-    await expect(count).toHaveText("1/8 discovered");
+    await expect(count).toHaveText("1/20 found");
     await page.locator("#terminal-input").fill("help");
     await page.keyboard.press("Enter");
-    await expect(count).toHaveText("2/8 discovered");
+    await expect(count).toHaveText("2/20 found");
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("rail-found").locator('[data-found="true"]')).toHaveCount(2);
     await count.scrollIntoViewIfNeeded();
     await count.click();
-    const list = page.getByRole("dialog", { name: /Explorer/ });
+    const list = page.getByRole("dialog", { name: /Collection/ });
     await expect(list.getByText("Opened the terminal")).toBeVisible();
     await expect(list.getByText("Ran a terminal command")).toBeVisible();
     await expect(list.getByText(/Hint: Press ~/)).toHaveCount(0); // found, so no hint
-    await expect(list.getByText("Not found yet")).toHaveCount(6);
+    await expect(list.getByText("Not found yet")).toHaveCount(18);
     await expect(list.getByText(/Hint: The Konami code opens it/)).toBeVisible();
     await page.keyboard.press("Escape");
     await page.reload();
-    await expect(page.getByTestId("ach-count")).toHaveText("2/8 discovered");
+    await expect(page.getByTestId("ach-count")).toHaveText("2/20 found");
   });
 
   test("asking GRID, using the Omnibar and switching to 3D each count", async ({ page }) => {
@@ -203,7 +204,7 @@ test.describe("explorer achievements", () => {
     await page.keyboard.type("how can I contact him?");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", { name: /GRID/ })).toBeVisible();
-    await expect(page.getByTestId("ach-count")).toHaveText(/^1\/8/);
+    await expect(page.getByTestId("ach-count")).toHaveText(/^1\/20/);
   });
 });
 

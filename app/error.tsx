@@ -1,6 +1,8 @@
 "use client";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { CONTACT_EMAIL } from "@/content/contact-email";
+import Link from "next/link";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
@@ -19,6 +21,17 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           Go home
         </ButtonLink>
       </div>
+      <p className="mt-8 max-w-xl text-sm text-muted">
+        If it keeps happening, I&apos;d like to know:{" "}
+        <Link href="/contact" className="text-link underline-offset-4 hover:underline">
+          send me a note
+        </Link>{" "}
+        or email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="text-link underline-offset-4 hover:underline">
+          {CONTACT_EMAIL}
+        </a>
+        .
+      </p>
     </section>
   );
 }

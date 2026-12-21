@@ -23,12 +23,12 @@ export type Beats = {
 
 /** Desktop, phone and short timings (ms). The CSS in styles/intro.css uses the same numbers. */
 export const BEATS: Record<"wide" | "phone" | "short", Beats> = {
-  wide: { rain: [800, 2200], hi: [2200, 3600], grid: [3600, 4600], out: [4600, 5600], end: 5600 },
-  phone: { rain: [700, 1800], hi: [1800, 3000], grid: [3000, 3900], out: [3900, 4800], end: 4800 },
+  wide: { rain: [500, 1500], hi: [1500, 2500], grid: [2500, 3100], out: [3100, 3800], end: 3800 },
+  phone: { rain: [450, 1300], hi: [1300, 2250], grid: [2250, 2800], out: [2800, 3500], end: 3500 },
   short: { rain: [0, 0], hi: [0, 350], grid: [350, 650], out: [650, 1000], end: 1000 },
 };
 /** The engine must take the stage by then, or the CSS fallback plays instead (and the engine stays out). */
-export const CLAIM_BY: Record<Kind, number> = { full: 1400, short: 400 };
+export const CLAIM_BY: Record<Kind, number> = { full: 900, short: 400 };
 /** The shortest rain when the engine joins late: the end time never moves, the rain shrinks. */
 const MIN_RAIN = 400;
 

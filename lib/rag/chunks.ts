@@ -2,9 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { graphs } from "@/components/diagram/graphs";
+import { GAMES, GAME_IDS } from "@/lib/arcade/games";
+import { availability } from "@/content/availability";
 import { answeredNotes } from "@/content/interview";
 import { profile as defaultProfile } from "@/content/profile";
-import type { Profile } from "@/lib/content/profile-schema";
+import { filledMetrics, type Profile } from "@/lib/content/profile-schema";
 import { workStatus } from "@/lib/content/work-status";
 import { slugify } from "@/lib/utils/slugify";
 import type { Chunk } from "./types";
@@ -117,6 +119,24 @@ export function profileChunks(p: Profile = defaultProfile): Chunk[] {
         pr.live ? `Live at ${pr.live}.` : pr.badge ? `${pr.badge}.` : null,
         pr.store ? `Available on Google Play: ${pr.store}.` : null,
         pr.repo ? `Source code: ${pr.repo}.` : null,
+        ...filledMetrics(pr.metrics).map((m) => `${m.label}: ${m.value}.`),
+      ]),
+    }),
+  );
+
+  p.alsoBuilt.forEach((pr) =>
+    chunks.push({
+      id: `also-${pr.slug}`,
+      title: `${pr.name} — ${pr.tagline}`,
+      url: `/work#${pr.slug}`,
+      text: join([
+        `${pr.name} (also built, ${pr.period}): ${pr.tagline}. ${pr.context}.`,
+        pr.badge ? `${pr.badge}.` : null,
+        pr.summary,
+        `Stack: ${pr.stack.join(", ")}.`,
+        pr.live ? `Live at ${pr.live}.` : null,
+        `Repository: ${pr.repo}.`,
+        ...filledMetrics(pr.metrics).map((m) => `${m.label}: ${m.value}.`),
       ]),
     }),
   );
@@ -168,7 +188,7 @@ export function profileChunks(p: Profile = defaultProfile): Chunk[] {
     url: "/#contact",
     text: join([
       `Contact ${p.name}: email ${contact.email}, phone ${contact.phone}, WhatsApp ${contact.whatsapp}, LinkedIn ${contact.linkedin}, GitHub ${contact.github}.`,
-      "There is also a contact form on the site; he usually replies within a few hours (Bengaluru, IST).",
+      `There is also a contact form on the site; he usually replies within ${availability.replyWithin} (Bengaluru, IST).`,
     ]),
   });
   chunks.push({
@@ -275,8 +295,23 @@ export function interviewChunks(p: Pick<Profile, "name"> = defaultProfile, notes
   }));
 }
 
+export function arcadeChunk(): Chunk {
+  return {
+    id: "arcade",
+    title: "The arcade: games on this site",
+    url: "/arcade",
+    text: join([
+      `This site has an arcade at /arcade with ${GAME_IDS.length} small games about the job of a developer.`,
+      ...GAME_IDS.map(
+        (id) => `${GAMES[id].title} (${GAMES[id].tagline}): ${GAMES[id].about} Par: ${GAMES[id].parLabel}.`,
+      ),
+      "Open it from Arcade in the menu, the terminal command play, or by asking GRID to play. Scores and progress are kept in the visitor's browser; an optional global board stores only a nickname and a score.",
+    ]),
+  };
+}
+
 export async function buildCorpus(root = process.cwd(), p: Profile = defaultProfile): Promise<Chunk[]> {
-  const chunks = [...profileChunks(p), ...interviewChunks(p)];
+  const chunks = [...profileChunks(p), ...interviewChunks(p), arcadeChunk()];
   for (const project of p.projects) {
     const raw = await readFile(path.join(root, "content", "work", `${project.slug}.mdx`), "utf8");
     chunks.push(...caseStudyChunks(project.slug, project.name, raw));

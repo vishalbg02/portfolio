@@ -65,7 +65,7 @@ export function pixelCanvas(mode: "push" | "lift"): SectionFx {
       if (live) return;
       live = true;
       const css = getComputedStyle(document.documentElement);
-      colors = [0, 1, 2, 3, 4].map((l) => css.getPropertyValue(`--grid-${l}`).trim() || "#39d353");
+      colors = [0, 1, 2, 3, 4].map((l) => css.getPropertyValue(`--grid-${l}`).trim() || "#45ad5c");
       canvas ??= Object.assign(document.createElement("canvas"), { className: "px-fx" });
       canvas.setAttribute("aria-hidden", "true");
       const r = svg!.getBoundingClientRect();

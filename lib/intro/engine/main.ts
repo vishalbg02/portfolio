@@ -39,10 +39,10 @@ function colors(): string[] {
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
   return [
     v("--grid-0", "#161b22"),
-    v("--grid-1", "#0e4429"),
-    v("--grid-2", "#006d32"),
-    v("--grid-3", "#26a641"),
-    v("--grid-4", "#39d353"),
+    v("--grid-1", "#12361f"),
+    v("--grid-2", "#19572f"),
+    v("--grid-3", "#2c8443"),
+    v("--grid-4", "#45ad5c"),
     v("--bg", "#0d1117"),
   ];
 }

@@ -29,6 +29,62 @@ const List = ({ title, items, empty }: { title: string; items: string[]; empty: 
   </div>
 );
 
+function OrderDiff({ diff }: { diff: NonNullable<Resume["diff"]> }) {
+  return (
+    <div data-resume-diff="">
+      <h4 className="font-mono text-[11px] tracking-[0.1em] text-muted uppercase">Before → after</h4>
+      <div className="mt-1.5 space-y-2.5">
+        {diff.map((d) => (
+          <div key={d.section}>
+            <p className="text-xs font-medium text-text">{d.section}</p>
+            <div className="mt-1 grid grid-cols-2 gap-2 text-xs">
+              <ol
+                aria-label={`${d.section}, before`}
+                className="space-y-0.5 rounded-sm border border-border p-2 text-muted"
+              >
+                {d.before.map((b, i) => (
+                  <li key={b} className="flex gap-1.5">
+                    <span aria-hidden="true" className="font-mono">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 break-words">{b}</span>
+                  </li>
+                ))}
+              </ol>
+              <ol
+                aria-label={`${d.section}, after`}
+                className="space-y-0.5 rounded-sm border border-accent p-2 text-text"
+              >
+                {d.after.map((a, i) => {
+                  const was = d.before.indexOf(a);
+                  const up = was === -1 || was > i;
+                  return (
+                    <li key={a} className="flex gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={up ? "font-mono text-accent" : "font-mono text-muted"}
+                      >
+                        {up ? "↑" : i + 1}
+                      </span>
+                      <span className="min-w-0 break-words">
+                        {a}
+                        {up ? <span className="sr-only"> (moved up)</span> : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-muted">
+        Only the order changes. No sentence is added, removed or rewritten.
+      </p>
+    </div>
+  );
+}
+
 /** A tailored résumé: what moved, what is emphasised, what is still a gap, and the one-page PDF to download. */
 export function ResumeCard({ part }: { part: Resume }) {
   const [busy, setBusy] = useState(false);
@@ -76,6 +132,7 @@ export function ResumeCard({ part }: { part: Resume }) {
         Tailored résumé{part.role ? ` · ${part.role}` : ""}
       </p>
       <div className="mt-3 space-y-3">
+        {part.diff && part.diff.length > 0 ? <OrderDiff diff={part.diff} /> : null}
         <List
           title="Moved up"
           items={part.movedUp}

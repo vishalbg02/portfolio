@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { gotoReady, settleAnimations, ownClient } from "./helpers";
+import { gotoReady, loadIslands, settleAnimations, ownClient } from "./helpers";
 
 /** V2 · Phase 2: interactive hero terminal and the phone dock. */
 const mockStatus = (page: Page, delayMs = 0) =>
@@ -33,45 +33,28 @@ test.beforeEach(async ({ context }) => ownClient(context));
 test.describe("hero terminal", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("types the command with CSS, then the rows appear in order; the ✓ lands when the ping resolves", async ({
+  test("lists each live site, the last commit and the last deploy; a status lands when the ping resolves", async ({
     page,
   }) => {
     await mockStatus(page, 900);
     await page.goto("/");
-    const checks = hero(page).locator("details > summary > span[aria-hidden='true']:first-child");
-    // while the ping is outstanding the live rows show "…", the rows with nothing to ping show ✓
-    await expect(checks.nth(0)).toHaveText("…");
-    await expect(checks.nth(1)).toHaveText("✓");
-    await expect(checks.nth(0)).toHaveText("✓", { timeout: 5000 });
-    await expect(checks.nth(3)).toHaveText("!"); // degraded
-    // the typed command is real text in the DOM
-    await expect(hero(page).getByText("ship --all", { exact: true })).toBeVisible();
+    const status = page.getByTestId("live-status");
+    await expect(status.getByText("status --live")).toBeVisible();
+    await expect(status.getByRole("status").first()).toBeAttached();
+    await expect(status.getByText("Live · 142 ms")).toBeVisible({ timeout: 5000 });
+    await expect(status.getByText("Degraded")).toBeVisible();
+    await expect(status.getByText("last commit")).toBeVisible();
+    await expect(status.getByText("last deploy")).toBeVisible();
   });
 
-  test("reserves its final height: nothing shifts while the terminal animates in", async ({ page }) => {
-    await mockStatus(page);
+  test("reserves its final height: nothing shifts while the statuses arrive", async ({ page }) => {
+    await mockStatus(page, 900);
     await page.goto("/", { waitUntil: "commit" });
-    const box = hero(page).locator("div.rounded-card").first();
+    const box = page.getByTestId("live-status");
     await box.waitFor();
     const h0 = (await box.boundingBox())!.height;
-    await page.waitForTimeout(2300);
+    await expect(box.getByText("Live · 142 ms")).toBeVisible({ timeout: 5000 });
     expect(Math.abs((await box.boundingBox())!.height - h0)).toBeLessThanOrEqual(1);
-  });
-
-  test("rows expand in place, one at a time, with summary, stack and links", async ({ page }) => {
-    await mockStatus(page);
-    await gotoReady(page, "/");
-    const rows = hero(page).locator("details");
-    await expect(rows.nth(3)).toBeVisible();
-    await rows.nth(0).locator("summary").click();
-    await expect(rows.nth(0)).toHaveAttribute("open", "");
-    await expect(rows.nth(0).getByRole("link", { name: /Case study/ })).toBeVisible();
-    await expect(
-      rows.nth(0).getByRole("list", { name: /stack/i }).getByRole("listitem").first(),
-    ).toBeVisible();
-    await rows.nth(1).locator("summary").click();
-    await expect(rows.nth(1)).toHaveAttribute("open", "");
-    await expect(rows.nth(0)).not.toHaveAttribute("open", ""); // exclusive group
   });
 
   test("clicking the terminal focuses the prompt; help, ship --all and unknown commands respond", async ({
@@ -80,9 +63,7 @@ test.describe("hero terminal", () => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await expect(prompt(page)).toBeVisible();
-    await hero(page)
-      .locator("div.px-4.py-4")
-      .click({ position: { x: 300, y: 8 } });
+    await page.getByTestId("live-status").getByText("status --live").click();
     await expect(prompt(page)).toBeFocused();
     await expect(hero(page).getByText("try:")).toBeVisible();
     await run(page, "help");
@@ -170,7 +151,7 @@ test.describe("hero terminal", () => {
           setTimeout(() => resolve(""), 2500);
         }),
     );
-    expect(["H1:hero:text", "P:hero:text"]).toContain(lcp);
+    expect(["H1:hero:text", "P:hero:text", "IMG:hero:text"]).toContain(lcp);
     await settleAnimations(page);
     await page.waitForTimeout(1900); // let the terminal finish animating before axe reads colours
     const v = (
@@ -182,21 +163,15 @@ test.describe("hero terminal", () => {
     expect(v).toEqual([]);
   });
 
-  test("reduced motion: the finished terminal is shown at once", async ({ browser }) => {
+  test("reduced motion: the status terminal is shown at once and no field is drawn", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await mockStatus(page);
     await page.goto("/");
-    const op = await hero(page)
-      .locator("details")
-      .nth(3)
-      .evaluate((el) => getComputedStyle(el.parentElement!).opacity);
+    const op = await page.getByTestId("live-status").evaluate((el) => getComputedStyle(el).opacity);
     expect(op).toBe("1");
-    expect(
-      await hero(page)
-        .locator(".term-type")
-        .evaluate((el) => el.getBoundingClientRect().width),
-    ).toBeGreaterThan(40);
+    await page.waitForTimeout(1500);
+    await expect(page.getByTestId("hero-field")).toHaveCount(0);
     await ctx.close();
   });
 });
@@ -224,19 +199,21 @@ test.describe("phone dock", () => {
     await desktop.close();
   });
 
-  test("Work scrolls to the work section; Contact to contact; Résumé navigates; GRID opens the chat", async ({
+  test("Work scrolls to the work section; Contact opens the panel; Résumé navigates; GRID opens the chat", async ({
     page,
   }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await dock(page).getByRole("link", { name: "Contact" }).click();
-    await expect(page).toHaveURL(/#contact$/);
-    await expect
-      .poll(() => page.evaluate(() => document.getElementById("contact")!.getBoundingClientRect().top))
-      .toBeLessThan(400);
-    await page.evaluate(() => window.scrollBy(0, -40)); // scrolling up brings the dock back
+    const panel = page.getByRole("dialog", { name: "Let's talk" });
+    await expect(panel).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await dock(page).getByRole("link", { name: "Work" }).click();
     await expect(page).toHaveURL(/#work$/);
+    await page.evaluate(() => window.scrollBy(0, -40));
+    await expect(dock(page)).toHaveAttribute("data-hidden", "false");
     await dock(page).getByRole("button", { name: "Ask GRID" }).click();
     await expect(page.getByRole("dialog", { name: /GRID/ })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -248,6 +225,7 @@ test.describe("phone dock", () => {
   test("hides on scroll down, returns on scroll up", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
+    await loadIslands(page);
     await page.evaluate(() => window.scrollTo(0, 1200));
     await expect(dock(page)).toHaveAttribute("data-hidden", "true");
     await page.evaluate(() => window.scrollTo(0, 900));

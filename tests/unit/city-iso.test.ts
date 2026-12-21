@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   FLOOR,
   HOME,
+  MAX_SPIN,
+  RIPPLE,
   TOWER,
+  coast,
+  releaseSpin,
+  rippleLift,
   blockPolys,
   buildCity,
   centreOn,
@@ -302,5 +307,68 @@ describe("shade and stagger", () => {
           const [a, b] = items[i]!.x < items[j]!.x ? [items[i]!, items[j]!] : [items[j]!, items[i]!];
           expect(a.x + a.width + 8).toBeLessThanOrEqual(b.x);
         }
+  });
+});
+
+describe("the skyline's motion", () => {
+  it("lifts the hovered day most and its neighbours less, to nothing at RIPPLE", () => {
+    expect(rippleLift(0, 0, 0.6)).toBeCloseTo(0.6);
+    const near = rippleLift(1, 0, 0.6);
+    const far = rippleLift(2, 0, 0.6);
+    expect(near).toBeLessThan(0.6);
+    expect(far).toBeLessThan(near);
+    expect(far).toBeGreaterThan(0);
+    expect(rippleLift(RIPPLE, 0, 0.6)).toBe(0);
+    expect(rippleLift(2, 3, 0.6)).toBe(0);
+    let lifted = 0;
+    for (let w = -4; w <= 4; w++) for (let d = -4; d <= 4; d++) if (rippleLift(w, d, 0.6) > 0) lifted++;
+    expect(lifted).toBe(25);
+  });
+
+  it("a flick coasts down to a stop", () => {
+    let v = 0.004;
+    let turned = 0;
+    let frames = 0;
+    while (v && frames < 1000) {
+      turned += v * 16;
+      v = coast(v, 16);
+      frames++;
+    }
+    expect(v).toBe(0);
+    expect(frames).toBeLessThan(200);
+    expect(turned).toBeGreaterThan(0.5);
+    expect(turned).toBeLessThan(1.2);
+  });
+
+  it("the release speed comes from fresh samples only, and is capped", () => {
+    expect(releaseSpin([], 100)).toBe(0);
+    expect(releaseSpin([{ t: 0, yaw: 0 }], 10)).toBe(0);
+    expect(
+      releaseSpin(
+        [
+          { t: 0, yaw: 0 },
+          { t: 40, yaw: -0.08 },
+        ],
+        50,
+      ),
+    ).toBeCloseTo(-0.002);
+    expect(
+      releaseSpin(
+        [
+          { t: 0, yaw: 0 },
+          { t: 40, yaw: -0.08 },
+        ],
+        200,
+      ),
+    ).toBe(0);
+    expect(
+      releaseSpin(
+        [
+          { t: 0, yaw: 0 },
+          { t: 10, yaw: 1 },
+        ],
+        12,
+      ),
+    ).toBe(MAX_SPIN);
   });
 });

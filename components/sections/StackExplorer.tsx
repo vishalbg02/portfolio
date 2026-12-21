@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { identityBg } from "@/components/work/identity";
 import { track } from "@/lib/analytics";
 import { openGrid } from "@/lib/grid/events";
 import { connections, type Active } from "@/lib/stack/map";
 import type { StackGroup, StackItem, UseNode } from "@/lib/stack/usage";
 import { cn } from "@/lib/utils/cn";
-
-type Pt = { x: number; y: number };
+import { StackConstellation, nodeSub } from "./StackConstellation";
 
 const NONE: Active = { skill: null, node: null };
 
@@ -25,18 +24,12 @@ function NodeMark({ node, size = "size-2" }: { node: UseNode; size?: string }) {
   );
 }
 
-/** A flat S-curve between two anchors (a straight run in the middle, so lines read as wiring, not as swirls). */
-export const wire = (a: Pt, b: Pt) => {
-  const dx = (b.x - a.x) * 0.5;
-  return `M${a.x} ${a.y}C${a.x + dx} ${a.y} ${b.x - dx} ${b.y} ${b.x} ${b.y}`;
-};
-
 /**
- * The stack as a connection map. Wide screens: skills on the left, grouped by area, where they were used on the right
- * (the projects, and the internships that are not a project of their own), and flat 1 px lines between every skill and
- * the places that used it (faint until you point at one). Hover, focus or pick a skill and its lines light up and draw
- * in; pick a place and every skill it used lights up. Phones: an accordion by area, each skill showing a square per
- * place, with the same facts in a line under the one you tapped.
+ * The stack, two ways. Wide screens open on a constellation (StackConstellation): skills, and the places that used
+ * them (the projects, and the internships that are not a project of their own), joined by a line for every real
+ * connection. Hover, focus or pick a skill and its places light up with the lines in the profile that prove it; pick a
+ * place and every skill it used lights up, the rest dim. The list view (the accessible alternative, and what phones
+ * get) is an accordion by area, each skill showing a square per place, with the same facts under the one you tapped.
  * Every skill can ask GRID "where did he use it?". A skill nothing on the map used says where it comes from instead
  * (a leadership role, a certificate, this site, or coursework & practice), so nothing is linked that profile.ts does
  * not back up.
@@ -56,6 +49,7 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
   const [hovered, setHovered] = useState<Active>(NONE);
   const [pinned, setPinned] = useState<Active>(NONE);
   const [open, setOpen] = useState<string | null>(groups[0]?.id ?? null);
+  const [view, setView] = useState<"map" | "list">("map");
   const active: Active = {
     skill: hovered.skill ?? (hovered.node ? null : pinned.skill),
     node: hovered.node ?? (hovered.skill ? null : pinned.node),
@@ -66,40 +60,6 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
   const activeNode = nodes.find((n) => n.id === active.node) ?? null;
   const litNodes = nodes.filter((n) => lit.nodes.includes(n.id));
   const nodeName = (id: string) => nodes.find((n) => n.id === id)?.name ?? id;
-
-  const wrap = useRef<HTMLDivElement>(null);
-  const skillEls = useRef(new Map<string, HTMLElement>());
-  const markerEls = useRef(new Map<string, HTMLElement>());
-  const [pts, setPts] = useState<{
-    skills: Record<string, Pt>;
-    markers: Record<string, Pt>;
-    w: number;
-    h: number;
-  }>({ skills: {}, markers: {}, w: 0, h: 0 });
-
-  // Where everything is, relative to the wrapper: a skill's right edge and a project's left edge are the wire ends.
-  const measure = useCallback(() => {
-    const box = wrap.current?.getBoundingClientRect();
-    if (!box) return;
-    const at = (el: HTMLElement, side: "left" | "right"): Pt => {
-      const r = el.getBoundingClientRect();
-      return { x: (side === "left" ? r.left : r.right) - box.left, y: r.top - box.top + r.height / 2 };
-    };
-    setPts({
-      skills: Object.fromEntries([...skillEls.current].map(([k, el]) => [k, at(el, "right")])),
-      markers: Object.fromEntries([...markerEls.current].map(([k, el]) => [k, at(el, "left")])),
-      w: box.width,
-      h: box.height,
-    });
-  }, []);
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el || !wide) return;
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [measure, wide, open]);
 
   // The matching project cards elsewhere on the page light up too.
   useEffect(() => {
@@ -140,10 +100,6 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
     const pressed = pinned.skill === item.name;
     return (
       <button
-        ref={(el) => {
-          if (el) skillEls.current.set(item.name, el);
-          else skillEls.current.delete(item.name);
-        }}
         type="button"
         aria-pressed={pressed}
         aria-describedby={active.skill === item.name ? liveId : undefined}
@@ -177,41 +133,53 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
   const detail = (
     <div id={liveId} aria-live="polite" className="min-h-9 font-mono text-xs text-muted">
       {activeItem ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {activeItem.used.length ? (
-            <>
-              <span>
-                <span className="text-text">{activeItem.name}</span> used in
+        <>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {activeItem.used.length ? (
+              <>
+                <span>
+                  <span className="text-text">{activeItem.name}</span> used in
+                </span>
+                {litNodes.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.href}
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border px-2.5 py-1 text-text transition-colors hover:border-border-2"
+                  >
+                    <NodeMark node={n} />
+                    {n.name}
+                    {n.kind === "role" ? <span className="text-muted">· {n.sub.split(" · ")[0]}</span> : null}
+                  </Link>
+                ))}
+              </>
+            ) : (
+              <span className="max-w-[60ch] text-[13px] leading-snug">
+                <span className="text-text">{activeItem.name}</span>: {activeItem.elsewhere?.text}
               </span>
-              {litNodes.map((n) => (
-                <Link
-                  key={n.id}
-                  href={n.href}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border px-2.5 py-1 text-text transition-colors hover:border-border-2"
-                >
-                  <NodeMark node={n} />
-                  {n.name}
-                  {n.kind === "role" ? <span className="text-muted">· {n.sub.split(" · ")[0]}</span> : null}
-                </Link>
+            )}
+            <button
+              type="button"
+              data-cursor-label="Ask GRID"
+              onClick={() => openGrid({ question: `Where did he use ${activeItem.name}?` })}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border-2 px-2.5 py-1 text-text transition-colors hover:border-accent hover:text-accent pointer-coarse:min-h-11"
+            >
+              <span aria-hidden="true" className="text-accent">
+                ?
+              </span>
+              Ask GRID where
+            </button>
+          </div>
+          {Object.keys(activeItem.evidence).length ? (
+            <ul data-evidence="" className="mt-3 max-w-[80ch] space-y-1.5 text-[13px] leading-snug">
+              {Object.entries(activeItem.evidence).map(([id, text]) => (
+                <li key={id} className="flex gap-2">
+                  <span className="shrink-0 text-text">{nodeName(id)}:</span>
+                  <span>{text}</span>
+                </li>
               ))}
-            </>
-          ) : (
-            <span className="max-w-[60ch] text-[13px] leading-snug">
-              <span className="text-text">{activeItem.name}</span>: {activeItem.elsewhere?.text}
-            </span>
-          )}
-          <button
-            type="button"
-            data-cursor="ask"
-            onClick={() => openGrid({ question: `Where did he use ${activeItem.name}?` })}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-border-2 px-2.5 py-1 text-text transition-colors hover:border-accent hover:text-accent pointer-coarse:min-h-11"
-          >
-            <span aria-hidden="true" className="text-accent">
-              ?
-            </span>
-            Ask GRID where
-          </button>
-        </div>
+            </ul>
+          ) : null}
+        </>
       ) : activeNode ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
@@ -238,15 +206,11 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
     </div>
   );
 
-  const marker = (n: UseNode, kind: "node" | "chip") => {
+  const marker = (n: UseNode) => {
     const on = lit.nodes.includes(n.id);
     const count = items.filter((i) => i.used.includes(n.id)).length;
     return (
       <button
-        ref={(el) => {
-          if (el) markerEls.current.set(n.id, el);
-          else markerEls.current.delete(n.id);
-        }}
         type="button"
         data-marker={n.id}
         data-marker-kind={n.kind}
@@ -256,107 +220,73 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
         onClick={() => pinNode(n.id)}
         className={cn(
           "inline-flex items-center gap-2 rounded-sm border text-left font-mono text-xs transition-colors",
-          kind === "node" ? "min-h-14 w-full px-3.5" : "min-h-11 px-3 md:pointer-fine:min-h-9",
+          "min-h-11 px-3 md:pointer-fine:min-h-9",
           on ? "border-accent bg-grid-1/40 text-text" : "border-border-2 text-text hover:border-accent",
         )}
       >
         <NodeMark node={n} size="size-2.5" />
         <span className="min-w-0 flex-1">
           <span className="block text-[13px]">{n.name}</span>
-          {kind === "node" ? (
-            <span className="block text-muted">
-              {n.kind === "role" ? `${n.sub.split(" · ")[0]} · ` : ""}
-              {count} skills
-            </span>
-          ) : null}
+          <span className="sr-only">, {nodeSub(n, count)}</span>
         </span>
       </button>
     );
   };
 
-  const baseWires = items.flatMap((i) => i.used.map((id) => [i.name, id] as const));
-
-  if (wide) {
-    return (
-      <div ref={wrap} className="relative">
-        <div className="grid grid-cols-[minmax(0,5fr)_minmax(96px,3fr)_minmax(0,4fr)]">
-          <ul className="space-y-3">
-            {groups.map((g) => (
-              <li key={g.id}>
-                <h3 className="mb-1 font-mono text-xs tracking-[0.12em] text-muted uppercase">{g.label}</h3>
-                <ul>
-                  {g.items.map((item) => (
-                    <li key={item.name}>{skillRow(item)}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-          <div aria-hidden="true" />
-          <div className="flex flex-col justify-between gap-3 py-8">
-            <p className="font-mono text-[11px] tracking-[0.12em] text-muted uppercase">Used in</p>
-            <ul className="flex flex-1 flex-col justify-around gap-3">
-              {nodes.map((n) => (
-                <li key={n.id}>{marker(n, "node")}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Flat 1 px wires: every connection faint, and the lit ones in the accent colour, drawn in. */}
-        <svg
-          aria-hidden="true"
-          data-testid="stack-lines"
-          width={pts.w}
-          height={pts.h}
-          viewBox={`0 0 ${Math.max(1, pts.w)} ${Math.max(1, pts.h)}`}
-          className="pointer-events-none absolute inset-0 z-10 overflow-visible"
+  const toggle = wide ? (
+    <div
+      role="group"
+      aria-label="Stack view"
+      className="mb-4 inline-flex rounded-pill border border-border p-0.5"
+    >
+      {(
+        [
+          ["map", "Constellation"],
+          ["list", "List"],
+        ] as const
+      ).map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => setView(v)}
+          className={cn(
+            "min-h-7 rounded-pill px-3 font-mono text-xs transition-colors",
+            view === v ? "bg-surface-2 text-text" : "text-muted hover:text-text",
+          )}
         >
-          <g data-layer="base" opacity={lit.pairs.length ? 0.35 : 0.9}>
-            {baseWires.map(([skill, id]) => {
-              const a = pts.skills[skill];
-              const b = pts.markers[id];
-              if (!a || !b) return null;
-              return (
-                <path
-                  key={`${skill}>${id}`}
-                  d={wire(a, b)}
-                  fill="none"
-                  stroke="var(--border)"
-                  strokeWidth={1}
-                />
-              );
-            })}
-          </g>
-          {lit.pairs.map(([skill, id]) => {
-            const a = pts.skills[skill];
-            const b = pts.markers[id];
-            if (!a || !b) return null;
-            return (
-              <g key={`${skill}>${id}`} className="stack-line">
-                <path
-                  d={wire(a, b)}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth={1}
-                  pathLength={1}
-                  className="stack-wire"
-                />
-                <rect x={a.x - 2.5} y={a.y - 2.5} width={5} height={5} fill="var(--accent)" />
-                <rect x={b.x - 2.5} y={b.y - 2.5} width={5} height={5} fill="var(--accent)" />
-              </g>
-            );
-          })}
-        </svg>
+          {text}
+        </button>
+      ))}
+    </div>
+  ) : null;
 
+  if (wide && view === "map") {
+    return (
+      <div>
+        {toggle}
+        <StackConstellation
+          items={items}
+          nodes={nodes}
+          lit={lit}
+          pinned={pinned}
+          active={active}
+          liveId={liveId}
+          hoverSkill={hoverSkill}
+          hoverNode={hoverNode}
+          pinSkill={pinSkill}
+          pinNode={pinNode}
+          mark={(n) => <NodeMark node={n} size="size-2.5" />}
+        />
         <div className="mt-6 border-t border-border pt-4">{detail}</div>
       </div>
     );
   }
 
-  // Phones: an accordion by area. Everything stays reachable by touch, and the lines give way to dots.
+  // The list: phones, and the accessible alternative to the constellation on wide screens.
   return (
-    <div ref={wrap}>
+    <div>
+      {toggle}
       <ul className="space-y-2">
         {groups.map((g) => {
           const expanded = open === g.id;
@@ -398,7 +328,7 @@ export function StackExplorer({ groups, nodes }: { groups: StackGroup[]; nodes: 
         <p className="mb-3 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">Used in</p>
         <ul className="flex flex-wrap gap-2">
           {nodes.map((n) => (
-            <li key={n.id}>{marker(n, "chip")}</li>
+            <li key={n.id}>{marker(n)}</li>
           ))}
         </ul>
         {pinned.node ? <div className="mt-4">{detail}</div> : null}

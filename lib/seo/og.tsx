@@ -9,12 +9,12 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_TYPE = "image/png";
 
 const BG = "#0d1117";
-const SURFACE = "#161b22";
-const BORDER = "#30363d";
-const TEXT = "#e6edf3";
+const SURFACE = "#151a21";
+const BORDER = "#2d333b";
+const TEXT = "#e3e9ef";
 const MUTED = "#8b949e";
-const GREEN = "#3fb950";
-const LEVELS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
+const GREEN = "#45ad5c";
+const LEVELS = ["#161b22", "#12361f", "#19572f", "#2c8443", "#45ad5c"];
 
 /** Deterministic pseudo-random levels so the motif is stable between builds. */
 function level(x: number, y: number): number {

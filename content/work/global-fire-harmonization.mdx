@@ -1,0 +1,65 @@
+---
+slug: global-fire-harmonization
+description: Case study of Global Fire Harmonization, which puts NASA's MODIS and VIIRS fire detections on one scale and gives an honest monthly verdict for any place. Built for the NASA Space Apps Challenge.
+glance:
+  role: Project lead, team of 3
+  platform: Web app and Python pipeline (runs locally)
+  status: Built and validated (method 0.1.0)
+todo:
+  - "TODO(vishal): the Why / Trade-off lines are taken from the project's README, not from your own notes. Reword them in your voice if you want to."
+  - "TODO(vishal): add the Space Apps judging result to profile.ts (metrics → Space Apps result) once it is announced."
+---
+
+## The problem
+
+Satellite fire records jump every time a new satellite joins. When S-NPP VIIRS joined MODIS in January 2012, raw counts stepped up 2.6 to 4.3 times across regions, and again 1.6 to 2.1 times when NOAA-20 joined in April 2018. That is not more fire: the camera changed. So the question the challenge asked is hard to answer from raw counts: did fire activity really change here, or only the satellites watching it?
+
+## What I built
+
+A pipeline and a web app, built for the NASA Space Apps Challenge 2026 as a team of three with Kaushik and Swastik Sahu. I led it: I set the scope, defined the validation cases, pre-registered the pass and fail thresholds before we saw any result, and reviewed and merged every pull request.
+
+- **One scale.** Each VIIRS satellite is converted to the Aqua MODIS scale using only the years they flew together, then the satellites are combined with honest uncertainty.
+- **A verdict for any place and month.** Every 0.5° cell, country, continent, the world or a drawn area gets a monthly verdict from July 2002 to November 2026: above, within or below normal, with a probability, a 90% interval, the satellites used and the reasons.
+- **A read-only API and a 3D globe.** FastAPI and DuckDB serve the products; the app is React and TypeScript with MapLibre, deck.gl and ECharts.
+
+## Try it
+
+There is no public deployment: the app runs locally on the full NASA FIRMS archive. This is its own screenshot.
+
+<Demo />
+
+## Key decisions
+
+<Decisions>
+  <Decision
+    title="Fixed conversion ratios from the overlap years"
+    why="Ratios come only from the years two satellites flew together and are never re-fitted per year, so a real change in fire is not absorbed into the conversion."
+    tradeoff="In extreme months the converted VIIRS reads 20 to 40% low. We diagnosed it and built a fix, but our own pre-registered rule rejected the fix."
+  />
+  <Decision
+    title="“Cannot determine” is an answer"
+    why="A verdict is given only when it is at least 80% likely. When the evidence is too weak, the tool says so instead of guessing."
+    tradeoff="Some places get no verdict: in Australia's Black Summer the country is above normal while many quiet cells read “cannot determine”."
+  />
+  <Decision
+    title="Tests published before the results"
+    why="We wrote down the validation cases and thresholds before seeing any result, so the tests could not be bent to fit."
+    tradeoff="18 of the 38 results failed. The app shows the failures as clearly as the passes."
+  />
+</Decisions>
+
+## Architecture
+
+From NASA's detections to a verdict on the globe. Hover or focus a layer for its job, or press **Run request**.
+
+<Architecture />
+
+## Code in the wild
+
+How the satellites are combined: a real excerpt from the pipeline.
+
+<Snippet id="gf-combine" />
+
+## Outcome
+
+Built, validated and running for method 0.1.0 on the complete NASA FIRMS archive. The satellite-change steps disappear: the harmonized record stays within ±10% in 14 of 14 regions at 2012, and every number the app shows matched the stored products, with 0 mismatches in 6,491,894 values. The code is open source under the MIT licence.

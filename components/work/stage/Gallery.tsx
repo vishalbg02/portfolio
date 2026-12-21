@@ -20,7 +20,9 @@ export function Gallery({ project }: { project: Project }) {
   return (
     <section aria-labelledby="gallery-h" className="mt-12">
       <h2 id="gallery-h" className="font-mono text-xs tracking-[0.12em] text-muted uppercase">
-        Captured from the live product
+        {project.live || project.store
+          ? "Captured from the live product"
+          : "Screenshots of the running app, from its repository"}
       </h2>
       <GalleryViewer slug={project.slug} name={project.name} items={items}>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -29,7 +31,7 @@ export function Gallery({ project }: { project: Project }) {
               <button
                 type="button"
                 data-gallery-open={i}
-                data-cursor="open"
+                data-cursor-label="Open"
                 aria-label={`View larger: ${it.alt}`}
                 className="group block w-full overflow-hidden rounded-card border border-border bg-surface text-left transition-colors hover:border-border-2"
               >

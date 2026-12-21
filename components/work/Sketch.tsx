@@ -1,4 +1,5 @@
 import type { ProjectSlug } from "@/lib/content/profile-schema";
+import { FireSketch } from "./visuals/FireSketch";
 import { GoldenVerdictSketch } from "./visuals/GoldenVerdictSketch";
 import { LanSymphonySketch } from "./visuals/LanSymphonySketch";
 import { TalnioSketch } from "./visuals/TalnioSketch";
@@ -9,6 +10,8 @@ export function Sketch({ slug, live }: { slug: ProjectSlug; live?: boolean }) {
   switch (slug) {
     case "golden-verdict":
       return <GoldenVerdictSketch live={live} />;
+    case "global-fire-harmonization":
+      return <FireSketch live={live} />;
     case "talnio":
       return <TalnioSketch live={live} />;
     case "lansymphony":

@@ -62,9 +62,15 @@
 }
 @keyframes rail-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(63 185 80 / 0.7);
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scaleY(1.8);
+    opacity: 0.6;
   }
   100% {
-    box-shadow: 0 0 0 10px rgb(63 185 80 / 0);
+    transform: scaleY(1);
+    opacity: 1;
   }
 }

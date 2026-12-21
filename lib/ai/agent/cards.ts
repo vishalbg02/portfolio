@@ -1,3 +1,4 @@
+import { GAMES, GAME_IDS, type GameId } from "@/lib/arcade/games";
 import { mediaById } from "@/content/media";
 import { TOUR } from "@/content/tour";
 import { profile, projectBySlug } from "@/content/profile";
@@ -306,6 +307,13 @@ export const livePart = (
 
 /** The 60-second tour: a card with a button (and the page starts it when GRID produces it live). */
 export const tourPart = (): UiPart => ({ kind: "tour", stops: TOUR.length });
+
+export const gamePart = (game: GameId | null, launch: boolean): UiPart => ({
+  kind: "game",
+  game,
+  games: GAME_IDS.map((id) => ({ id, title: GAMES[id].title, tagline: GAMES[id].tagline })),
+  launch,
+});
 
 /** A message for the visitor to review. The fields are only a proposal: nothing is sent until they confirm. */
 export const confirmPart = (m: {

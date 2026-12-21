@@ -4,6 +4,7 @@ import { profile } from "@/content/profile";
 import { branchName, buildGraph, commitId, educationTag, type GraphRow } from "@/lib/content/history";
 import { monogram } from "@/lib/content/monogram";
 import { GraphReveal } from "./GraphReveal";
+import { Shard } from "@/components/collection/Shard";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -26,7 +27,7 @@ export function Experience() {
   const delay = (i: number) => `${Math.round((i * 640) / total)}ms`;
   const laneColor = (role: number) => (experience[role]!.current ? ACCENT : BRANCH);
 
-  const rowVars = (i: number): Vars => ({ "--L": lanes, "--d": delay(i) });
+  const rowVars = (i: number): Vars => ({ "--L": lanes, "--d": delay(i), "--i": i });
   const at = (k: number, color: string): Vars => ({ "--k": k, "--c": color });
   // on its lane: placed by --k, and findable by lane (data-k) for the hover effect (components/fx/experience.ts)
   const lane = (k: number, color: string) => ({ style: at(k, color), "data-k": k });
@@ -92,6 +93,7 @@ export function Experience() {
     const commit = (text: string) => (
       <li
         key={text}
+        data-commit={commitId(text)}
         className="g-commit flex gap-2.5 text-[15px] leading-relaxed text-muted"
         {...lane(row.lane, color)}
       >
@@ -100,7 +102,13 @@ export function Experience() {
       </li>
     );
     return (
-      <li key={`block-${row.role}`} className="git-row" style={rowVars(i)}>
+      <li
+        key={`block-${row.role}`}
+        className="git-row"
+        style={rowVars(i)}
+        data-role={job.role}
+        data-period={job.period}
+      >
         {gutter(
           <>
             {main()}
@@ -174,7 +182,12 @@ export function Experience() {
   );
 
   return (
-    <section id="experience" aria-labelledby="exp-label" className="container-page section-y">
+    <section
+      id="experience"
+      data-scene="experience"
+      aria-labelledby="exp-label"
+      className="container-page section-y"
+    >
       <SectionHeader
         chapter={2}
         prefix="//"
@@ -189,12 +202,19 @@ export function Experience() {
       </p>
 
       <GraphReveal>
-        <ol className="git" style={{ "--L": lanes } as Vars} aria-label="Career history, newest first">
+        <ol
+          className="git"
+          style={{ "--L": lanes, "--n": total } as Vars}
+          aria-label="Career history, newest first"
+        >
           {tagTop ? tagRow(tagTop, 0, "head") : null}
           {rows.map((row, n) => (row.kind === "block" ? blockRow(row, n + 1) : eventRow(row, n + 1)))}
           {tagsBelow.map((e, n) => tagRow(e, rows.length + 1 + n, "root"))}
         </ol>
       </GraphReveal>
+      <p className="relative h-0">
+        <Shard id="experience" className="absolute top-2 right-0" />
+      </p>
     </section>
   );
 }

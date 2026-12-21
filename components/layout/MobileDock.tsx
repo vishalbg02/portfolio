@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TalkTrigger } from "@/components/contact/TalkTrigger";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GridFace } from "@/components/grid/GridFace";
@@ -63,13 +64,18 @@ export function MobileDock() {
         // The page got taller or shorter (a lazy section swapped in): scroll anchoring may have nudged the
         // position, and that is not the visitor scrolling. Take the new position as the baseline instead.
         const h = document.documentElement.scrollHeight;
-        if (height.current && h !== height.current) {
-          height.current = h;
+        const grew = height.current ? h - height.current : 0;
+        height.current = h;
+        if (y < 80) {
+          setHidden(false);
           last.current = y;
           return;
         }
-        height.current = h;
-        if (y < 80 || dy < -6) setHidden(false);
+        if (grew && Math.abs(dy) <= Math.abs(grew) + 6) {
+          last.current = y;
+          return;
+        }
+        if (dy < -6) setHidden(false);
         else if (dy > 6) setHidden(true);
         last.current = y;
       });
@@ -187,9 +193,7 @@ export function MobileDock() {
           {ICONS.recruiter}
           Recruiter
         </Link>
-        <Link
-          href="/#contact"
-          prefetch={false}
+        <TalkTrigger
           onClick={() => tap("contact")}
           className={cn(item, tone("contact"))}
           aria-current={active === "contact" ? "true" : undefined}
@@ -197,7 +201,7 @@ export function MobileDock() {
           {dot("contact")}
           {ICONS.contact}
           Contact
-        </Link>
+        </TalkTrigger>
       </div>
     </nav>
   );

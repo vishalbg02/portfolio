@@ -279,3 +279,28 @@ export function stagger(items: Array<{ x: number; width: number }>, gap = 8): nu
   }
   return tiers;
 }
+
+export const RIPPLE = 3;
+export const SPIN_PER_MS = 0.00006;
+export const SPIN_FRICTION_PER_MS = 0.004;
+export const MAX_SPIN = 0.004;
+
+export function rippleLift(dWeek: number, dDay: number, peak: number): number {
+  const d = Math.hypot(dWeek, dDay);
+  if (d >= RIPPLE) return 0;
+  return peak * (1 - d / RIPPLE) ** 1.5;
+}
+
+export function coast(velocity: number, dtMs: number): number {
+  const next = velocity * Math.exp(-SPIN_FRICTION_PER_MS * dtMs);
+  return Math.abs(next) < 0.00002 ? 0 : next;
+}
+
+export function releaseSpin(samples: ReadonlyArray<{ t: number; yaw: number }>, releasedAt: number): number {
+  if (samples.length < 2) return 0;
+  const a = samples[0]!;
+  const b = samples[samples.length - 1]!;
+  if (releasedAt - b.t > 80 || b.t <= a.t) return 0;
+  const v = (b.yaw - a.yaw) / (b.t - a.t);
+  return Math.max(-MAX_SPIN, Math.min(MAX_SPIN, v));
+}

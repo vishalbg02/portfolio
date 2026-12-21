@@ -25,7 +25,12 @@ export function Contact() {
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-label" className="container-page section-y">
+    <section
+      id="contact"
+      data-scene="contact"
+      aria-labelledby="contact-label"
+      className="container-page section-y"
+    >
       <SectionHeader chapter={6} prefix="@" label="Contact" id="contact-label" ask="How can I contact him?" />
       <LetsBuildBanner />
       <h2 className="mt-8 text-3xl font-semibold md:text-5xl">Let&apos;s build something.</h2>
@@ -36,13 +41,14 @@ export function Contact() {
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="space-y-3">
           <LiveContactButton avatar={<PixelAvatar />} />
-          <CopyButton label="Email" noun="Email" text={contact.email} event="copy_email" />
-          <CopyButton label="Phone" noun="Phone" text={contact.phone} event="copy_phone" />
+          <CopyButton label="Email" noun="Email" text={contact.email} event="copy_email" magnetic />
+          <CopyButton label="Phone" noun="Phone" text={contact.phone} event="copy_phone" magnetic />
           <ul className="grid grid-cols-2 gap-3 pt-1">
             {links.map((l) => (
               <li key={l.label} className={l.wide ? "max-sm:col-span-2" : undefined}>
                 <a
                   href={l.href}
+                  data-cursor-magnetic=""
                   className={link}
                   {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   {...("download" in l ? { download: l.download } : {})}

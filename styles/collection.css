@@ -1,0 +1,148 @@
+.shard {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  vertical-align: middle;
+  color: var(--border-2);
+  transition: color 160ms var(--ease-out);
+}
+.shard:hover,
+.shard:focus-visible {
+  color: var(--muted);
+}
+.shard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.shard-mark {
+  display: block;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+}
+.shard[data-got="true"] {
+  color: var(--accent);
+}
+.shard[data-got="true"] .shard-mark {
+  background: currentColor;
+}
+@media (pointer: coarse) {
+  .shard {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .shard[data-got="true"] .shard-mark {
+    animation: shard-got 520ms var(--ease-out);
+  }
+}
+@keyframes shard-got {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.8;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.welcome-link {
+  display: inline-flex;
+  min-height: 32px;
+  max-width: 100%;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding-inline: 10px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: border-color 160ms var(--ease-out);
+}
+.welcome-link:hover {
+  border-color: var(--border-2);
+}
+@media (pointer: coarse) {
+  .welcome-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .welcome-in {
+    animation: welcome-in 320ms var(--ease-out);
+  }
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+[data-new="true"]::after {
+  content: "new";
+  margin-left: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 3px;
+  padding: 0 4px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+
+.season-mark {
+  display: none;
+}
+html[data-season="december"] .season-mark {
+  display: inline;
+}
+
+.ambient[data-idle] {
+  cursor: none;
+}
+.ambient-ui {
+  transition: opacity 600ms var(--ease-out);
+}
+.ambient[data-idle] .ambient-ui {
+  opacity: 0;
+}
+.ambient:focus-within .ambient-ui:has(:focus-visible) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .mc-bar {
+    transform-origin: bottom;
+    animation: mc-grow 600ms var(--ease-out) backwards;
+  }
+  html:not([data-motion="reduce"]) .mc-dot[data-state="live"] {
+    animation: mc-beat 2400ms ease-in-out infinite;
+  }
+}
+@keyframes mc-grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes mc-beat {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.wall-cursor {
+  opacity: 0;
+}
+[role="application"]:focus-visible .wall-cursor {
+  opacity: 1;
+}

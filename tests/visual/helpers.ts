@@ -14,7 +14,7 @@ export async function loadEverything(page: Page) {
   await page.waitForLoadState("networkidle");
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width, height: 12_000 });
-  await expect(page.locator(".skel")).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator("[data-island] [aria-busy=true]")).toHaveCount(0, { timeout: 15_000 });
   // the chat's placeholder is not a .skel (it is as tall as the chat): wait for the chat and its live layer
   if ((await page.locator("#ask [data-grid-inline]").count()) > 0) {
     await expect(page.locator("#ask [role=log]")).toBeVisible({ timeout: 15_000 });

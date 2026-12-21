@@ -50,7 +50,7 @@ test.describe("GRID: inline section (offline mode: the e2e server has no API key
     const card = log.locator('[data-grid-card="contact"]');
     await expect(card).toBeVisible();
     await expect(card.getByText("vishalbg02@gmail.com")).toBeVisible();
-    await expect(log.getByRole("link", { name: /^Source 1:/ })).toHaveAttribute("href", "/#contact");
+    await expect(log.getByRole("link", { name: /^Source 1:/ })).toHaveAttribute("href", "/contact");
   });
 
   test("an open question gets an answer from the site's content, marked as offline, with a source", async ({
@@ -184,9 +184,9 @@ test.describe("GRID: rendering model output safely (mocked stream)", () => {
     await box.fill("Tell me about Talnio");
     await box.press("Enter");
     await expect(log.locator("strong", { hasText: "Talnio" })).toBeVisible();
-    // a model that writes 【2】 (some do) still gets a working citation
-    await expect(log.getByRole("link", { name: "Source 2: Talnio" })).toHaveAttribute("href", "/work/talnio");
-    await expect(log.getByRole("link", { name: "Source 1: Skills" })).toHaveAttribute("href", "/#stack");
+    // a model that writes 【2】 (some do) still gets a working citation, numbered in reading order
+    await expect(log.getByRole("link", { name: "Source 1: Talnio" })).toHaveAttribute("href", "/work/talnio");
+    await expect(log.getByRole("link", { name: "Source 2: Skills" })).toHaveAttribute("href", "/#stack");
     await expect(log.getByRole("listitem")).toHaveCount(2);
     // nothing hostile survives
     await expect(log.locator("a[href*='evil']")).toHaveCount(0);

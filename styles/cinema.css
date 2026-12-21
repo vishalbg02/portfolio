@@ -1,0 +1,329 @@
+body {
+  isolation: isolate;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+}
+.backdrop::before,
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' rx='.5' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+}
+.backdrop::before {
+  opacity: 0.035;
+}
+.backdrop::after {
+  opacity: 0.11;
+  -webkit-mask-image: var(--light-mask);
+  mask-image: var(--light-mask);
+}
+html[data-theme="day"] .backdrop::before,
+html[data-theme="day"] .backdrop::after {
+  filter: invert(1);
+}
+.backdrop {
+  --light-mask: radial-gradient(260px circle at var(--mx) var(--my), #000, transparent 70%);
+}
+.portrait-photo {
+  --lens-mask: radial-gradient(
+    84px circle at var(--lens-x, -999px) var(--lens-y, -999px),
+    #000 45%,
+    transparent
+  );
+}
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-theme="day"] .grain {
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  filter: invert(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .grain {
+    animation: grain 1.2s steps(5) infinite;
+  }
+}
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3%, 2%);
+  }
+  40% {
+    transform: translate(2%, -4%);
+  }
+  60% {
+    transform: translate(-4%, -2%);
+  }
+  80% {
+    transform: translate(3%, 3%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@utility glass {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--px-shadow);
+}
+
+@utility display-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  font-size: clamp(3rem, 11vw, 9rem);
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility text-outline {
+  -webkit-text-stroke: 1px var(--border-2);
+}
+
+[data-edge] {
+  --lx: -999px;
+  --ly: -999px;
+  position: relative;
+}
+[data-edge]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  -webkit-mask-image: var(--lit-mask);
+  mask-image: var(--lit-mask);
+  z-index: 2;
+}
+[data-edge] {
+  --lit-mask: radial-gradient(220px circle at var(--lx) var(--ly), #000, transparent 75%);
+}
+html[data-theme="day"] [data-edge]::after {
+  border-color: rgb(0 0 0 / 0.18);
+}
+
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 70;
+  height: 2px;
+  pointer-events: none;
+  background-color: var(--accent);
+  opacity: 0.8;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes scroll-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal] {
+    transition:
+      clip-path var(--dur-5) var(--ease-cine),
+      transform var(--dur-5) var(--ease-cine),
+      filter var(--dur-4) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="wipe"]:not([data-shown]) {
+    clip-path: inset(0 100% 0 0);
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="rise"]:not([data-shown]) {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(32px);
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="focus"]:not([data-shown]) {
+    filter: blur(12px);
+    transform: translateY(24px) scale(0.985);
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="tilt"]:not([data-shown]) {
+    transform: perspective(1200px) rotateX(12deg) translateY(48px);
+    transform-origin: 50% 0;
+    filter: blur(6px);
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="iris"]:not([data-shown]) {
+    clip-path: inset(50% 50% 50% 50% round 24px);
+  }
+  html[data-cine]:not([data-motion="reduce"]) [data-reveal="iris"][data-shown] {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduce"]) [data-depth] {
+      animation: depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    html:not([data-motion="reduce"]) [data-camera] {
+      animation: camera linear both;
+      animation-timeline: view();
+      animation-range: exit -10% exit 100%;
+      transform-origin: 50% 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+    html:not([data-motion="reduce"]) [data-weight] {
+      animation: weight linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes depth {
+  from {
+    transform: translate3d(0, calc(var(--depth, 0.15) * 120px), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--depth, 0.15) * -120px), 0);
+  }
+}
+@keyframes camera {
+  to {
+    transform: perspective(1400px) rotateX(5deg) scale(0.95);
+    filter: blur(3px) brightness(0.75);
+  }
+}
+@keyframes weight {
+  from {
+    font-variation-settings: "wght" 320;
+    letter-spacing: 0.005em;
+  }
+  to {
+    font-variation-settings: "wght" 600;
+    letter-spacing: -0.04em;
+  }
+}
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+}
+.marquee > * {
+  flex: none;
+  display: flex;
+  gap: 3rem;
+  padding-right: 3rem;
+  min-width: max-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .marquee > * {
+    animation: marquee var(--marquee-dur, 40s) linear infinite;
+  }
+  .marquee:hover > * {
+    animation-play-state: paused;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.tilt {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--dur-3) var(--ease-out);
+}
+.tilt[data-tilting] {
+  transition: transform 80ms linear;
+}
+
+.skel-shimmer {
+  background-color: var(--surface-2);
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .skel-shimmer {
+    animation: skel-pulse 1.6s var(--ease-out) infinite;
+  }
+}
+@keyframes skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes calm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}

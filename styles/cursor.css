@@ -1,0 +1,358 @@
+html[data-pointer="custom"],
+html[data-pointer="custom"] * {
+  cursor: none !important;
+}
+html[data-pointer="custom"]
+  :is(
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"]
+    ),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  ),
+html[data-pointer="custom"]
+  :is(
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"]
+    ),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  )
+  * {
+  cursor: text !important;
+}
+html[data-pointer="custom"] :is(select, iframe),
+html[data-pointer="custom"] :is([data-cursor-hide], [data-cursor-native]),
+html[data-pointer="custom"] :is([data-cursor-hide], [data-cursor-native]) * {
+  cursor: auto !important;
+}
+
+.cur,
+.cur:popover-open {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  pointer-events: none;
+  contain: strict;
+  transition: opacity 120ms linear;
+}
+.cur:is([data-mode="hidden"], [data-mode="native"]) {
+  opacity: 0;
+}
+.cur-dotbox,
+.cur-ringbox,
+.cur-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cur-dot,
+.cur-ring,
+.cur-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+}
+.cur-dot {
+  width: 6px;
+  height: 6px;
+  border: 0 solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+  transition:
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out),
+    border-radius 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out),
+    rotate 160ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.cur-ring {
+  --rs: 32px;
+  width: var(--rs);
+  height: var(--rs);
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  transition:
+    width 220ms var(--ease-out),
+    height 220ms var(--ease-out),
+    border-radius 220ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.cur-label {
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 120ms linear,
+    translate 220ms var(--ease-out);
+}
+.cur[data-labelled] .cur-label {
+  opacity: 1;
+}
+.cur-arc {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  opacity: 0;
+  rotate: -90deg;
+}
+.cur-arc circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cur[data-holding] .cur-arc {
+  opacity: 1;
+}
+.cur-ripple {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.cur[data-mode="link"] .cur-ring {
+  --rs: 22px;
+  border-color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.cur[data-mode="link"] .cur-dot {
+  width: 7px;
+  height: 7px;
+  border-width: 1.5px 1.5px 0 0;
+  border-radius: 0;
+  background: transparent;
+  translate: -35% -65%;
+}
+.cur:is([data-mode="link"], [data-mode="button"])[data-labelled] .cur-label {
+  background: var(--text);
+  color: var(--bg);
+  translate: 12px 14px;
+}
+.cur[data-mode="button"][data-framed][data-labelled] .cur-label {
+  translate: -50% calc(var(--rh) / 2 + 8px);
+}
+.cur[data-mode="button"]:not([data-framed]) .cur-ring {
+  --rs: 44px;
+}
+.cur:is([data-mode="button"], [data-mode="disabled"])[data-framed] .cur-ring {
+  width: var(--rw);
+  height: var(--rh);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--rr);
+}
+.cur[data-mode="button"] .cur-dot {
+  width: 4px;
+  height: 4px;
+}
+.cur[data-mode="disabled"] .cur-ring {
+  border-style: dashed;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.cur[data-mode="disabled"] .cur-dot {
+  opacity: 0.4;
+}
+.cur[data-mode="text"] .cur-ring {
+  opacity: 0;
+  scale: 0.6;
+}
+.cur[data-mode="text"] .cur-dot {
+  width: 2px;
+  height: var(--bar, 18px);
+  border-radius: 1px;
+}
+.cur:is([data-mode="drag"], [data-mode="dragging"], [data-mode="play"], [data-mode="copy"]) .cur-dot {
+  opacity: 0;
+}
+.cur[data-mode="drag"] .cur-ring {
+  --rs: 68px;
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.cur[data-mode="dragging"] .cur-ring {
+  --rs: 56px;
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.cur[data-mode="play"] .cur-ring {
+  --rs: 76px;
+  border-color: transparent;
+  background: currentColor;
+}
+.cur[data-mode="aim"] .cur-ring {
+  --rs: 26px;
+  border-color: currentColor;
+}
+.cur[data-mode="aim"] .cur-dot {
+  width: 4px;
+  height: 4px;
+}
+.cur[data-mode="copy"] .cur-ring {
+  --rs: 60px;
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.cur[data-flash] .cur-ring {
+  border-color: transparent;
+  background: currentColor;
+}
+.cur:is([data-mode="play"], [data-flash]) .cur-label {
+  color: var(--bg);
+}
+.cur[data-mode="busy"] .cur-ring {
+  --rs: 28px;
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+.cur[data-mode="busy"] .cur-arc {
+  opacity: 1;
+}
+.cur[data-mode="busy"] .cur-arc circle {
+  stroke-dashoffset: 0.7;
+}
+.cur[data-mode="busy"] .cur-dot {
+  width: 4px;
+  height: 4px;
+}
+.cur[data-pressed] .cur-ring {
+  scale: 0.88;
+}
+.cur[data-pressed] .cur-dot {
+  scale: 0.8;
+}
+.cur:is([data-look="minimal"], [data-look="plain"]) :is(.cur-ring, .cur-ripple) {
+  display: none;
+}
+.cur:is([data-look="minimal"], [data-look="plain"]) .cur-label {
+  translate: 12px 14px;
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .cur[data-mode="busy"] .cur-arc {
+    animation: cur-spin 900ms linear infinite;
+  }
+  html:not([data-motion="reduce"]) .cur[data-idle] .cur-ring {
+    animation: cur-breathe 3200ms var(--ease-out) infinite alternate;
+  }
+  html:not([data-motion="reduce"]) [data-cursor-magnetic] {
+    translate: var(--cursor-pull-x, 0px) var(--cursor-pull-y, 0px);
+  }
+}
+@keyframes cur-spin {
+  to {
+    rotate: 270deg;
+  }
+}
+@keyframes cur-breathe {
+  to {
+    scale: 1.08;
+  }
+}
+@media (forced-colors: active) {
+  .cur {
+    display: none !important;
+  }
+}
+
+[data-cursor-tilt] > :first-child {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-cursor-tilt] {
+    perspective: 1400px;
+  }
+  [data-cursor-tilt][data-tilting] > :first-child {
+    transform: rotateX(calc(var(--tilt-ny, 0) * -3.5deg)) rotateY(calc(var(--tilt-nx, 0) * 3.5deg));
+    will-change: transform;
+  }
+  [data-cursor-tilt].stage-grid {
+    background-position: calc(var(--tilt-nx, 0) * -6px) calc(var(--tilt-ny, 0) * -6px);
+  }
+  [data-cursor-tilt] > :first-child::after {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset calc(var(--tilt-nx, 0) * -1.5px) calc(var(--tilt-ny, 0) * -1.5px) 0 0
+      color-mix(in srgb, var(--text) 30%, transparent);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms;
+  }
+  [data-cursor-tilt][data-tilting] > :first-child::after {
+    opacity: 1;
+  }
+}
+
+html[data-cursor-skin="block"] .cur[data-mode="default"] .cur-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+html[data-cursor-skin="hollow"] .cur[data-mode="default"] .cur-dot {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  background: transparent;
+}
+html[data-cursor-skin="frame"] .cur[data-mode="default"] .cur-ring {
+  border-radius: 7px;
+}
+html[data-cursor-skin="orbit"] .cur[data-mode="default"] .cur-ring {
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-cursor-skin="orbit"]:not([data-motion="reduce"]) .cur[data-mode="default"] .cur-ring {
+    animation: cur-orbit 9s linear infinite;
+  }
+}
+@keyframes cur-orbit {
+  to {
+    rotate: 360deg;
+  }
+}

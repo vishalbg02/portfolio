@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 /**
- * V5 · Phase 2: the opening sequence (docs/INTRO.md). A full intro (5.6 s, 4.8 s on a phone) on a first visit, a 1.0 s
+ * V5 · Phase 2: the opening sequence (docs/INTRO.md). A full intro (3.8 s, 3.5 s on a phone) on a first visit, a 1.0 s
  * short one in a new session within 30 days, never for deep links, inner pages, ?nointro / ?tour / ?c= / ?chat= or
  * reduced motion. Any input skips it at once; it can never get stuck (JavaScript off, the engine blocked, the overlay
  * missing); it prints exactly what the page prints.
@@ -42,7 +42,7 @@ const seenRecently = (page: Page) =>
   page.addInitScript(() => localStorage.setItem("intro:seen", String(Date.now() - 864e5)));
 
 test.describe("the opening sequence", () => {
-  test("a first visit plays the full intro: the engine takes the stage, and it ends by itself at 5.6 s", async ({
+  test("a first visit plays the full intro: the engine takes the stage, and it ends by itself at 3.8 s", async ({
     page,
   }) => {
     await watchEnd(page);
@@ -52,17 +52,18 @@ test.describe("the opening sequence", () => {
     expect(await page.evaluate(() => (window as W).__intro?.kind)).toBe("full");
     expect(await showing(page)).toBe(true);
     await expect.poll(() => fx(page), { timeout: 1500 }).toMatch(/^(worker|main)$/);
-    await page.waitForTimeout(4000);
-    expect(await showing(page)).toBe(true); // still playing at ~4.5 s
+    const elapsed = await page.evaluate(() => Date.now() - (window as W).__intro!.t0);
+    await page.waitForTimeout(Math.max(0, 3100 - elapsed));
+    expect(await showing(page)).toBe(true); // still playing at ~3.1 s
     await expect.poll(() => state(page), { timeout: 3000 }).toBe("ended");
     const at = await endedAt(page);
-    expect(at).toBeGreaterThanOrEqual(5550);
-    expect(at).toBeLessThan(6000);
+    expect(at).toBeGreaterThanOrEqual(3750);
+    expect(at).toBeLessThan(4200);
     expect(await showing(page)).toBe(false);
     expect(await page.locator("#intro canvas").count()).toBe(0); // the engine removed itself
   });
 
-  test("on a phone it is 4.8 s", async ({ browser }) => {
+  test("on a phone it is 3.5 s", async ({ browser }) => {
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -75,8 +76,8 @@ test.describe("the opening sequence", () => {
     await expect.poll(() => state(page)).toBe("play");
     await expect.poll(() => state(page), { timeout: 7000 }).toBe("ended");
     const at = await endedAt(page);
-    expect(at).toBeGreaterThanOrEqual(4750);
-    expect(at).toBeLessThan(5200);
+    expect(at).toBeGreaterThanOrEqual(3450);
+    expect(at).toBeLessThan(3900);
     await ctx.close();
   });
 
@@ -183,9 +184,12 @@ test.describe("the opening sequence", () => {
       await status(page);
       await page.goto("/", { waitUntil: "commit" });
       await expect.poll(() => fx(page)).toMatch(/^(worker|main)$/);
-      await page.waitForTimeout(
-        how === "a key" ? 300 : how === "a click" ? 1600 : how === "the wheel" ? 3000 : 4200,
-      );
+      if (how === "a click") await page.mouse.move(200, 300, { steps: 4 });
+      if (how === "the Skip button") {
+        const box = (await page.getByRole("button", { name: "Skip intro" }).boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      }
+      await page.waitForTimeout(how === "a key" ? 300 : how === "a click" ? 1200 : 2200);
       await armSkip(page);
       if (how === "a key") await page.keyboard.press("Shift");
       else if (how === "a click") await page.mouse.click(200, 300);
@@ -235,7 +239,7 @@ test.describe("the opening sequence", () => {
     await status(page);
     await page.goto("/", { waitUntil: "commit" });
     await expect.poll(() => state(page)).toBe("play");
-    await page.waitForTimeout(1900);
+    await page.waitForTimeout(1200);
     expect(await fx(page)).toBeNull();
     expect(await showing(page)).toBe(true);
     await expect(page.locator(".intro-face b.on").first()).toBeVisible(); // GRID's face, by CSS
@@ -347,31 +351,30 @@ test.describe("the opening sequence", () => {
     expect(m.cls).toBeLessThan(0.05);
   });
 
-  test("the hero waits for it: the terminal starts typing at the hand-over, and focus lands on the title", async ({
+  test("the hero waits for it: the pixel field mounts after the hand-over, and focus lands on the title", async ({
     page,
   }) => {
     await status(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const typing = () =>
-      page
-        .locator(".term-type")
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationPlayState);
-    expect(await typing()).toBe("paused");
+    await expect.poll(() => state(page)).toBe("play");
+    await page.waitForTimeout(1500);
+    await expect(page.getByTestId("hero-field")).toHaveCount(0);
     await expect.poll(() => state(page), { timeout: 8000 }).toBe("ended");
-    expect(await typing()).toBe("running");
+    await expect(page.getByTestId("hero-field")).toBeAttached({ timeout: 4000 });
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("hero-title");
-    // the nav's own boot line stays quiet when the intro played
     await expect(page.getByTestId("boot-line")).toHaveCount(0);
   });
 
-  test("GRID greets once, after the full intro, by its new home, and the chips work", async ({ page }) => {
+  test("GRID greets once, after the full intro and an idle pause, and the chips work", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await status(page);
     await page.goto("/");
     const hello = page.locator("[data-intro-greeting]");
     await expect(hello).toHaveCount(0);
-    await expect(hello).toBeVisible({ timeout: 8000 });
+    await expect.poll(() => state(page), { timeout: 8000 }).toBe("ended");
+    await page.waitForTimeout(3000);
+    await expect(hello).toHaveCount(0);
+    await expect(hello).toBeVisible({ timeout: 9000 });
     expect(await state(page)).toBe("ended");
     await expect(hello).toContainText("Hi, I'm GRID, Vishal's AI.");
     await hello.getByRole("button", { name: "Ask GRID" }).click();

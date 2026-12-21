@@ -3,7 +3,7 @@ import { ogImageFor } from "@/lib/seo/og-media";
 
 describe("case-study social cards", () => {
   it("use the real capture as a small JPEG for projects that have one", async () => {
-    for (const slug of ["golden-verdict", "talnio", "virtual-tour"]) {
+    for (const slug of ["golden-verdict", "global-fire-harmonization", "talnio", "virtual-tour"]) {
       const url = await ogImageFor(slug);
       expect(url, slug).toMatch(/^data:image\/jpeg;base64,/);
       const bytes = Buffer.from(url!.split(",")[1]!, "base64");

@@ -2,18 +2,29 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { OPEN_ARCADE_EVENT } from "@/lib/arcade/events";
 import { OPEN_GAME_EVENT, OPEN_TERMINAL_EVENT } from "@/lib/delight";
 import { OPEN_HELP_EVENT, isTypingTarget } from "@/lib/shortcuts";
 import { START_TOUR_EVENT } from "@/lib/tour/events";
+import { OPEN_AMBIENT_EVENT } from "@/lib/ambient";
+import { OPEN_CONTACT_EVENT } from "@/lib/contact/panel";
 
 const LateHosts = dynamic(() => import("./LateHosts"), { ssr: false });
 
 /** Keys only the late hosts answer (help, terminal, sections, jump, tour). Others already reached their listeners. */
 const LATE_KEYS = ["?", "~", "`", "j", "k", "g", "t"];
 /** Requests other parts of the page send to the late hosts (GRID starting the tour, the palette opening the terminal). */
-const LATE_EVENTS = [START_TOUR_EVENT, OPEN_HELP_EVENT, OPEN_TERMINAL_EVENT, OPEN_GAME_EVENT];
+const LATE_EVENTS = [
+  START_TOUR_EVENT,
+  OPEN_HELP_EVENT,
+  OPEN_TERMINAL_EVENT,
+  OPEN_GAME_EVENT,
+  OPEN_ARCADE_EVENT,
+  OPEN_AMBIENT_EVENT,
+  OPEN_CONTACT_EVENT,
+];
 
-export type Replay = { key: string } | { event: string };
+export type Replay = { key: string } | { event: string; detail?: unknown };
 
 /**
  * Keeps six always-mounted listeners out of the first load (1.9 KB gzip of the home page's initial JS, measured, all of
@@ -37,7 +48,7 @@ export function IdleHosts() {
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey && !isTypingTarget(e.target);
       go(plain && LATE_KEYS.includes(e.key) ? { key: e.key } : null);
     };
-    const onEvent = (e: Event) => go({ event: e.type });
+    const onEvent = (e: Event) => go({ event: e.type, detail: (e as CustomEvent).detail });
     const onPointer = () => go(null);
     const id = idle ? window.requestIdleCallback(() => go(null), { timeout: 1500 }) : 0;
     const t = idle ? 0 : window.setTimeout(() => go(null), 1200);

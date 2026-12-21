@@ -264,8 +264,63 @@ const virtualTour: ArchitectureGraph = {
   },
 };
 
+const fireIds = ["firms", "pipeline", "products", "api", "app"];
+const fire: ArchitectureGraph = {
+  slug: "global-fire-harmonization",
+  title: "Global Fire Harmonization data flow",
+  nodes: [
+    {
+      id: "firms",
+      label: "NASA FIRMS",
+      sub: "MODIS + VIIRS",
+      kind: "external",
+      description:
+        "Active-fire detections from NASA's MODIS and VIIRS satellites: the full archives and the 2026 area API.",
+    },
+    {
+      id: "pipeline",
+      label: "Pipeline",
+      sub: "Python",
+      kind: "service",
+      description:
+        "Counts fire-active cell-days, converts each VIIRS satellite to the Aqua MODIS scale, combines the satellites and compares each month with its normal.",
+    },
+    {
+      id: "products",
+      label: "Products",
+      sub: "Parquet + JSON",
+      kind: "store",
+      description:
+        "The data contract: harmonized cell, country and area months with their verdicts and uncertainty.",
+    },
+    {
+      id: "api",
+      label: "Read-only API",
+      sub: "FastAPI + DuckDB",
+      kind: "service",
+      description:
+        "Serves the products, and runs custom drawn areas through the same harmonize_area() function.",
+    },
+    {
+      id: "app",
+      label: "Web app",
+      sub: "React + deck.gl",
+      kind: "actor",
+      description:
+        "A 3D globe with MapLibre and deck.gl, charts in ECharts, and the verdict, interval and reasons for any place and month.",
+    },
+  ],
+  edges: fireIds.slice(1).map((to, i) => ({ from: fireIds[i]!, to })),
+  flows: [{ id: "verdict", label: "From detections to a verdict", path: fireIds }],
+  layouts: {
+    desktop: { width: 760, height: 230, node: D_NODE, positions: row(fireIds, 66, 76, 152) },
+    mobile: { width: 340, height: 5 * 74 + 8, node: M_NODE, positions: column(fireIds, 170, 36, 74) },
+  },
+};
+
 export const graphs: Record<ProjectSlug, ArchitectureGraph> = {
   "golden-verdict": goldenVerdict,
+  "global-fire-harmonization": fire,
   talnio,
   lansymphony: lanSymphony,
   "virtual-tour": virtualTour,

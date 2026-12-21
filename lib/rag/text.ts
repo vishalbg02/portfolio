@@ -3,7 +3,7 @@
  * Tech terms keep their identity: "Node.js" → "nodejs", "C++" → "cpp", "CI/CD" → "cicd".
  */
 const STOP = new Set(
-  "a an and are as at be but by can could do does for from has have he her him his how i in is it its me my of on or our she so than that the their them there these they this to was we were what when where which who why will with would you your tell about please give show also any".split(
+  "a an and are as at be but by can could did do does for from has have he her him his how i in is it its me my of on or our she so than that the their them there these they this to was we were what when where which who why will with would you your tell about please give show also any".split(
     " ",
   ),
 );
@@ -19,6 +19,8 @@ const JOINS: Array<[RegExp, string]> = [
   [/\bfull[- ]stack\b/g, "fullstack"],
   [/\breal[- ]time\b/g, "realtime"],
   [/\bopen[- ]source\b/g, "opensource"],
+  [/\bcase[- ]stud(?:y|ies)\b/g, "casestudy"],
+  [/\bstudy[- ]groups?\b/g, "studygroup"],
   [/\bpeer[- ]to[- ]peer\b/g, "p2p"],
   [/\baes-?256\b/g, "aes256"],
 ];

@@ -2,14 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * True once the element is within `rootMargin` of the viewport (and stays true). Used to load a heavy
- * island just before it scrolls into view, so its code never counts toward the first load. Without
- * IntersectionObserver (very old browsers) it simply loads.
- */
-export function useNear<T extends Element>(rootMargin = "900px 0px") {
+const WARM_EVENTS = ["scroll", "pointermove", "touchstart", "keydown"] as const;
+
+export function useNear<T extends Element>(rootMargin = "900px 0px", warm?: () => Promise<unknown>) {
   const ref = useRef<T>(null);
   const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    if (!warm || near) return;
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      off();
+      const run = () => void warm().catch(() => {});
+      if (typeof window.requestIdleCallback === "function")
+        window.requestIdleCallback(run, { timeout: 1500 });
+      else setTimeout(run, 300);
+    };
+    const off = () => WARM_EVENTS.forEach((e) => window.removeEventListener(e, go, { capture: true }));
+    WARM_EVENTS.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true, once: true }));
+    return off;
+  }, [warm, near]);
+
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;

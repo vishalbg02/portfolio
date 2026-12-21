@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track, type AnalyticsEvent } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
+import { useCursor } from "@/lib/cursor/signal";
 import { haptic } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils/cn";
@@ -14,6 +15,7 @@ export function CopyButton({
   noun,
   event,
   className,
+  magnetic,
 }: {
   text: string;
   label: string;
@@ -21,8 +23,10 @@ export function CopyButton({
   noun: string;
   event?: AnalyticsEvent;
   className?: string;
+  magnetic?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const cursor = useCursor();
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -30,12 +34,14 @@ export function CopyButton({
     <button
       type="button"
       data-cursor="copy"
+      data-cursor-magnetic={magnetic ? "" : undefined}
       onClick={async () => {
         haptic();
         if (await copyText(text)) {
           if (event) track(event);
           toast.success(`${noun} copied`);
           setCopied(true);
+          cursor.flash("Copied ✓");
           window.clearTimeout(timer.current);
           timer.current = window.setTimeout(() => setCopied(false), 1500);
         } else {

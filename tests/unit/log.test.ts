@@ -80,11 +80,11 @@ describe("log: drafts", () => {
     expect(countVisiblePosts(path.join(dir, "missing"), true)).toBe(0);
   });
 
-  it("the seeded posts are valid drafts, so a production build publishes none", async () => {
+  it("the three seeded posts are published, so a production build lists them", async () => {
     const all = await getAllPosts(true);
     expect(all.length).toBeGreaterThanOrEqual(3);
-    expect(all.every((p) => p.frontmatter.draft)).toBe(true);
-    expect(await getAllPosts(false)).toEqual([]);
+    expect(all.every((p) => !p.frontmatter.draft)).toBe(true);
+    expect(await getAllPosts(false)).toEqual(all);
     const dates = all.map((p) => p.frontmatter.date);
     expect(dates).toEqual([...dates].sort().reverse());
   });

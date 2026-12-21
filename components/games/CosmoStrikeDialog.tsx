@@ -17,9 +17,9 @@ const BEST_KEY = "cosmostrike-best";
 const C = {
   bg: "#0d1117",
   star: "#30363d",
-  ship: "#3fb950",
-  bullet: "#e6edf3",
-  enemy: "#f85149",
+  ship: "#45ad5c",
+  bullet: "#e3e9ef",
+  enemy: "#d9625b",
   hud: "#8b949e",
 };
 

@@ -13,11 +13,11 @@ const SIZES = [
 ];
 /** V5's opening sequence (docs/INTRO.md): one frame per beat, desktop and phone times (lib/intro/engine → BEATS). */
 const FRAMES = [
-  { name: "boot", ms: { "1440": 560, "390": 520 } },
-  { name: "rain", ms: { "1440": 1700, "390": 1400 } },
-  { name: "hi", ms: { "1440": 3300, "390": 2800 } },
-  { name: "grid", ms: { "1440": 4300, "390": 3650 } },
-  { name: "hand-over", ms: { "1440": 5050, "390": 4300 } },
+  { name: "boot", ms: { "1440": 350, "390": 320 } },
+  { name: "rain", ms: { "1440": 1000, "390": 880 } },
+  { name: "hi", ms: { "1440": 2000, "390": 1780 } },
+  { name: "grid", ms: { "1440": 2800, "390": 2520 } },
+  { name: "hand-over", ms: { "1440": 3400, "390": 3100 } },
 ];
 
 // One moment for every run: the hero's availability line and other time-of-day text (IST) change with the clock, and
@@ -144,16 +144,15 @@ test.describe("@1440 pointer layer", () => {
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test("cursor: brackets on a button", async ({ page }) => {
-    // the hero's trail lights squares wherever the pointer goes: hide it (a mask would cover the cursor too)
-    await page.addStyleTag({ content: '[data-testid="hero-trail"] { visibility: hidden !important; }' });
+  test("cursor: the link arrow on a button-styled link", async ({ page }) => {
+    await page.addStyleTag({ content: '[data-testid="hero-field"] { visibility: hidden !important; }' });
     await page.mouse.move(300, 300);
-    await expect(page.getByTestId("signature-cursor")).toHaveCSS("opacity", "1");
+    await expect(page.getByTestId("site-cursor")).not.toHaveAttribute("data-mode", "hidden");
     const b = (await page.getByRole("link", { name: "View work" }).first().boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
-    await expect(page.getByTestId("signature-cursor")).toHaveAttribute("data-state", "target");
-    await page.waitForTimeout(600); // the corners ease onto the edges
-    await expect(page).toHaveScreenshot("cursor-brackets-1440.png", {
+    await expect(page.getByTestId("site-cursor")).toHaveAttribute("data-mode", "link");
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot("cursor-link-1440.png", {
       clip: { x: b.x - 24, y: b.y - 24, width: b.width + 48, height: b.height + 48 },
     });
   });
@@ -171,10 +170,8 @@ test.describe("@1440 pointer layer", () => {
   });
 });
 
-// V5 · Phase 5: the pieces the page shots leave out. The hero shot masks every canvas, so the whoami card's pixel
-// portrait (and the photo it reveals) get their own baselines; and LanSymphony's protocol simulation, connected.
 for (const size of SIZES) {
-  test.describe(`@${size.name} whoami card`, () => {
+  test.describe(`@${size.name} portrait frame`, () => {
     test.use({
       viewport: { width: size.width, height: size.height },
       isMobile: size.isMobile,
@@ -182,20 +179,24 @@ for (const size of SIZES) {
       reducedMotion: "reduce",
     });
 
-    test("the pixel portrait", async ({ page }) => {
+    test("the photo and its pixel version", async ({ page }) => {
       await status(page);
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
-      const card = page.getByTestId("whoami-card");
-      const canvas = page.locator("[data-whoami-portrait] canvas");
-      await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width !== 300)).toBe(true);
-      // the phone's dock is fixed to the bottom of the screen, over the card: leave it out of the picture
       await page.addStyleTag({ content: "nav[aria-label='Quick links'] { visibility: hidden !important; }" });
+      const frame = page.locator("[data-portrait-frame]");
+      await frame.scrollIntoViewIfNeeded();
       await page.mouse.move(0, 0);
-      await expect(card).toHaveScreenshot(`whoami-pixel-${size.name}.png`, {
+      await expect(frame).toHaveScreenshot(`portrait-photo-${size.name}.png`, {
         animations: "disabled",
         maxDiffPixelRatio: 0.01,
-        mask: [card.locator("[data-visual-mask]"), card.getByRole("status")],
+      });
+      await frame.click();
+      await expect(frame).toHaveAttribute("data-pixel", "");
+      await page.mouse.move(0, 0);
+      await expect(frame).toHaveScreenshot(`portrait-pixel-${size.name}.png`, {
+        animations: "disabled",
+        maxDiffPixelRatio: 0.01,
       });
     });
   });
@@ -203,32 +204,6 @@ for (const size of SIZES) {
 
 test.describe("@1440 V5 reveal and products", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("whoami card: the photo, pinned", async ({ page }) => {
-    let photoLoaded = false;
-    page.on("response", (r) => {
-      if (/\/media\/portrait\/photo-\dx\.(avif|webp)$/.test(r.url()) && r.ok()) photoLoaded = true;
-    });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await status(page);
-    await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    const portrait = page.locator("[data-whoami-portrait]");
-    await expect
-      .poll(() => portrait.locator("canvas").evaluate((c: HTMLCanvasElement) => c.width !== 300))
-      .toBe(true);
-    await portrait.click();
-    await expect(portrait).toHaveAttribute("data-revealed", "true");
-    // the photo is drawn into the canvas (no <img>), and may have been fetched early, at idle: wait until it arrived
-    await expect.poll(() => photoLoaded).toBe(true);
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(400); // the squares have flipped away
-    await expect(page.getByTestId("whoami-card")).toHaveScreenshot("whoami-photo-1440.png", {
-      animations: "disabled",
-      maxDiffPixelRatio: 0.01,
-      mask: [page.getByTestId("whoami-card").getByRole("status")],
-    });
-  });
 
   test("LanSymphony: the simulation, both pairs connected", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

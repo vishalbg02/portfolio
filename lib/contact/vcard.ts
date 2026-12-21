@@ -3,8 +3,7 @@ import type { Profile } from "@/lib/content/profile-schema";
 import { site } from "@/lib/site";
 
 /** Where the vCard is served (a static route), and the name a phone saves it under. */
-export const VCARD_PATH = "/vishal-b-g.vcf";
-export const VCARD_FILENAME = "Vishal_B_G.vcf";
+export { VCARD_FILENAME, VCARD_PATH } from "./vcard-path";
 
 /** vCard text values escape backslash, comma, semicolon and newline. */
 const esc = (v: string) =>

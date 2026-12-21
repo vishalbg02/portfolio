@@ -35,9 +35,12 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
   },
   {
     id: "contact",
-    title: "Contact form",
+    title: "Contact form and booking",
     body: [
-      `What you type in the form (name, email, role or company, message) is emailed to ${profile.name} through Resend so he can reply. It is not kept in a database on this site.`,
+      `The form asks only for what a reply needs: your name, an email address or phone number, your message, and optionally what it is about and your role or company. It also sends the path of the page you were on (for example /work/talnio), so ${profile.name} knows what you were reading. Nothing else about you or your device is sent.`,
+      `Your message goes to ${profile.name}'s inbox through Resend and, where it is set up, as a notification to his phone through Telegram. It is not kept in a database on this site. If you gave an email address and the site can send from its own domain, you get one confirmation email; nothing else will follow.`,
+      "Your contact details are used only to reply to you: never for a newsletter, never shared, never sold. The server counts recent messages per visitor using a salted hash of your IP address, kept for ten minutes, to stop spam; a hidden field catches bots, and there is no CAPTCHA.",
+      "Free call times are fetched by this site's server from Cal.com's public calendar for his booking page and shown in your browser's time zone, which never leaves your browser. Booking itself happens on Cal.com, under Cal.com's privacy policy.",
       "Please do not send sensitive information.",
     ],
   },
@@ -46,7 +49,16 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     title: "GRID (AI assistant)",
     body: [
       "When the AI is online, your question and the last few messages of the conversation are sent to Google's Gemini API to write the answer. If Gemini is unavailable, the same text goes to Groq instead. When the AI is offline, nothing leaves this site's server and the answer comes straight from the site's own content.",
-      "The site's servers do not store your questions. Server logs hold anonymous counts only. The conversation is kept in your own browser (local storage) so it is still there when you come back; “New chat” clears it. The job-description matcher works the same way: the text you paste is processed to extract requirements and is not saved.",
+      "The site's servers do not store your questions unless you turn on sharing (see the next section). Server logs hold anonymous counts only. The conversation is kept in your own browser (local storage) so it is still there when you come back; “New chat” clears it. The job-description matcher works the same way: the text you paste is processed to extract requirements and is not saved.",
+    ],
+  },
+  {
+    id: "grid-insights",
+    title: "Sharing your GRID questions (opt-in)",
+    body: [
+      "Under GRID's text box there is a switch: “Share my questions anonymously to improve GRID”. It is off unless you turn it on, and your choice is kept only in your browser. Turn it off at any time and nothing more is sent.",
+      `While it is on, after each answer this site stores three things, so ${profile.name} can see which questions people ask, which ones GRID could not answer, and which projects people ask about: the question itself, whether it was answered, and the names of any of his projects in the answer. Before it is saved, the question is lower-cased, email addresses, links and long numbers are removed, and anything longer than 200 characters is dropped.`,
+      "Nothing that identifies you is kept with it: no name, no email, no IP address, no time, no conversation, and no link between one question and the next. Questions are only counted, so the store holds a list of questions and how often each was asked. Job descriptions, messages to Vishal, drafts and tailored résumés are never shared. The counts are kept in the same Upstash Redis store as the rate limits and the whole list is deleted 90 days after the most recent shared question. Only Vishal can read them, with a private key.",
     ],
   },
   {
@@ -82,6 +94,13 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     ],
   },
   {
+    id: "pixel-wall",
+    title: "Pixel wall",
+    body: [
+      "When you place a pixel on the shared wall, only its position and colour are sent and stored. The waiting time between pixels is enforced with a salted hash of your IP address (never the address itself) that expires after two minutes and is not stored with the pixel. There are no names, text or uploads, and the wall can be cleared or switched off at any time.",
+    ],
+  },
+  {
     id: "abuse",
     title: "Abuse protection",
     body: [
@@ -92,7 +111,7 @@ const SECTIONS: ReadonlyArray<{ id: string; title: string; body: string[] }> = [
     id: "device",
     title: "On your device",
     body: [
-      "A few small conveniences use your browser's local storage or session storage: your GRID conversation and the width of the chat panel, your best score in the games, whether you have already tried the hero terminal, whether the intro line has played, which hidden things you have found (the footer\u2019s \u201cdiscovered\u201d count), and whether you turned sound on (it is off unless you do). They never leave your browser and you can clear them any time.",
+      "A few small conveniences use your browser's local storage or session storage: your GRID conversation and the width of the chat panel, your best score in the games, whether you have already tried the hero terminal, whether the intro line has played, which hidden things you have found (the footer\u2019s Collection) and the cursor or theme you picked from it, your daily puzzle streak, when you last visited and the last page you read (so the site can say what is new and offer to take you back), and whether you turned sound on (it is off unless you do). They never leave your browser and you can clear them any time.",
     ],
   },
   {

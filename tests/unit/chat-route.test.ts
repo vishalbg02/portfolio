@@ -137,7 +137,7 @@ describe("/api/chat — cheap paths that never call the model", () => {
     provider.setProviderForTests(mockProvider(model));
     const events = await readEvents(await route.POST(ask("How can I contact him?", "5.5.5.6")));
     expect(metaOf(events)).toMatchObject({ mode: "router" });
-    expect(metaOf(events).sources[0]!.url).toBe("/#contact");
+    expect(metaOf(events).sources[0]!.url).toBe("/contact");
     expect(textOf(events)).toContain("vishalbg02@gmail.com");
     expect(events.find((e) => e.t === "part")).toMatchObject({ part: { kind: "contact" } });
     expect(model.doStreamCalls).toHaveLength(0);

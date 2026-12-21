@@ -29,11 +29,24 @@ describe("palette registry", () => {
       .map((i) => i.action)
       .filter((a): a is { type: "route"; href: string } => a.type === "route")
       .map((a) => a.href);
-    const allowed = ["/", "/#work", "/#experience", "/#contact"];
+    const allowed = [
+      "/",
+      "/#work",
+      "/#experience",
+      "/#contact",
+      "/contact",
+      "/daily",
+      "/labs",
+      "/mission",
+      "/changelog",
+      "/wall",
+    ];
     if (shipped.resume) allowed.push("/resume", "/resume#match");
     for (const href of internal) {
       if (allowed.includes(href)) continue;
       if (href.startsWith("/work/")) expect(shipped.caseStudies).toBe(true);
+      else if (/^\/work#[a-z-]+$/.test(href))
+        expect(profile.alsoBuilt.map((p) => `/work#${p.slug}`)).toContain(href);
       else if (href === "/log") expect(shipped.log).toBe(true);
       else if (href === "/now") expect(shipped.now).toBe(true);
       else if (href === "/recruiter") expect(shipped.recruiter).toBe(true);

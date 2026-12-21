@@ -74,8 +74,8 @@ export function ProjectCardBody({
         <h4 className="mt-1.5 text-lg font-semibold text-text">{part.name}</h4>
         <p className="mt-0.5 text-sm text-muted">{part.tagline}</p>
         <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Stack">
-          {part.stack.slice(0, 5).map((s) => (
-            <li key={s}>
+          {part.stack.slice(0, 5).map((s, i) => (
+            <li key={s} style={{ ["--i" as string]: i }}>
               <Chip>{s}</Chip>
             </li>
           ))}

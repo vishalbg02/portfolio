@@ -1,11 +1,49 @@
 "use client";
 
+import { BookSlots } from "@/components/contact/BookSlots";
+import { ReachLine } from "@/components/contact/ReachLine";
+import { openArcade } from "@/lib/arcade/events";
 import { useState } from "react";
 import type { UiPart } from "@/lib/ai/protocol";
 import { openLive } from "@/lib/grid/events";
 import { startTour } from "@/lib/tour/events";
 import { ConfirmCard } from "./ConfirmCard";
 import { card, primary, quiet } from "./styles";
+
+const where = (href: string) => {
+  try {
+    const u = new URL(href);
+    return `${u.host}${u.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return href;
+  }
+};
+
+function BookingPreview({ href }: { href: string }) {
+  const [zone] = useState(() =>
+    typeof Intl === "undefined" ? null : Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+  return (
+    <div data-booking-preview="" className="mt-3 rounded-sm border border-border text-sm">
+      <dl className="divide-y divide-border">
+        {[
+          ["With", "Vishal B G"],
+          ["Length", "15 minutes"],
+          ["Opens", where(href)],
+          ...(zone ? [["Your time zone", zone.replace(/_/g, " ")]] : []),
+        ].map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-3 px-3 py-1.5">
+            <dt className="font-mono text-[11px] tracking-[0.1em] text-muted uppercase">{k}</dt>
+            <dd className="min-w-0 truncate text-right text-text">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="border-t border-border px-3 py-1.5 text-xs text-muted">
+        Nothing is booked until you pick a time on Cal.com.
+      </p>
+    </div>
+  );
+}
 
 /** "Book a call": the Cal.com link when he has set one; otherwise an offer to leave a message. */
 export function BookCard({ part, mailto }: { part: Extract<UiPart, { kind: "book" }>; mailto: string }) {
@@ -16,6 +54,9 @@ export function BookCard({ part, mailto }: { part: Extract<UiPart, { kind: "book
         {part.calLink ? (
           <>
             <p className="text-sm text-text">Pick a time that suits you and he&apos;ll get the invite.</p>
+            <ReachLine className="mt-2" />
+            <BookSlots calLink={part.calLink} compact className="mt-3" />
+            <BookingPreview href={part.calLink} />
             <a href={part.calLink} target="_blank" rel="noopener noreferrer" className={`${primary} mt-3`}>
               Book a 15-minute call <span aria-hidden="true">↗</span>
               <span className="sr-only"> (opens Cal.com in a new tab)</span>
@@ -114,6 +155,37 @@ export function TourCard({ part }: { part: Extract<UiPart, { kind: "tour" }> }) 
       </p>
       <button type="button" className={`${primary} mt-3`} onClick={() => startTour()}>
         Start the tour
+      </button>
+    </section>
+  );
+}
+
+export function GameCard({ part }: { part: Extract<UiPart, { kind: "game" }> }) {
+  const chosen = part.games.find((g) => g.id === part.game);
+  return (
+    <section data-grid-card="game" aria-label="The arcade" className={`${card} p-3.5`}>
+      {chosen ? (
+        <p className="text-sm text-text">
+          {chosen.title}: {chosen.tagline.toLowerCase()}. Esc pauses it.
+        </p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {part.games.map((g) => (
+            <li key={g.id}>
+              <button
+                type="button"
+                className="text-left text-text underline-offset-4 hover:underline"
+                onClick={() => openArcade(g.id)}
+              >
+                {g.title}
+              </button>
+              <span className="text-muted"> · {g.tagline}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className={`${primary} mt-3`} onClick={() => openArcade(part.game)}>
+        {chosen ? `Play ${chosen.title}` : "Open the arcade"}
       </button>
     </section>
   );

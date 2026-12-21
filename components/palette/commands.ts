@@ -1,7 +1,9 @@
 import { profile } from "@/content/profile";
+import { sceneFor } from "@/content/scenes";
 import { RESUME_FILENAME } from "@/lib/resume/model";
 import { resumeHref, shipped } from "@/lib/site";
 import type { AnalyticsEvent } from "@/lib/analytics";
+import { GAMES, GAME_IDS, type GameId } from "@/lib/arcade/games";
 
 /**
  * Command palette registry. Data-driven (no closures) so it can be unit-tested:
@@ -13,9 +15,19 @@ export type PaletteAction =
   | { type: "download"; href: string; filename?: string; event?: AnalyticsEvent }
   | { type: "tel"; href: string }
   | { type: "copy"; text: string; label: string; event?: AnalyticsEvent }
+  | { type: "walkthrough"; slug: string; name: string }
+  | { type: "arcade"; game: GameId | null }
   | {
       type: "event";
-      name: "open-terminal" | "open-grid" | "open-live" | "start-tour" | "replay-intro" | "toggle-cursor";
+      name:
+        | "open-terminal"
+        | "open-grid"
+        | "open-live"
+        | "start-tour"
+        | "replay-intro"
+        | "toggle-cursor"
+        | "open-collection"
+        | "open-ambient";
     };
 
 export type PaletteItem = {
@@ -88,10 +100,10 @@ export function buildPaletteGroups(): PaletteGroup[] {
       : []),
     {
       id: "nav-contact",
-      label: "Contact",
-      hint: "#contact",
-      keywords: ["email", "reach", "hire"],
-      action: { type: "route", href: "/#contact" },
+      label: "Let's talk",
+      hint: "/contact",
+      keywords: ["contact", "email", "reach", "hire", "book", "call", "whatsapp", "message"],
+      action: { type: "route", href: "/contact" },
     },
   ];
 
@@ -126,6 +138,77 @@ export function buildPaletteGroups(): PaletteGroup[] {
         ]
       : []),
     {
+      id: "act-arcade",
+      label: "Open the arcade",
+      keywords: ["arcade", "game", "games", "play", "break", "fun"],
+      action: { type: "arcade", game: null },
+    } satisfies PaletteItem,
+    ...GAME_IDS.map(
+      (id) =>
+        ({
+          id: `game-${id}`,
+          label: `Play ${GAMES[id].title}`,
+          hint: GAMES[id].tagline,
+          keywords: ["game", "play", "arcade", id, GAMES[id].title.toLowerCase()],
+          action: { type: "arcade", game: id },
+        }) satisfies PaletteItem,
+    ),
+    {
+      id: "nav-daily",
+      label: "Today's daily route",
+      hint: "puzzle",
+      keywords: ["daily", "puzzle", "packet", "streak", "wordle", "today"],
+      action: { type: "route", href: "/daily" },
+    } satisfies PaletteItem,
+    {
+      id: "act-collection",
+      label: "Open your collection",
+      keywords: [
+        "collection",
+        "secrets",
+        "achievements",
+        "found",
+        "discovered",
+        "explorer",
+        "visit card",
+        "cursor",
+      ],
+      action: { type: "event", name: "open-collection" },
+    } satisfies PaletteItem,
+    {
+      id: "act-ambient",
+      label: "Ambient mode",
+      hint: "calm full screen",
+      keywords: ["ambient", "screensaver", "calm", "relax", "focus", "zen"],
+      action: { type: "event", name: "open-ambient" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-labs",
+      label: "Labs: small experiments",
+      keywords: ["labs", "experiments", "regex", "palette", "colors", "flow", "generative", "art"],
+      action: { type: "route", href: "/labs" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-mission",
+      label: "Mission Control",
+      hint: "live status",
+      keywords: ["mission", "status", "uptime", "dashboard", "deploys", "health"],
+      action: { type: "route", href: "/mission" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-changelog",
+      label: "What's new on this site",
+      hint: "changelog",
+      keywords: ["changelog", "new", "release", "version", "updates"],
+      action: { type: "route", href: "/changelog" },
+    } satisfies PaletteItem,
+    {
+      id: "nav-wall",
+      label: "Pixel wall",
+      keywords: ["wall", "pixel", "canvas", "draw", "place"],
+      action: { type: "route", href: "/wall" },
+    } satisfies PaletteItem,
+    {
       id: "act-intro",
       label: "Replay intro",
       keywords: ["intro", "opening", "animation", "replay", "grid wakes up"],
@@ -133,9 +216,9 @@ export function buildPaletteGroups(): PaletteGroup[] {
     } satisfies PaletteItem,
     {
       id: "act-cursor",
-      label: "Classic cursor / signature cursor",
+      label: "System cursor / site cursor",
       hint: "toggle",
-      keywords: ["cursor", "pointer", "mouse", "classic", "system cursor", "accessibility"],
+      keywords: ["cursor", "pointer", "mouse", "classic", "native", "system cursor", "accessibility"],
       action: { type: "event", name: "toggle-cursor" },
     } satisfies PaletteItem,
     ...(shipped.resume
@@ -233,6 +316,15 @@ export function buildPaletteGroups(): PaletteGroup[] {
         action: { type: "route", href: `/work/${p.slug}` },
       });
     }
+    if (sceneFor(p.slug)) {
+      items.push({
+        id: `proj-${p.slug}-walk`,
+        label: `Play the ${p.name} walkthrough`,
+        hint: "on the Work stage",
+        keywords: [p.slug, "walkthrough", "demo", "play", "show me"],
+        action: { type: "walkthrough", slug: p.slug, name: p.name },
+      });
+    }
     if (p.live) {
       items.push({
         id: `proj-${p.slug}-live`,
@@ -253,10 +345,19 @@ export function buildPaletteGroups(): PaletteGroup[] {
     }
     return items;
   });
+  const alsoBuilt: PaletteItem[] = profile.alsoBuilt.map((p) => ({
+    id: `also-${p.slug}`,
+    label: `${p.name} — also built`,
+    hint: p.tagline,
+    keywords: [p.slug, "also built", "hackathon", ...p.stack],
+    action: { type: "route", href: `/work#${p.slug}` },
+  }));
 
   return [
     { heading: "Navigate", items: navigate },
     { heading: "Actions", items: actions },
-    ...(projects.length > 0 ? [{ heading: "Projects", items: projects }] : []),
+    ...(projects.length + alsoBuilt.length > 0
+      ? [{ heading: "Projects", items: [...projects, ...alsoBuilt] }]
+      : []),
   ];
 }

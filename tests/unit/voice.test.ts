@@ -56,7 +56,7 @@ describe("reply language", () => {
     const junk = validateChatRequest({ messages: [{ role: "user", content: "hi" }], lang: "klingon" });
     expect(junk.ok && junk.lang).toBe("auto");
     const { agentInstructions } = await import("@/lib/ai/prompts");
-    expect(agentInstructions([], { lang: "hi" })).toContain("14. LANGUAGE: the visitor chose Hindi");
+    expect(agentInstructions([], { lang: "hi" })).toContain("15. LANGUAGE: the visitor chose Hindi");
     expect(agentInstructions([])).not.toContain("LANGUAGE:");
   });
 });

@@ -71,6 +71,15 @@ const clip = (slug: ProjectSlug, id: string, source: string, alt: string): Media
   source,
 });
 
+export const FIRE_REPO = "https://github.com/vishalbg02/global-fire-harmonization";
+export const FIRE_SHOTS: Record<string, string> = {
+  "gf-indonesia-desktop": "indonesia-2015-09.jpg",
+  "gf-australia-desktop": "australia-2019-12.jpg",
+  "gf-tour-desktop": "first-visit-tour.jpg",
+  "gf-indonesia-mobile": "phone-indonesia.jpg",
+};
+const fireSource = (id: string) => `${FIRE_REPO}/blob/main/docs/figures/screenshots/${FIRE_SHOTS[id]}`;
+
 const assets: MediaAsset[] = [
   // ── Golden Verdict (public pages only) ──
   browser(
@@ -170,6 +179,33 @@ const assets: MediaAsset[] = [
   talnio(
     "tn-leave",
     "Talnio leave approvals screen: leave requests listed with their type and dates, each with Approve and Reject buttons.",
+  ),
+  browser(
+    "global-fire-harmonization",
+    "gf-indonesia-desktop",
+    fireSource("gf-indonesia-desktop"),
+    "Global Fire Harmonization on a globe showing Indonesia in September 2015, marked Above normal at 265% of normal and more than 99% likely, with the interval bar, a monthly chart and a 2002–2026 timeline.",
+    { width: 900, height: 563 },
+  ),
+  browser(
+    "global-fire-harmonization",
+    "gf-australia-desktop",
+    fireSource("gf-australia-desktop"),
+    "Australia in December 2019 on the globe, marked Above normal at 328% of normal, with the answer panel beside the map and the timeline below it.",
+    { width: 900, height: 563 },
+  ),
+  browser(
+    "global-fire-harmonization",
+    "gf-tour-desktop",
+    fireSource("gf-tour-desktop"),
+    "First visit: a guided tour bubble saying “Pick a place” over the area search, the globe showing Africa and Europe, and a Start here panel with three example questions.",
+    { width: 900, height: 563 },
+  ),
+  mobile(
+    "global-fire-harmonization",
+    "gf-indonesia-mobile",
+    fireSource("gf-indonesia-mobile"),
+    "The app on a phone: icon buttons over the map, the timeline, and the answer for Indonesia in a bottom sheet.",
   ),
 ];
 

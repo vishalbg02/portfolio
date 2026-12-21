@@ -165,6 +165,8 @@ export function Scene({
           {embeddable && project.live ? (
             <button
               type="button"
+              data-cursor="play"
+              data-cursor-label="Launch"
               data-live-launch={project.live}
               data-live-title={`${project.name}, the live site`}
               className="h-9 items-center gap-2 rounded-sm border border-accent px-3.5 font-mono text-sm text-accent transition-colors hover:bg-accent hover:text-bg pointer-coarse:h-11"
@@ -186,7 +188,7 @@ export function Scene({
 
       <div className="scene-media">
         {/* A phone card's media: one clip or still, tap to open full screen. */}
-        <div className="scene-hero stage-grid" data-cursor="open">
+        <div className="scene-hero stage-grid" data-cursor-label="Open">
           <Framed scene={scene} project={project} openable={openable}>
             {/* every deck card but the first waits until it is about to be swiped to */}
             <Content media={scene.hero} defer={index > 0} />
@@ -197,7 +199,10 @@ export function Scene({
         {/* A desktop's media: the frame with one layer per beat, and the beat captions under it. */}
         <div className="scene-beats">
           <ViewTransition name={`media-${project.slug}`} share="morph" default="none">
-            <div className="frame-wrap stage-grid">
+            <div
+              className="frame-wrap stage-grid"
+              data-cursor-tilt={scene.frame === "diagram" ? undefined : ""}
+            >
               <Framed scene={scene} project={project} openable={openable}>
                 {scene.beats.map((b, j) => (
                   <div key={b.id} data-beat={j} data-active={j === 0 ? "" : undefined} className="beat">

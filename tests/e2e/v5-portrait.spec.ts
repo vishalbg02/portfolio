@@ -4,10 +4,6 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { gotoHydrated, gotoReady, loadIslands, ownClient, settleAnimations } from "./helpers";
 
-/**
- * V5 · Phase 1: Vishal's pixel portrait (docs/PORTRAIT.md) in the hero's whoami card (with the photo reveal), the
- * terminal's `whoami`, GRID's brief and the Contact section.
- */
 const ascii = JSON.parse(readFileSync("generated/portrait-ascii.json", "utf8")) as {
   wide: string[];
   narrow: string[];
@@ -22,17 +18,7 @@ const axe = async (page: Page) => {
     await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
   ).violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 };
-const card = (page: Page) => page.getByTestId("whoami-card");
-const portrait = (page: Page) => page.locator("[data-whoami-portrait]");
-/** The canvas has drawn once its backing store is sized (it starts at the default 300 × 150). */
-const drawn = (page: Page) =>
-  expect
-    .poll(() =>
-      portrait(page)
-        .locator("canvas")
-        .evaluate((c: HTMLCanvasElement) => c.width !== 300),
-    )
-    .toBe(true);
+const frame = (page: Page) => page.locator("[data-portrait-frame]");
 
 test.beforeEach(async ({ context }) => ownClient(context));
 
@@ -40,18 +26,16 @@ for (const size of [
   { name: "desktop", viewport: { width: 1440, height: 900 }, isMobile: false },
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true },
 ]) {
-  test.describe(`whoami card @${size.name}`, () => {
+  test.describe(`portrait frame @${size.name}`, () => {
     test.use({ viewport: size.viewport, isMobile: size.isMobile, hasTouch: size.isMobile });
 
-    test("draws the portrait in a reserved box: the headline stays the LCP and nothing shifts", async ({
+    test("the photo sits in a reserved box: the largest paint is not the canvas and nothing shifts", async ({
       page,
     }) => {
       await mockStatus(page);
       await page.goto("/");
-      await expect(card(page)).toBeVisible();
-      await expect(card(page)).toContainText("Vishal B G");
-      await drawn(page);
-      await expect(portrait(page).locator("canvas")).toHaveAttribute("aria-label", "Vishal B G");
+      await expect(frame(page)).toBeVisible();
+      await expect(frame(page)).toHaveAccessibleName(/Vishal B G/);
       const m = await page.evaluate(
         () =>
           new Promise<{ lcp: string; cls: number }>((done) => {
@@ -67,77 +51,59 @@ for (const size of [
               >)
                 if (!e.hadRecentInput) cls += e.value;
             }).observe({ type: "layout-shift", buffered: true });
-            setTimeout(() => done({ lcp: el ? `${el.tagName}.${el.className}` : "none", cls }), 400);
+            setTimeout(() => done({ lcp: el ? el.tagName : "none", cls }), 400);
           }),
       );
-      expect(m.lcp).not.toMatch(/CANVAS|whoami/i);
+      expect(m.lcp).not.toBe("CANVAS");
       expect(m.cls).toBeLessThan(0.05);
-    });
-
-    test("one bracket frame holds the card and the console", async ({ page }) => {
-      await mockStatus(page);
-      await page.goto("/");
-      const brackets = page.locator("section[aria-labelledby='hero-title'] .brackets");
-      await expect(brackets).toHaveCount(1);
-      await expect(brackets.getByTestId("whoami-card")).toBeVisible();
-      await expect(brackets.getByTestId("ship-console")).toBeVisible();
     });
   });
 }
 
-test.describe("photo reveal", () => {
+test.describe("pixel toggle", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("hover shows the photo and leaving brings the squares back; click pins it, Esc unpins", async ({
-    page,
-  }) => {
+  test("hover pixelates and leaving restores the photo; click pins it, Esc unpins", async ({ page }) => {
     await mockStatus(page);
-    const photo = page.waitForResponse((r) => /\/media\/portrait\/photo-\dx\.(avif|webp)$/.test(r.url()));
     await gotoReady(page, "/");
-    await drawn(page);
-    await portrait(page).hover();
-    await expect(portrait(page)).toHaveAttribute("data-revealed", "true");
-    expect((await photo).status()).toBe(200);
+    await frame(page).hover();
+    await expect(frame(page)).toHaveAttribute("data-pixel", "");
     await page.mouse.move(0, 0);
-    await expect(portrait(page)).not.toHaveAttribute("data-revealed");
+    await expect(frame(page)).not.toHaveAttribute("data-pixel");
 
-    await portrait(page).click();
-    await expect(portrait(page)).toHaveAttribute("aria-pressed", "true");
+    await frame(page).click();
+    await expect(frame(page)).toHaveAttribute("aria-pressed", "true");
     await page.mouse.move(0, 0);
-    await expect(portrait(page)).toHaveAttribute("data-revealed", "true");
+    await expect(frame(page)).toHaveAttribute("data-pixel", "");
     await page.keyboard.press("Escape");
-    await expect(portrait(page)).toHaveAttribute("aria-pressed", "false");
-    await expect(portrait(page)).not.toHaveAttribute("data-revealed");
+    await expect(frame(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(frame(page)).not.toHaveAttribute("data-pixel");
   });
 
-  test("keyboard: focus shows it, Enter pins it, and the card passes axe both ways", async ({ page }) => {
+  test("keyboard: Enter pins it, and the hero passes axe both ways", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await drawn(page);
     expect(await axe(page)).toEqual([]);
-    await portrait(page).focus();
+    await frame(page).focus();
     await page.keyboard.press("Enter");
-    await expect(portrait(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(portrait(page)).toHaveAccessibleName(/Vishal B G/);
+    await expect(frame(page)).toHaveAttribute("aria-pressed", "true");
     expect(await axe(page)).toEqual([]);
   });
 });
 
-test.describe("photo reveal @phone", () => {
+test.describe("pixel toggle @phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("a tap shows the photo and a second tap puts the squares back", async ({ page }) => {
+  test("a tap pixelates and a second tap restores the photo", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await drawn(page);
-    await portrait(page).tap();
-    await expect(portrait(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(portrait(page)).toHaveAttribute("data-revealed", "true");
-    await portrait(page).tap();
-    await expect(portrait(page)).toHaveAttribute("aria-pressed", "false");
-    await expect(portrait(page)).not.toHaveAttribute("data-revealed");
-    const box = (await portrait(page).boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(44); // a comfortable tap target
+    await frame(page).tap();
+    await expect(frame(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(frame(page)).toHaveAttribute("data-pixel", "");
+    await frame(page).tap();
+    await expect(frame(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(frame(page)).not.toHaveAttribute("data-pixel");
+    expect((await frame(page).boundingBox())!.width).toBeGreaterThanOrEqual(44);
   });
 });
 

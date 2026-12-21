@@ -7,7 +7,13 @@ import { gotoReady, settleAnimations } from "./helpers";
  * V5 · Phase 4: live products. Golden Verdict's "Try it live" window, the Virtual Tour loading by itself in its scene
  * (and leaving with it), Talnio's install QR, and LanSymphony's protocol to play with.
  */
-const SLUGS = ["golden-verdict", "talnio", "lansymphony", "virtual-tour"] as const;
+const SLUGS = [
+  "golden-verdict",
+  "global-fire-harmonization",
+  "talnio",
+  "lansymphony",
+  "virtual-tour",
+] as const;
 const VT = "https://virtual-tour-opal.vercel.app";
 
 const status = (page: Page, vt = true) =>
@@ -49,12 +55,15 @@ const opens = (page: Page) => page.evaluate(() => (window as unknown as { __open
 
 /** Scrolls the pinned stage to the middle of a scene (desktop). */
 async function toScene(page: Page, scene: number) {
-  const y = await page.evaluate((s) => {
-    const pin = document.querySelector(".work-pin")!;
-    const stick = document.querySelector(".work-stick")!;
-    const top = pin.getBoundingClientRect().top + window.scrollY - 56;
-    return top + ((s + 0.5) / 4) * (pin.clientHeight - stick.clientHeight);
-  }, scene);
+  const y = await page.evaluate(
+    ([s, count]) => {
+      const pin = document.querySelector(".work-pin")!;
+      const stick = document.querySelector(".work-stick")!;
+      const top = pin.getBoundingClientRect().top + window.scrollY - 56;
+      return top + ((s + 0.5) / count) * (pin.clientHeight - stick.clientHeight);
+    },
+    [scene, SLUGS.length] as const,
+  );
   await page.evaluate((top) => window.scrollTo(0, top), y);
   await expect(page.locator(".scene[data-active]")).toHaveAttribute("data-project", SLUGS[scene]!, {
     timeout: 8000,
@@ -131,10 +140,10 @@ test.describe("Virtual Tour: live in its scene", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 2);
+    await toScene(page, 3);
     await expect(vtFrame(page)).toHaveCount(0);
 
-    await toScene(page, 3);
+    await toScene(page, 4);
     const frame = vtFrame(page);
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute("src", VT);
@@ -172,7 +181,7 @@ test.describe("Virtual Tour: live in its scene", () => {
     expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 
     // leaving the scene removes the frame and shows the captures again
-    await toScene(page, 1);
+    await toScene(page, 2);
     await expect(vtFrame(page)).toHaveCount(0);
     await expect(page.locator('.scene[data-project="virtual-tour"] [data-live-slot]').first()).toBeHidden();
   });
@@ -183,7 +192,7 @@ test.describe("Virtual Tour: live in its scene", () => {
     );
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 3);
+    await toScene(page, 4);
     await page.waitForTimeout(800);
     await expect(vtFrame(page)).toHaveCount(0);
   });
@@ -230,7 +239,7 @@ test.describe("LanSymphony: the protocol, to play with", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 2);
+    await toScene(page, 3);
     const sim = page.locator(".scene[data-active] .beat[data-active] [data-lan-sim]");
     await expect(sim).toBeVisible({ timeout: 8000 });
     await expect(sim.getByRole("group", { name: "Interactive illustration of the protocol." })).toBeVisible();
@@ -270,10 +279,60 @@ test.describe("LanSymphony: the protocol, to play with", () => {
     expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
   });
 
+  test("a flung peer keeps gliding after release, and a click on empty space sends a packet", async ({
+    page,
+  }) => {
+    await status(page);
+    await gotoReady(page, "/");
+    await toScene(page, 3);
+    const sim = page.locator(".scene[data-active] .beat[data-active] [data-lan-sim]");
+    await expect(sim).toBeVisible({ timeout: 8000 });
+
+    const peer = sim.locator('[data-peer="C"] circle').first();
+    const cx = () => peer.evaluate((el) => Number(el.getAttribute("cx")));
+    const c = (await peer.boundingBox())!;
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await peer.evaluate(
+      (el, [x, y]) => {
+        const at = (dx: number, dy: number, buttons: number) => ({
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          clientX: x + dx,
+          clientY: y + dy,
+          buttons,
+        });
+        const wait = (ms: number) => {
+          const t = performance.now();
+          while (performance.now() - t < ms);
+        };
+        el.dispatchEvent(new PointerEvent("pointerdown", at(0, 0, 1)));
+        for (let i = 1; i <= 5; i++) {
+          wait(12);
+          el.dispatchEvent(new PointerEvent("pointermove", at(i * 25, -i * 5, 1)));
+        }
+        wait(8);
+        el.dispatchEvent(new PointerEvent("pointerup", at(125, -25, 0)));
+      },
+      [c.x + c.width / 2, c.y + c.height / 2] as const,
+    );
+    const released = await cx();
+    await expect.poll(cx, { timeout: 3000 }).toBeGreaterThan(released + 20);
+
+    const bg = (await sim.locator("[data-lan-bg]").boundingBox())!;
+    await page.mouse.click(bg.x + bg.width * 0.5, bg.y + bg.height * 0.45);
+    const ping = sim.locator("[data-lan-ping] .lan-ping-body");
+    await expect(ping).toHaveCount(1);
+    await expect.poll(() => ping.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe("0");
+  });
+
   test("with reduced motion it is in its final state: both pairs connected", async ({ page }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 2);
+    await toScene(page, 3);
     const sim = page.locator("[data-lan-sim]");
     await expect(sim).toHaveAttribute("data-links", "");
     await page.emulateMedia({ reducedMotion: "reduce" });

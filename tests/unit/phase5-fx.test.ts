@@ -1,29 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CURSOR_LABELS, snap } from "@/lib/cursor/geometry";
-import { wire } from "@/components/sections/StackExplorer";
 import { buttonClass } from "@/components/ui/Button";
 import { gridFor, noise } from "@/lib/fx/dissolve";
-
-describe("context cursor", () => {
-  it("snaps to the 4 px grid and names exactly five things", () => {
-    for (const n of [0, 1, 2, 3, 5, 6, 7, 102, 1439, -3]) expect(Math.abs(snap(n)) % 4).toBe(0);
-    expect(snap(5)).toBe(4);
-    expect(snap(6)).toBe(8);
-    expect(CURSOR_LABELS).toEqual(["open", "play", "drag", "copy", "ask"]);
-  });
-});
-
-describe("Stack wires", () => {
-  it("run from the skill to the project in one smooth curve, and mirror when the ends swap", () => {
-    const a = { x: 100, y: 40 };
-    const b = { x: 500, y: 300 };
-    expect(wire(a, b)).toBe("M100 40C300 40 300 300 500 300");
-    expect(wire(a, a)).toBe("M100 40C100 40 100 40 100 40");
-    // the same wire seen from the other end passes through the same two control x positions
-    expect(wire(b, a)).toBe("M500 300C300 300 300 40 100 40");
-  });
-});
 
 describe("pixel dissolve helpers", () => {
   it("noise is stable per square and pass, and spread across [0, 1)", () => {

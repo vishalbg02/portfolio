@@ -19,6 +19,7 @@ const ServerEnvSchema = z.object({
   TELEGRAM_WEBHOOK_SECRET: optional,
   LIVE_CHAT_SIGNING_SECRET: optional,
   CRON_SECRET: optional,
+  GRID_INSIGHTS_TOKEN: optional,
   TURNSTILE_SECRET_KEY: optional,
   GITHUB_TOKEN: optional,
   RESEND_API_KEY: optional,
@@ -26,6 +27,8 @@ const ServerEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: optional,
   UPSTASH_REDIS_REST_TOKEN: optional,
   AI_DAILY_LIMIT: z.coerce.number().int().positive().max(100_000).optional().catch(undefined),
+  PIXEL_WALL: z.enum(["on", "frozen", "off"]).optional().catch(undefined),
+  WALL_ADMIN_TOKEN: optional,
   SHOW_RECOGNITION: z
     .enum(["true", "false"])
     .optional()
@@ -41,6 +44,7 @@ export const env = ServerEnvSchema.parse({
   TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
   LIVE_CHAT_SIGNING_SECRET: process.env.LIVE_CHAT_SIGNING_SECRET,
   CRON_SECRET: process.env.CRON_SECRET,
+  GRID_INSIGHTS_TOKEN: process.env.GRID_INSIGHTS_TOKEN,
   TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
   GITHUB_TOKEN: process.env.GITHUB_TOKEN,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
@@ -48,6 +52,8 @@ export const env = ServerEnvSchema.parse({
   UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
   AI_DAILY_LIMIT: process.env.AI_DAILY_LIMIT,
+  PIXEL_WALL: process.env.PIXEL_WALL || undefined,
+  WALL_ADMIN_TOKEN: process.env.WALL_ADMIN_TOKEN,
   SHOW_RECOGNITION: process.env.SHOW_RECOGNITION,
 });
 

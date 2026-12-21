@@ -99,7 +99,7 @@ describe("achievements", () => {
     expect(parse("not json")).toEqual([]);
     expect(parse('{"a":1}')).toEqual([]);
     expect(parse('["grid","grid","nope",3,"terminal"]')).toEqual(["terminal", "grid"]);
-    expect(ACHIEVEMENT_IDS).toHaveLength(8);
+    expect(ACHIEVEMENT_IDS).toHaveLength(20);
   });
 
   it("unlocks once: stores it, tells the page and counts it anonymously, and does nothing the second time", async () => {
@@ -128,7 +128,7 @@ describe("achievements", () => {
   });
 
   it("every achievement has a label and a hint that tells you how to find it", async () => {
-    const { ACHIEVEMENTS } = await import("@/lib/achievements");
+    const { ACHIEVEMENTS } = await import("@/lib/achievement-info");
     expect(new Set(ACHIEVEMENTS.map((x) => x.id)).size).toBe(ACHIEVEMENTS.length);
     for (const x of ACHIEVEMENTS) {
       expect(x.label.length).toBeGreaterThan(5);
@@ -148,19 +148,19 @@ describe("sound", () => {
     expect(b.oscillators).toHaveLength(0);
   });
 
-  it("turning it on (a gesture) makes the context, plays a confirming click, remembers the choice and counts it once", async () => {
+  it("turning it on (a gesture) makes the context, plays the boot chime, remembers the choice and counts it once", async () => {
     const b = fakeBrowser();
     const s = await import("@/lib/sound");
     s.initSound();
     s.setSound(true);
     expect(b.contexts).toHaveLength(1);
     expect(b.store.get(s.SOUND_KEY)).toBe("on");
-    expect(b.oscillators).toHaveLength(1); // the click
+    expect(b.oscillators.map((o) => Math.round(o.f))).toEqual([523, 659, 784]);
     expect(track).toHaveBeenCalledWith("sound_on");
     s.setSound(false);
     expect(b.store.get(s.SOUND_KEY)).toBe("off");
     s.play("chime");
-    expect(b.oscillators).toHaveLength(1);
+    expect(b.oscillators).toHaveLength(3);
   });
 
   it("with sound already on from a past visit, the context waits for the first real gesture", async () => {
@@ -194,6 +194,35 @@ describe("sound", () => {
     expect(b.oscillators).toHaveLength(3);
     perf.mockRestore();
     vi.useRealTimers();
+  });
+
+  it("with sound on, pressing a button or link gives a soft tap; plain text and own-sound areas stay quiet", async () => {
+    const b = fakeBrowser();
+    const clicks: Array<(e: { target: unknown }) => void> = [];
+    vi.stubGlobal("document", {
+      addEventListener: (t: string, cb: (e: { target: unknown }) => void) => {
+        if (t === "click") clicks.push(cb);
+      },
+    });
+    const at = (sel: string | null, own = false) => ({
+      closest: (q: string) =>
+        q === "[data-sound-own]" ? (own ? {} : null) : sel ? { closest: at(null, own).closest } : null,
+    });
+    const s = await import("@/lib/sound");
+    s.initSound();
+    s.play("tap");
+    expect(b.oscillators).toHaveLength(0);
+    s.setSound(true);
+    b.oscillators.length = 0;
+    const perf = vi.spyOn(performance, "now");
+    perf.mockReturnValue(5000);
+    clicks[0]!({ target: at("button") });
+    expect(b.oscillators.map((o) => Math.round(o.f))).toEqual([1180]);
+    perf.mockReturnValue(6000);
+    clicks[0]!({ target: at(null) });
+    clicks[0]!({ target: at("button", true) });
+    expect(b.oscillators).toHaveLength(1);
+    perf.mockRestore();
   });
 
   it("every cue is short, quiet and flat (no gain above 0.05)", async () => {

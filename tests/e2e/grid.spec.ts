@@ -59,7 +59,7 @@ test.describe("GRID: the hero and the section headers", () => {
     ).toBeVisible({ timeout: 10_000 });
   });
 
-  test("selecting a sentence on the page offers 'Ask GRID' about it", async ({ page }) => {
+  test("selecting a sentence on the page offers 'Ask GRID about this'", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     // select the headline sentence by script (a real drag is not reliable across runners)
@@ -73,7 +73,7 @@ test.describe("GRID: the hero and the section headers", () => {
       sel.removeAllRanges();
       sel.addRange(range);
     });
-    const bubble = page.getByRole("button", { name: "Ask GRID", exact: true });
+    const bubble = page.getByRole("button", { name: "Ask GRID about this", exact: true });
     await expect(bubble).toBeVisible();
     await bubble.click();
     await expect(sheet(page)).toBeVisible();
@@ -82,6 +82,31 @@ test.describe("GRID: the hero and the section headers", () => {
         .getByRole("log")
         .getByText(/Tell me more about this, from his site/),
     ).toBeVisible();
+  });
+
+  test("a mouse selection puts the chip next to the cursor", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockStatus(page);
+    await gotoReady(page, "/");
+    const box = await page.evaluate(() => {
+      const p = [...document.querySelectorAll<HTMLElement>("main p")].find(
+        (n) =>
+          (n.textContent ?? "").length > 40 && n.offsetParent !== null && n.getBoundingClientRect().top > 80,
+      )!;
+      const r = p.getBoundingClientRect();
+      return { x: r.left + 2, y: r.top + r.height / 2, w: r.width };
+    });
+    await page.mouse.move(box.x, box.y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + Math.min(box.w - 4, 320), box.y, { steps: 8 });
+    await page.mouse.up();
+    const chip = page.getByRole("button", { name: "Ask GRID about this", exact: true });
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveAttribute("data-selection-ask", "cursor");
+    const at = (await chip.boundingBox())!;
+    const endX = box.x + Math.min(box.w - 4, 320);
+    expect(Math.abs(at.x - (endX + 14))).toBeLessThan(6);
+    expect(Math.abs(at.y - (box.y + 14))).toBeLessThan(6);
   });
 });
 
@@ -209,7 +234,7 @@ test.describe("GRID: the conversation", () => {
     await expect(sheet(page).locator('[data-grid-card="contact"]')).toBeVisible();
   });
 
-  test("modes change the suggestions; 'Brief me in 30 seconds' answers from the site", async ({ page }) => {
+  test("modes bring their kit; the 30-second summary answers from the site", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     const dialog = await openSheet(page);
@@ -218,10 +243,9 @@ test.describe("GRID: the conversation", () => {
       "aria-pressed",
       "true",
     );
-    await expect(
-      dialog.getByRole("list", { name: "Suggested questions" }).getByRole("button").first(),
-    ).toHaveText("Is he a fit for a full-stack role?");
-    await dialog.getByRole("button", { name: "Brief me in 30 seconds" }).click();
+    const kit = dialog.getByRole("region", { name: "Recruiter kit" });
+    await expect(kit.getByRole("button")).toHaveCount(4);
+    await kit.getByRole("button", { name: /30-second summary/ }).click();
     const log = dialog.getByRole("log");
     await expect(log.getByText("Brief me in 30 seconds")).toBeVisible();
     await expect(log.getByText(/Vishal/).first()).toBeVisible();

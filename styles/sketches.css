@@ -274,3 +274,20 @@ svg.sketch.sketch-live * {
     stroke-dashoffset: -24;
   }
 }
+
+.sk-gf-cell {
+  animation: sk-gf-cell 2.6s ease-in-out infinite;
+}
+@keyframes sk-gf-cell {
+  50% {
+    opacity: 0.4;
+  }
+}
+.sk-gf-scan {
+  animation: sk-gf-scan 6s linear infinite;
+}
+@keyframes sk-gf-scan {
+  to {
+    transform: translateX(272px);
+  }
+}

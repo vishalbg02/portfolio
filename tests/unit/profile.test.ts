@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { profile, projectBySlug } from "@/content/profile";
-import { ProfileSchema } from "@/lib/content/profile-schema";
+import { ProfileSchema, filledMetrics } from "@/lib/content/profile-schema";
 
 describe("profile (single source of truth)", () => {
   it("parses against the schema", () => {
     expect(() => ProfileSchema.parse(profile)).not.toThrow();
   });
 
-  it("has the four projects with unique slugs", () => {
+  it("has the five featured projects with unique slugs", () => {
     expect(profile.projects.map((p) => p.slug)).toEqual([
       "golden-verdict",
+      "global-fire-harmonization",
       "talnio",
       "lansymphony",
       "virtual-tour",
@@ -33,8 +34,38 @@ describe("profile (single source of truth)", () => {
   });
 
   it("rejects duplicate project slugs", () => {
-    const bad = { ...profile, projects: [...profile.projects.slice(0, 3), profile.projects[0]] };
+    const bad = { ...profile, projects: [...profile.projects.slice(0, 4), profile.projects[0]] };
     expect(ProfileSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("keeps the also-built tier apart: its own slugs, a public repo each, no clash with the featured ones", () => {
+    expect(profile.alsoBuilt.map((p) => p.slug)).toEqual([
+      "suraksha-ai",
+      "intelligent-multi-mode-ai-agent",
+      "ksp-crimemind-ai",
+      "zeroconnect-workspace",
+    ]);
+    for (const p of profile.alsoBuilt) expect(p.repo).toMatch(/^https:\/\/github\.com\/vishalbg02\//);
+    const clash = { ...profile, alsoBuilt: [{ ...profile.alsoBuilt[0]!, slug: "talnio" }] };
+    expect(ProfileSchema.safeParse(clash).success).toBe(false);
+  });
+
+  it("shows a metric only once it has a value", () => {
+    expect(
+      filledMetrics([
+        { label: "Installs", value: null, ask: "x" },
+        { label: "Teams", value: "20+", ask: "y" },
+      ]),
+    ).toEqual([{ label: "Teams", value: "20+" }]);
+    const open = [...profile.projects, ...profile.alsoBuilt].flatMap((p) =>
+      p.metrics.filter((m) => m.value === null).map((m) => `${p.slug}: ${m.label}`),
+    );
+    expect(open).toEqual([
+      "golden-verdict: Clients served",
+      "global-fire-harmonization: Space Apps result",
+      "talnio: Play Store installs",
+      "virtual-tour: Visitors",
+    ]);
   });
 
   it("rejects malformed contact data", () => {

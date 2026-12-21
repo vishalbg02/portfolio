@@ -22,7 +22,7 @@ export function workStatus(p: Profile) {
   const sentence = employed
     ? `He currently works as ${employed.role} at ${employed.company} (${employed.period}).`
     : freelance
-      ? `He is not currently in a full-time job or internship. He currently works as a freelance ${freelance.role} at ${org(freelance.company)} (${freelance.period}).${lastRole ? ` His most recent internship was ${lastRole.role} at ${lastRole.company}, ${lastRole.period}.` : ""}`
+      ? `He is not currently in a full-time job or internship. He currently works as a freelance ${freelance.role.replace(/^Freelance /, "")} at ${org(freelance.company)} (${freelance.period}).${lastRole ? ` His most recent internship was ${lastRole.role} at ${lastRole.company}, ${lastRole.period}.` : ""}`
       : `He is not currently working anywhere${
           lastRole
             ? `: his most recent role was ${past(lastRole)}, and he is available to start`

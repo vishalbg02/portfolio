@@ -2,22 +2,18 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentProps } from "react";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { FormSkeleton } from "@/components/ui/IslandSkeletons";
 import { useNear } from "@/lib/hooks/use-near";
 import type { ContactForm as Form } from "./ContactForm";
 
-const ContactForm = dynamic(() => import("./ContactForm").then((m) => m.ContactForm), { ssr: false });
+const load = () => import("./ContactForm").then((m) => m.ContactForm);
+const ContactForm = dynamic(load, { ssr: false, loading: () => <FormSkeleton /> });
 
-/** The contact form loads just before it scrolls into view. The email and phone buttons beside it are server-rendered. */
 export function ContactFormLoader(props: ComponentProps<typeof Form>) {
-  const [ref, near] = useNear<HTMLDivElement>("2000px 0px");
+  const [ref, near] = useNear<HTMLDivElement>("2600px 0px", load);
   return (
     <div ref={ref} data-island="contact-form" className="island-form">
-      {near ? (
-        <ContactForm {...props} />
-      ) : (
-        <Skeleton label="Loading the contact form" className="min-h-[inherit] border-0" />
-      )}
+      {near ? <ContactForm {...props} /> : <FormSkeleton />}
     </div>
   );
 }

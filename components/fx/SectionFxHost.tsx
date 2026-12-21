@@ -6,7 +6,6 @@ import type { SectionFx } from "./types";
 
 /** Each section's effect, by the element it works on; its code is fetched only when that element comes near. */
 const FX: { sel: string; load: () => Promise<{ default: SectionFx }> }[] = [
-  { sel: "[data-whoami-portrait]", load: () => import("./hero") },
   { sel: "#work", load: () => import("./work") },
   { sel: "#experience .git", load: () => import("./experience") },
   { sel: "#stack", load: () => import("./stack") },

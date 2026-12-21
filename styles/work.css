@@ -255,9 +255,9 @@
 /* ── A · pinned stage ───────────────────────────────────────────────────────────────────────────── */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .work-pin {
-    /* the first project's screen, then 55 % of a screen of scroll for each next one: enough to feel each change,
-       short enough that four products don't take half the page. Beats advance by themselves (ShowcaseController). */
-    height: calc(100svh + (var(--scenes) - 1) * 55svh);
+    /* the first project's screen, then 165 % of a screen of scroll shared by the rest, however many there are, so a
+       new project never makes the page longer. Beats advance by themselves (ShowcaseController). */
+    height: calc(100svh + 165svh);
   }
   .work-stick {
     position: sticky;
@@ -670,4 +670,27 @@ img[data-src] {
 }
 .scene[data-embeddable="true"][data-live-auto] [data-visit-live] {
   display: inline-flex;
+}
+
+@media (scripting: none) {
+  [data-work-filters] {
+    display: none;
+  }
+}
+.lan-ping-body {
+  animation: lan-ping 0.7s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes lan-ping {
+  from {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
 }

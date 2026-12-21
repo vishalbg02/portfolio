@@ -270,7 +270,7 @@ export default function LiveChat({
   );
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <button
           type="button"
@@ -305,9 +305,11 @@ export default function LiveChat({
       </div>
 
       {phase === "loading" ? (
-        <p role="status" className="p-4 font-mono text-sm text-muted">
-          Loading…
-        </p>
+        <div role="status" aria-label="Opening the chat" className="grid gap-3 p-4">
+          <div className="skel-shimmer h-10 w-3/4 rounded-card" />
+          <div className="skel-shimmer h-10 w-1/2 rounded-card" />
+          <div className="skel-shimmer h-28 rounded-card" />
+        </div>
       ) : phase === "unconfigured" ? (
         <div className="min-h-0 flex-1 overflow-y-auto">{unconfigured}</div>
       ) : phase === "compose" ? (

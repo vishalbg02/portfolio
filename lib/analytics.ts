@@ -18,6 +18,7 @@ export type AnalyticsEvent =
   | "live_chat_start"
   | "live_chat_message"
   | "jd_match_run"
+  | "fit_report_pdf"
   | "project_live_click"
   | "contact_submit"
   | "easter_egg_found"
@@ -25,7 +26,6 @@ export type AnalyticsEvent =
   | "scene_view"
   | "media_fullscreen"
   | "hero_terminal_command"
-  | "hero_row_expand"
   | "dock_tap"
   | "milestone_open"
   | "demo_launch"
@@ -43,10 +43,19 @@ export type AnalyticsEvent =
   | "intro_skipped"
   | "intro_completed"
   | "intro_replay"
-  | "cursor_classic"
+  | "cursor_style"
   | "try_live"
   | "intro_greeting_click"
-  | "portrait_reveal";
+  | "portrait_reveal"
+  | "path_choice"
+  | "arcade_open"
+  | "game_start"
+  | "game_over"
+  | "score_share"
+  | "score_submit"
+  | "contact_open"
+  | "book_call"
+  | "share_link";
 
 export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>) {
   if (typeof window === "undefined") return;

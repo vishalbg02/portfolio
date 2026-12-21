@@ -32,6 +32,7 @@ export function TryLive({
     >
       <button
         type="button"
+        data-cursor-label="Try"
         data-try-live={url}
         aria-describedby={hintId}
         className="inline-flex h-9 items-center gap-2 rounded-sm border border-accent px-3.5 font-mono text-sm text-accent transition-colors hover:bg-accent hover:text-bg pointer-coarse:h-11"

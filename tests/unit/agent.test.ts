@@ -85,25 +85,38 @@ describe("the router (obvious commands, no model)", () => {
     expect(await routeIntent(q)).toBeNull();
   });
 
-  describe("showcase: 'show me his best backend work' answers with evidence cards (A6)", () => {
-    it("backend: the Cove IoT internship, then the projects that used his backend and data skills", async () => {
+  describe("showcase: opinion questions get a pick, 'where' questions get evidence cards (A6)", () => {
+    it("best backend work: the Cove IoT internship, with its reason, then a runner-up", async () => {
       const r = (await routeIntent("Show me his best backend work"))!;
-      expect(r.parts.map((p) => p.tool)).toEqual(["show_role", "show_project", "show_project"]);
+      expect(r.parts.map((p) => p.tool)).toEqual(["show_role", "show_project"]);
       expect(r.parts[0]!.part).toMatchObject({ kind: "role", short: "Cove IoT" });
-      expect(r.text).toMatch(/Cove IoT internship \(Java, Spring Boot/);
-      expect(r.text).not.toMatch(/SQL\/MySQL, MySQL/); // no skill named twice
-      expect(r.sources.map((x) => x.url)).toEqual(["/#experience", "/work/golden-verdict", "/work/talnio"]);
-      // evidence, not a verdict: it never calls anything "the best"
-      expect(r.text).not.toMatch(/\bbest\b/i);
+      expect(r.text).toMatch(
+        /^His strongest backend work is the Cove IoT internship: it uses \d+ of his backend skills \(Java, Spring Boot/,
+      );
+      expect(r.text).not.toMatch(/SQL\/MySQL, MySQL/);
+      expect(r.text).toMatch(/Runner-up: Golden Verdict, with \d+ of them\. \[2\]$/);
+      expect(r.sources.map((x) => x.url)).toEqual(["/#experience", "/work/golden-verdict"]);
+    });
+    it("no hedging opener", async () => {
+      for (const q of [
+        "what is his best work",
+        "what is his strongest frontend work",
+        "his most impressive project",
+      ]) {
+        const r = (await routeIntent(q))!;
+        expect(r.text, q).toMatch(/^His strongest /);
+        expect(r.text, q).not.toMatch(/it depends|hard to say|both are/i);
+      }
     });
     it.each([
-      ["what is his strongest frontend work", "Social Agent"],
       ["show me his mobile projects", "Social Agent"],
       ["Where is his AI work?", "Social Agent"],
-    ])("%s → a role card first (%s)", async (q, short) => {
+    ])("%s → evidence: a role card first (%s), no ranking", async (q, short) => {
       const r = (await routeIntent(q))!;
       expect(r.parts[0]!.part).toMatchObject({ kind: "role", short });
       expect(r.parts.some((p) => p.tool === "show_project")).toBe(true);
+      expect(r.text).toMatch(/^Where his /);
+      expect(r.text).not.toMatch(/\bbest\b|strongest/i);
     });
     it("a named skill stays a skill question", async () => {
       expect((await routeIntent("show me his java experience"))!.parts[0]!.tool).toBe("show_skill_evidence");

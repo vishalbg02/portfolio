@@ -17,13 +17,14 @@ import { build } from "esbuild";
 const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 170);
 const ENGINE_BUDGET_KB = 9;
 const LAZY_BUDGET_KB = 3;
+const OWN_BUDGET_KB: Record<string, number> = { "site cursor": 4.5, "LanSymphony sim": 3.25 };
 /** The pointer layer's lazy pieces, each its own chunk. */
 const LAZY: Record<string, string> = {
-  "signature cursor": "components/delight/SignatureCursor.tsx",
+  "site cursor": "components/cursor/SiteCursor.tsx",
+  "work tilt": "components/cursor/WorkTilt.tsx",
   "eye follow": "components/delight/EyeFollow.tsx",
   "tap ripple": "components/delight/TapRipple.tsx",
   "effects host": "components/fx/SectionFxHost.tsx",
-  "fx: hero": "components/fx/hero.ts",
   "fx: work": "components/fx/work.ts",
   "fx: experience": "components/fx/experience.ts",
   "fx: stack": "components/fx/stack.ts",
@@ -51,6 +52,9 @@ async function lazySize(entry: string): Promise<number> {
         // the effects host's import()s are other chunks, measured on their own
         name: "lazy-edges",
         setup(b) {
+          b.onResolve({ filter: /^\.\.?\/(games\/[A-Za-z]+|Board|ArcadeOverlay|BreakPrompt)$/ }, (a) =>
+            a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
+          );
           b.onResolve({ filter: /^\.\/(hero|work|experience|stack|activity|contact|footer)$/ }, (a) =>
             a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined,
           );
@@ -61,6 +65,32 @@ async function lazySize(entry: string): Promise<number> {
   return gzipSync(out.outputFiles[0]!.contents).length;
 }
 const ROUTES: Record<string, string> = { "/": ".next/server/app/index.html" };
+
+const GAME_BUDGET_KB = 30;
+const ARCADE: Record<string, string> = {
+  "arcade overlay and hub": "components/arcade/ArcadeOverlay.tsx",
+  "game: Typing Race": "components/arcade/games/TypingRace.tsx",
+  "game: Bug Squash": "components/arcade/games/BugSquash.tsx",
+  "game: Deploy Runner": "components/arcade/games/DeployRunner.tsx",
+  "game: Branch Snake": "components/arcade/games/BranchSnake.tsx",
+  "game: Packet Router": "components/arcade/games/PacketRouter.tsx",
+  "global board": "components/arcade/Board.tsx",
+};
+
+const EXTRAS_BUDGET_KB = 30;
+const EXTRAS: Record<string, string> = {
+  "collection panel": "components/layout/CollectionDialog.tsx",
+  "welcome back": "components/collection/WelcomeBack.tsx",
+  "visit card": "lib/visit-card.ts",
+  "ambient mode": "components/ambient/Ambient.tsx",
+  "daily route": "components/daily/DailyRoute.tsx",
+  "pixel wall": "components/wall/PixelWall.tsx",
+  "lab: flow field": "components/labs/FlowField.tsx",
+  "lab: calm palette": "components/labs/PaletteLab.tsx",
+  "lab: regex tester": "components/labs/RegexLab.tsx",
+  "contact panel": "components/contact/ContactPanel.tsx",
+  "booking slots": "components/contact/BookSlots.tsx",
+};
 
 export function scriptSources(html: string): string[] {
   const srcs = new Set<string>();
@@ -118,9 +148,32 @@ async function main() {
   console.log(`Lazy chunks (pointer layer, LanSymphony sim) (budget ${LAZY_BUDGET_KB} KB gz each):`);
   for (const [name, entry] of Object.entries(LAZY)) {
     const kb = (await lazySize(entry)) / 1024;
+    const budget = OWN_BUDGET_KB[name] ?? LAZY_BUDGET_KB;
+    console.log(
+      `  ${kb.toFixed(1).padStart(6)} KB  ${name}${budget === LAZY_BUDGET_KB ? "" : ` (budget ${budget} KB)`}`,
+    );
+    if (kb > budget) {
+      console.error(`✕ ${name} exceeds its ${budget} KB budget.`);
+      failed = true;
+    }
+  }
+  console.log(`Arcade chunks, loaded only when the arcade opens (budget ${GAME_BUDGET_KB} KB gz each):`);
+  for (const [name, entry] of Object.entries(ARCADE)) {
+    const kb = (await lazySize(entry)) / 1024;
     console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
-    if (kb > LAZY_BUDGET_KB) {
-      console.error(`✕ ${name} exceeds its ${LAZY_BUDGET_KB} KB budget.`);
+    if (kb > GAME_BUDGET_KB) {
+      console.error(`✕ ${name} exceeds the ${GAME_BUDGET_KB} KB budget.`);
+      failed = true;
+    }
+  }
+  console.log(
+    `Return-visit and contact extras, each loaded only when opened (budget ${EXTRAS_BUDGET_KB} KB gz each):`,
+  );
+  for (const [name, entry] of Object.entries(EXTRAS)) {
+    const kb = (await lazySize(entry)) / 1024;
+    console.log(`  ${kb.toFixed(1).padStart(6)} KB  ${name}`);
+    if (kb > EXTRAS_BUDGET_KB) {
+      console.error(`✕ ${name} exceeds the ${EXTRAS_BUDGET_KB} KB budget.`);
       failed = true;
     }
   }

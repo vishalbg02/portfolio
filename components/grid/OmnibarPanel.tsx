@@ -49,7 +49,7 @@ export default function OmnibarPanel({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[70] bg-bg/80" />
+        <Dialog.Overlay className="omni-overlay fixed inset-0 z-[70] bg-bg/80" />
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}

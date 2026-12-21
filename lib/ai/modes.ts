@@ -70,3 +70,52 @@ export const MODE_SUGGESTIONS: Record<GridMode, string[]> = {
 
 /** The one-tap chip that sends a canned request (answered deterministically, with no model). */
 export const BRIEF_PROMPT = "Brief me in 30 seconds";
+
+export type KitItem = { label: string; detail: string; ask?: string; action?: "jd" | "tour" };
+
+export const MODE_KIT: Partial<Record<GridMode, { title: string; items: KitItem[] }>> = {
+  recruiter: {
+    title: "Recruiter kit",
+    items: [
+      { label: "30-second summary", detail: "Who he is and what he shipped", ask: BRIEF_PROMPT },
+      {
+        label: "Availability",
+        detail: "When he can start, how to reach him",
+        ask: "Is he available, and when can he start?",
+      },
+      { label: "Fit score", detail: "Paste a job description for a fit report", action: "jd" },
+      {
+        label: "Tailored résumé",
+        detail: "Re-ordered for a full-stack role, as a PDF",
+        ask: "Tailor his résumé for a full-stack role with React, Node.js, Spring Boot and MySQL",
+      },
+    ],
+  },
+  engineer: {
+    title: "Engineer kit",
+    items: [
+      {
+        label: "Architecture",
+        detail: "Golden Verdict, drawn step by step",
+        ask: "Show the Golden Verdict architecture",
+      },
+      {
+        label: "Trade-offs",
+        detail: "The key decisions and why",
+        ask: "What were the key decisions in Golden Verdict, and why?",
+      },
+      {
+        label: "Hard bugs",
+        detail: "The bug that changed how he tests",
+        ask: "Tell me about the résumé PDF bug",
+      },
+      { label: "Code-level detail", detail: "Where his code can be read", ask: "Where can I read his code?" },
+    ],
+  },
+  tour: {
+    title: "Tour",
+    items: [
+      { label: "Start the 60-second tour", detail: "GRID drives the page. Esc stops it.", action: "tour" },
+    ],
+  },
+};

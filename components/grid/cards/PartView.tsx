@@ -11,7 +11,7 @@ import { ACT_EVENT } from "@/lib/grid/store";
 import type { ContactAction, UiPart } from "@/lib/ai/protocol";
 import type { ArchitectureGraph } from "@/components/diagram/types";
 import type { MatchResult } from "@/lib/match/types";
-import { BookCard, InterviewCard, LiveCard, TourCard } from "./ActionCards";
+import { BookCard, InterviewCard, LiveCard, TourCard, GameCard } from "./ActionCards";
 import { ConfirmCard } from "./ConfirmCard";
 import { DraftCard } from "./DraftCard";
 import { ProjectCardBody } from "./ProjectCardBody";
@@ -316,6 +316,9 @@ export function PartView({
     case "tour":
       return <TourCard part={part} />;
 
+    case "game":
+      return <GameCard part={part} />;
+
     case "brief":
       return (
         <section aria-label="Brief" data-grid-card="brief" className={cn(card, "p-4")}>
@@ -448,7 +451,7 @@ function DiagramLoader({ slug }: { slug: string }) {
     };
   }, [slug]);
   return graph ? (
-    <ArchitectureDiagram graph={graph} />
+    <ArchitectureDiagram graph={graph} build />
   ) : (
     <div
       className="h-48 animate-pulse rounded-card bg-surface-2"

@@ -1,3 +1,4 @@
+import { NAV_FORWARD } from "@/components/transitions/PageSlide";
 import Link from "next/link";
 import type { Project } from "@/lib/content/profile-schema";
 import { shipped } from "@/lib/site";
@@ -21,7 +22,7 @@ export function ProjectLinks({
   return (
     <div className={className}>
       {shipped.caseStudies ? (
-        <Link href={`/work/${project.slug}`} className={action}>
+        <Link href={`/work/${project.slug}`} transitionTypes={NAV_FORWARD} className={action}>
           Case study <span aria-hidden="true">→</span>
         </Link>
       ) : null}

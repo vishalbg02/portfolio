@@ -21,6 +21,29 @@ const ZEROCONNECT = {
 };
 
 export const snippets: Record<string, Snippet> = {
+  "gf-combine": {
+    id: "gf-combine",
+    title: "Combining the satellites, honestly",
+    lang: "python",
+    caption:
+      "A precision-weighted mean of the satellites' Aqua-equivalent estimates. When they disagree more than their variances allow, the uncertainty widens by S = √(χ²/(N−1)).",
+    source: {
+      label: "global-fire-harmonization · pipeline/harmonize.py",
+      href: "https://github.com/vishalbg02/global-fire-harmonization/blob/main/pipeline/harmonize.py",
+    },
+    code: `def combine(est: np.ndarray, var: np.ndarray, usable: np.ndarray) -> dict[str, np.ndarray]:
+    usable = usable & np.isfinite(est) & np.isfinite(var) & (var > 0)
+    w = np.where(usable, 1.0 / np.where(var > 0, var, 1.0), 0.0)
+    n = usable.sum(axis=1)
+    sw = w.sum(axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = np.where(n > 0, (w * np.where(usable, est, 0.0)).sum(axis=1) / np.where(sw > 0, sw, 1.0), np.nan)
+        chi2 = (w * np.where(usable, est - mean[:, None], 0.0) ** 2).sum(axis=1)
+        s = np.where(n >= 2, np.sqrt(chi2 / np.maximum(n - 1, 1)), np.nan)
+        scale = np.where(n >= 2, np.maximum(s, 1.0), np.nan)
+        sd = np.where(n > 0, np.sqrt(1.0 / np.where(sw > 0, sw, 1.0)) * np.where(n >= 2, scale, 1.0), np.nan)
+    …`,
+  },
   "gv-request-transaction": {
     id: "gv-request-transaction",
     title: "Tracking a service request in one transaction",

@@ -420,8 +420,8 @@ export function ContributionCalendar({
         <div
           role="status"
           data-testid="day-tooltip"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-sm border border-border-2 bg-bg px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-text"
-          style={{ left: tip.x, top: tip.y }}
+          className="pointer-events-none absolute top-0 left-0 z-10 rounded-sm border border-border-2 bg-bg px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-text"
+          style={{ transform: `translate(${tip.x}px, ${tip.y}px) translate(-50%, calc(-100% - 10px))` }}
         >
           {tip.text}
         </div>

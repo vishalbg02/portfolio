@@ -50,6 +50,41 @@ const scenes: Scene[] = [
     illustrationNote: "The last beat is an illustration: the real dashboards are private.",
   },
   {
+    slug: "global-fire-harmonization",
+    frame: "browser",
+    frameLabel: "github.com/vishalbg02/global-fire-harmonization",
+    outcome:
+      "Puts NASA's MODIS and VIIRS hotspots on one scale, with an honest monthly verdict for any place.",
+    proof: [
+      "0 mismatches in 6,491,894 values",
+      "Satellite-change steps disappear in 14 of 14 regions",
+      "Led a team of 3 with pre-registered validation",
+    ],
+    hero: { type: "still", id: "gf-indonesia-desktop" },
+    beats: [
+      {
+        id: "verdict",
+        label: "A verdict for a place",
+        caption:
+          "Indonesia, September 2015: above normal, 265% of normal, more than 99% likely, with the interval against the normal range.",
+        media: { type: "still", id: "gf-indonesia-desktop" },
+      },
+      {
+        id: "black-summer",
+        label: "Black Summer",
+        caption:
+          "Australia, December 2019: above normal at 328% of normal, with the trend and the reasons beside it.",
+        media: { type: "still", id: "gf-australia-desktop" },
+      },
+      {
+        id: "first-visit",
+        label: "First visit",
+        caption: "A five-step tour on the real screen, and three example questions to start from.",
+        media: { type: "still", id: "gf-tour-desktop" },
+      },
+    ],
+  },
+  {
     slug: "talnio",
     frame: "phone",
     frameLabel: "Talnio · Android",

@@ -47,6 +47,10 @@ export const resumeConfig = ResumeConfigSchema.parse({
   omittedProjects: [
     { slug: "talnio", reason: "Already covered under Work Experience" },
     { slug: "golden-verdict", reason: "Already covered under Work Experience (freelance role)" },
+    {
+      slug: "global-fire-harmonization",
+      reason: "Not on the one-page résumé yet: Vishal decides whether it replaces another project",
+    },
   ],
 
   // Grouped by what recruiters and ATS filters search for. Items mirror content/profile.ts (stack).

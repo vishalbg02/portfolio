@@ -59,12 +59,11 @@ export default function TapRipple() {
     };
     const tap = (e: PointerEvent) => {
       if (e.pointerType === "mouse" || !e.isPrimary) return;
-      // the hero answers taps with its own, bigger ripple (TrailCanvas): one ripple per tap
-      const hero = document.querySelector('[data-testid="hero-trail"]')?.parentElement;
+      const hero = document.querySelector('[data-testid="hero-field"]')?.closest("section");
       if (hero && e.target instanceof Node && hero.contains(e.target)) return;
       if (!colors.length) {
         const css = getComputedStyle(document.documentElement);
-        colors = [0, 1, 2, 3, 4].map((l) => css.getPropertyValue(`--grid-${l}`).trim() || "#39d353");
+        colors = [0, 1, 2, 3, 4].map((l) => css.getPropertyValue(`--grid-${l}`).trim() || "#45ad5c");
       }
       const field = new TrailField(N, N);
       field.ripple(N / 2, N / 2, performance.now(), N / 2 + 1);

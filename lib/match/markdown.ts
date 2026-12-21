@@ -1,6 +1,6 @@
 import type { MatchResult } from "./types";
 
-const LABEL = { strong: "✅ Strong", partial: "🟡 Partial", gap: "⚪ Gap" } as const;
+const LABEL = { strong: "[x] Matched", partial: "[~] Partial", gap: "[ ] Missing" } as const;
 
 /** "Copy result as Markdown". Links are relative to the site origin. */
 export function toMarkdown(

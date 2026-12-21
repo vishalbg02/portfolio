@@ -316,7 +316,7 @@ test.describe("Message Vishal, with live chat on", () => {
     mockLive(page);
     await gotoReady(page, "/work");
     await page.keyboard.press("Control+k");
-    await expect(page.getByRole("combobox")).toBeFocused();
+    await expect(page.getByPlaceholder("Ask GRID, or type > for commands")).toBeFocused();
     await page.keyboard.type("message vishal");
     await expect(page.getByRole("option").first()).toHaveText(/Message Vishal/);
     await page.keyboard.press("Enter");

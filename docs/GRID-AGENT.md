@@ -48,6 +48,7 @@ The model never writes a card. A tool returns `{ part, summary }`: `part` is a c
 | `interview_answer`       | interview | his own written answer from `content/interview.ts`, or "not written yet"                                                |
 | `start_live_chat`        | live      | whether he is online, and a button that opens the live chat from a summary                                              |
 | `start_tour`             | tour      | the 60-second guided tour of the site                                                                                   |
+| `open_arcade`            | game      | opens the arcade, or one game in it; the same card lists the five games when the visitor only asks what there is        |
 
 To add a tool: add its name to `TOOL_NAMES`, a card kind to `UiPart` / `PART_KINDS`, build the card in `cards.ts` (or its
 own module), register it in `buildTools`, draw it in `components/grid/cards/PartView.tsx`, describe it in
@@ -102,8 +103,62 @@ limits, a daily budget (`AI_DAILY_LIMIT`), input caps and output caps. Model IDs
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN`      | shared rate limits, the daily budget, once-only sends |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | messages to Vishal's phone                            |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`     | messages to his inbox (and the contact form)          |
+| `GRID_INSIGHTS_TOKEN`                    | the key for the private `/grid-insights` dashboard    |
 
 Everything is optional: with none of them the site builds and runs, and GRID answers offline.
+
+## What a visitor sees while it answers
+
+- **Trace.** Each answer keeps a short list of what really happened, built from the same stage events as the strip
+  (`traceLines` in `lib/grid/stages.ts`): "Matched a request, no model needed", or "Searching the site" → "Found N
+  passages" → "Kept the best N" (or "Nothing close enough") → "Answering" → "Answered". Nothing in it is invented: a
+  step only appears when its event arrives.
+- **Citations.** `SourceRegistry` numbers passages and now carries a short excerpt (up to 280 characters) of each.
+  `citationOrder` renumbers by first appearance in the text, so the first `[n]` a visitor reads is always `[1]` and
+  the chips below use the same numbers. Hovering or focusing a `[n]` lights its chip and shows the passage under the
+  chips; the last one hovered stays shown, so the log growing under the pointer cannot make it flicker. A click jumps
+  to the source and flashes it. Nothing cited: the chips say "Related" and carry no numbers.
+- **Decisive answers.** "Best / strongest / top / favourite…" questions get one pick, the reason (how many of his
+  skills in that area it uses, from the Stack data), a citation and a runner-up (`pickOne` in the router; prompt
+  rules 9, 11 and 12 for the model). "Where / show me" questions keep the evidence list. Answers never end on a
+  question or an offer (`dropClosingQuestion` trims one if a model writes it); the follow-up chips do that job.
+- **Couldn't find it.** A refusal or an answer that says the site doesn't cover it shows "I don't know that one. Want
+  to ask Vishal?" and a button that drafts the question as a message. The draft goes to the same confirm card as
+  every other message: nothing is sent without Send.
+- **Face.** idle, thinking, found (for 1.8 s after an answer) and couldn't find (`lib/grid/moment.ts`).
+- **Slash commands** (`lib/grid/slash.ts`, `lib/ai/agent/slash.ts`), answered without a model: `/hire` (the brief and
+  the booking card), `/brief`, `/coffee` (booking), `/roast-my-resume` (a short, dry list from his own content and the
+  metric placeholders still blank), `/tour`, `/clear`. Typing `/` opens a menu (arrow keys, Tab, Enter).
+- **Persona kits** (`MODE_KIT` in `lib/ai/modes.ts`): Recruiter gets a 30-second summary, availability, a fit report
+  and a tailored résumé; Engineer gets the architecture, the decisions, the résumé PDF bug and where to read his code;
+  Tour starts the tour. Every kit question is tested to be answerable from the site.
+- **Fit report.** The job-description match reads as a two-column table (requirement | evidence) with Matched,
+  Partial and Missing shown by an icon and a word, not colour alone. "Download PDF" posts only the requirements to
+  `/api/match/report`, which grades them again on the server (so a visitor cannot forge a result) and returns an A4
+  PDF (`lib/match/FitReportDocument.tsx`). 8 per IP per 10 minutes.
+- **Tailored résumé** now shows what moved: up to four sections, before and after, with moved items marked.
+- **Booking preview.** The booking card says who, how long, where it opens and the visitor's time zone, and that
+  nothing is booked until they pick a time on Cal.com.
+- **Page actions.** "Show me Talnio" draws the card and opens Talnio on the Work stage; "take me to experience"
+  scrolls there. GRID's own labelled pointer (`lib/grid/pointer.ts`) glides to what it opened once the page has
+  stopped moving, pulses twice and fades. The tour uses it too, and any wheel, touch or click outside the tour bar
+  pauses the tour.
+- **While you're here.** Opening the panel suggests one question about the section in view (`lib/grid/nearby.ts`),
+  until it is asked.
+- **Voice.** Spoken replies stay off until the visitor turns on the labelled "Voice" toggle; a seven-bar waveform
+  moves while GRID listens or speaks (a still one under reduced motion).
+
+## Question insights (opt-in)
+
+Under the input is a switch, "Share my questions anonymously", off by default and kept only in the visitor's browser
+(`lib/grid/insight-shared.ts`). While it is on, each finished answer posts `{ q, answered, projects }` to
+`/api/grid/insight`. Never shared: anything with a message, draft, live chat, job match, résumé or interview card, a
+failed answer, or a question over 200 characters. The server (`lib/grid/insights.ts`) drops anything that looks like
+a job description, removes emails, links, phone and long numbers, lower-cases it, and only counts it in three Redis
+sorted sets (questions, unanswered questions, project slugs) that expire 90 days after the last write. No IP, time,
+session or link between questions is stored. Without Upstash it stores nothing. `/grid-insights` (not indexed) shows
+the top 20 of each after the visitor pastes `GRID_INSIGHTS_TOKEN`; the key goes in a header, never the URL, and the
+endpoint is a 404 until the key is set. The Privacy page describes all of this under "Sharing your GRID questions".
 
 ## Meet GRID (the home page's showpiece)
 

@@ -1,4 +1,4 @@
-import { profile } from "@/content/profile";
+import { profile, projectBySlug } from "@/content/profile";
 import { resumeConfig } from "@/content/resume";
 import type { ProjectSlug } from "@/lib/content/profile-schema";
 import { runMatch } from "@/lib/match/run";
@@ -21,8 +21,10 @@ import {
   skillEvidence,
   statsPart,
   tourPart,
+  gamePart,
   type ContactKind,
 } from "./cards";
+import { GAMES, GAME_IDS, findGame } from "@/lib/arcade/games";
 import { looksLikeJobDescription, norm } from "./jd";
 import { draftPart, type DraftContext } from "./drafts";
 import { findInterviewNote, interviewCard } from "./interview";
@@ -30,8 +32,12 @@ import { extractSlots } from "./slots";
 import { currentPresence } from "@/lib/live/read";
 import { cleanRole, requirementsFor, resumeCard } from "./resume";
 import { SourceRegistry } from "./sources";
+import { routeSlash } from "./slash";
 import { buildStackGroups, buildUseNodes } from "@/lib/stack/usage";
 import type { SkillGroup } from "@/lib/content/profile-schema";
+import { latestRelease } from "@/content/changelog";
+import { localTime, nightHint, reachStatus } from "@/lib/availability";
+import { nowMs } from "@/lib/utils/now";
 
 export { looksLikeJobDescription, norm };
 
@@ -50,6 +56,10 @@ export type Routed = {
 
 const PROJECTS: Array<[ProjectSlug, RegExp]> = [
   ["golden-verdict", /\bgolden ?verdict\b|\bgv\b/],
+  [
+    "global-fire-harmonization",
+    /\bfire harmoni[sz]ation\b|\bglobal fire\b|\bspace apps\b|\bmodis\b|\bviirs\b|\bwildfires?\b|\bfire (map|globe|project)\b/,
+  ],
   ["talnio", /\btalnio\b/],
   ["lansymphony", /\blan ?symphony\b/],
   ["virtual-tour", /\bvirtual tour\b|\bcampus tour\b|\bvr tour\b|\bchrist (university )?(vr|virtual)\b/],
@@ -81,8 +91,8 @@ const clean = (s: string) =>
     .replace(/\s+(?:section|page|please|now|for me)$/g, "")
     .trim();
 
-const link = (reg: SourceRegistry, id: string, title: string, url: string) =>
-  `[${reg.addLink(id, title, url)}]`;
+const link = (reg: SourceRegistry, id: string, title: string, url: string, text = "") =>
+  `[${reg.addLink(id, title, url, text)}]`;
 
 /* ── briefing ────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -135,6 +145,8 @@ const CONTACT_Q =
 /** "Is he available, and how do I reach him?": the how-to-reach part may come after something else. */
 const CONTACT_ANYWHERE =
   /\b(?:how|where) (?:do|can|could|should) (?:i|we) (?:contact|reach|hire|email|call|message|get in touch with)\b/;
+const REACH_Q =
+  /\b(?:how (?:long|quickly|fast|soon) (?:does|will|would|did) (?:he|vishal)(?: usually)? (?:take to )?(?:reply|respond|answer|get back)|when (?:will|would|does|can|could) (?:he|vishal) (?:reply|respond|answer|get back)|(?:reply|response) time|is (?:he|vishal) (?:available|free|open to (?:work|offers|roles|opportunities))|what time is it (?:for (?:him|vishal)|in bengaluru|there)|(?:his|vishal s) (?:local time|time zone|timezone))\b/;
 const DIAGRAM = /\b(architecture|diagram|system design|data flow|flow chart)\b/;
 const DEMO = /\b(demo|walkthrough|walk through|walkthru|story)\b/;
 const SHOW = /\b(show|play|run|start|watch|open|see|view|display|launch)\b/;
@@ -163,58 +175,104 @@ const AREAS: Array<[RegExp, string, SkillGroup[]]> = [
   [/\b(?:ai|genai|gen ai)\b/, "AI", ["ai"]],
   [/\b(?:networking|network)\b/, "networking", ["networking"]],
 ];
+const ALL_AREAS: SkillGroup[] = ["backend", "frontend", "mobile", "dataCloud", "ai", "networking"];
 const SHOWCASE_ASK = /\b(?:show|see|best|strongest|top|favou?rite|most impressive|main|where)\b/;
+const PICK_ASK = /\b(?:best|strongest|top|favou?rite|most impressive|standout|proudest)\b/;
 const SHOWCASE_WHAT = /\b(?:work|projects?|experience|things he built|stuff)\b/;
 
 /** Drops a skill another one already names ("MySQL" beside "SQL/MySQL"). */
 const distinct = (names: string[]) =>
   names.filter((n) => !names.some((o) => o !== n && o.toLowerCase().includes(n.toLowerCase())));
 
+const GROUP_ID: Record<SkillGroup, string> = {
+  backend: "backend",
+  frontend: "frontend",
+  mobile: "mobile",
+  dataCloud: "data-cloud",
+  ai: "ai",
+  networking: "networking",
+  tools: "tools",
+};
+
+export function rankShowcase(groupKeys: SkillGroup[], only?: "project") {
+  const items = buildStackGroups()
+    .filter((g) => groupKeys.some((k) => GROUP_ID[k] === g.id))
+    .flatMap((g) => g.items);
+  return buildUseNodes()
+    .filter((n) => !only || n.kind === only)
+    .map((n) => ({ n, skills: distinct(items.filter((i) => i.used.includes(n.id)).map((i) => i.name)) }))
+    .filter((x) => x.skills.length > 0)
+    .sort((a, b) => b.skills.length - a.skills.length || Number(isLive(b.n)) - Number(isLive(a.n)));
+}
+
+type Ranked = ReturnType<typeof rankShowcase>[number];
+
+const isLive = (n: { kind: string; id: string }) => {
+  const p = n.kind === "project" ? projectBySlug(n.id as ProjectSlug) : undefined;
+  return Boolean(p?.live || p?.store);
+};
+
+function showOne(x: Ranked, reg: SourceRegistry, parts: Routed["parts"]) {
+  if (x.n.kind === "role") {
+    const part = rolePart(x.n.name);
+    if (part) parts.push({ tool: "show_role", part });
+    const role = profile.experience.find((e) => e.short === x.n.name);
+    return link(
+      reg,
+      `role-${x.n.id}`,
+      `${x.n.name} — experience`,
+      "/#experience",
+      role?.points.join(" ") ?? "",
+    );
+  }
+  const part = projectCard(x.n.id as ProjectSlug);
+  if (part) parts.push({ tool: "show_project", part });
+  const project = projectBySlug(x.n.id as ProjectSlug);
+  return link(reg, `project-${x.n.id}`, `${x.n.name} — case study`, x.n.href, project?.summary ?? "");
+}
+
+const named = (x: Ranked) => (x.n.kind === "role" ? `the ${x.n.name} ${x.n.sub.split(" · ")[0]}` : x.n.name);
+
 /**
- * Evidence, not a ranking: the role and projects that used most of his skills in that area, from the same data as
- * the Stack map. Answered with cards (no model), then offers to open the case study or the architecture.
+ * "What is his best backend work?": a decision. The pick is the project or role that used the most of his skills in
+ * that area (the Stack map's data), that count is the reason, and the runner-up is named after it.
  */
+function pickOne(q: string, label: string, groupKeys: SkillGroup[]): Routed | null {
+  const nodes = rankShowcase(groupKeys, /\bprojects?\b/.test(q) || !label ? "project" : undefined);
+  const [pick, runnerUp] = nodes;
+  if (!pick) return null;
+  const reg = new SourceRegistry();
+  const parts: Routed["parts"] = [];
+  const scope = label ? `${label} ` : "";
+  const reason =
+    pick.skills.length === 1
+      ? `it is where he used ${pick.skills[0]}`
+      : `it uses ${pick.skills.length} of his ${scope}skills (${pick.skills.slice(0, 5).join(", ")})`;
+  const lines = [
+    `His strongest ${scope}work is ${named(pick)}: ${reason}${isLive(pick.n) ? " and it is live" : ""}. ${showOne(pick, reg, parts)}`,
+  ];
+  if (runnerUp)
+    lines.push(
+      `Runner-up: ${named(runnerUp)}, with ${runnerUp.skills.length} of them. ${showOne(runnerUp, reg, parts)}`,
+    );
+  return { parts, text: lines.join(" "), sources: reg.all() };
+}
+
 export function showcase(q: string): Routed | null {
   if (!SHOWCASE_ASK.test(q) || !SHOWCASE_WHAT.test(q) || findProject(q)) return null;
   const area = AREAS.find(([re]) => re.test(q));
+  if (PICK_ASK.test(q)) return area ? pickOne(q, area[1], area[2]) : pickOne(q, "", ALL_AREAS);
   if (!area) return null;
   const [, label, groupKeys] = area;
-  const ids: Record<SkillGroup, string> = {
-    backend: "backend",
-    frontend: "frontend",
-    mobile: "mobile",
-    dataCloud: "data-cloud",
-    ai: "ai",
-    networking: "networking",
-    tools: "tools",
-  };
-  const items = buildStackGroups()
-    .filter((g) => groupKeys.some((k) => ids[k] === g.id))
-    .flatMap((g) => g.items);
-  const nodes = buildUseNodes()
-    .map((n) => ({ n, skills: distinct(items.filter((i) => i.used.includes(n.id)).map((i) => i.name)) }))
-    .filter((x) => x.skills.length > 0)
-    .sort((a, b) => b.skills.length - a.skills.length); // stable: ties keep profile order
-  if (nodes.length === 0) return null;
+  const nodes = rankShowcase(groupKeys);
   const role = nodes.find((x) => x.n.kind === "role");
   const projects = nodes.filter((x) => x.n.kind === "project").slice(0, 2);
+  if (!role && projects.length === 0) return null;
   const reg = new SourceRegistry();
   const parts: Routed["parts"] = [];
-  const lines: string[] = [];
-  if (role) {
-    const part = rolePart(role.n.name);
-    if (part) parts.push({ tool: "show_role", part });
-    lines.push(
-      `the ${role.n.name} ${role.n.sub.split(" · ")[0]} (${role.skills.join(", ")}) ${link(reg, `role-${role.n.id}`, `${role.n.name} — experience`, "/#experience")}`,
-    );
-  }
-  for (const { n, skills } of projects) {
-    const part = projectCard(n.id as ProjectSlug);
-    if (part) parts.push({ tool: "show_project", part });
-    lines.push(
-      `${n.name} (${skills.join(", ")}) ${link(reg, `project-${n.id}`, `${n.name} — case study`, n.href)}`,
-    );
-  }
+  const lines = [role, ...projects]
+    .filter((x): x is Ranked => Boolean(x))
+    .map((x) => `${named(x)} (${x.skills.join(", ")}) ${showOne(x, reg, parts)}`);
   return {
     parts,
     text: `Where his ${label} skills show on this site: ${sentenceList(lines)}.`,
@@ -305,6 +363,17 @@ async function routeAction(text: string, q: string, mode?: GridMode): Promise<Ro
     };
   }
 
+  if (REACH_Q.test(lead) && !CONTACT_ANYWHERE.test(lead)) {
+    const now = nowMs();
+    const status = reachStatus();
+    const night = nightHint(now);
+    return {
+      parts: [{ tool: "book_call", part: bookPart() }],
+      text: `${status.state === "available" ? `${profile.status}. ` : ""}${status.reply} It's ${localTime(now)} in ${status.city} right now.${night ? ` ${night}` : ""} You can book a 15-minute call below, or leave a message.`,
+      sources: [],
+    };
+  }
+
   if (BOOK.test(lead)) {
     const part = bookPart();
     return {
@@ -358,9 +427,71 @@ async function routeAction(text: string, q: string, mode?: GridMode): Promise<Ro
 
 /* ── the router ──────────────────────────────────────────────────────────────────────────────────── */
 
+const GAMES_Q =
+  /\b(?:what|which|any) (?:games?|arcade)\b|\bgames? (?:are |is )?(?:on|in) (?:this|the|his) (?:site|page|portfolio|website)\b|\b(?:is|are) there (?:an? |any )?(?:games?|arcade)\b|\bwhat(?:'s| is| s) in the arcade\b|\btell me about the arcade\b/;
+const PLAY_LEAD =
+  /^(?:(?:let ?s|let's|lets|can (?:we|i)|i want to|i wanna|wanna|want to|time to|i d like to|i'd like to) )?play\b(.*)$/;
+const PLAY_ANYTHING = /^(?:(?:an?|some|the) )?(?:games?|something|round|with you|in the arcade)?[ .!?]*$/;
+const ARCADE_ASK =
+  /^(?:open|show me|take me to|go to|launch) (?:the )?arcade\b|^i(?:'m| m| am) bored\b|^(?:arcade|take a break)$/;
+
+const DAILY_Q = /\b(daily (puzzle|route|challenge|game)|today'?s (puzzle|route))\b/i;
+const NEW_Q = /\b(what'?s new|changelog|release notes|what changed)\b.*\b(site|portfolio|here)?/i;
+
+export function routeExtras(q: string): Routed | null {
+  if (DAILY_Q.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("daily", "Daily route", "/daily");
+    return {
+      parts: [],
+      text: `There's a new Packet Router network every day at midnight UTC, the same for everyone. Route the packet with as few cables as you can, keep a streak, and share your result. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  if (NEW_Q.test(q) && !/\b(vishal|he|his)\b/i.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("changelog", "Changelog", "/changelog");
+    const r = latestRelease;
+    return {
+      parts: [],
+      text: `The latest version of this site is v${r.version}, "${r.title}": ${r.notes[0]!.replace(/\.$/, "")}. The changelog has every release. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  return null;
+}
+
+export function routeArcade(q: string): Routed | null {
+  const extra = routeExtras(q);
+  if (extra) return extra;
+  if (GAMES_Q.test(q)) {
+    const reg = new SourceRegistry();
+    const n = reg.addLink("arcade", "Arcade", "/arcade");
+    const list = GAME_IDS.map((id) => `${GAMES[id].title} (${GAMES[id].tagline.toLowerCase()})`);
+    return {
+      parts: [{ tool: "open_arcade", part: gamePart(null, false) }],
+      text: `Five, all in the arcade: ${sentenceList(list)}. Packet Router is a puzzle inspired by his LanSymphony project. Scores stay in your browser. [${n}]`,
+      sources: reg.all(),
+    };
+  }
+  const asked = q.match(PLAY_LEAD)?.[1]?.trim();
+  const game = asked === undefined ? null : findGame(asked);
+  if (!ARCADE_ASK.test(q) && !game && (asked === undefined || !PLAY_ANYTHING.test(asked))) return null;
+  return {
+    parts: [{ tool: "open_arcade", part: gamePart(game, true) }],
+    text: game
+      ? `Loading ${GAMES[game].title}. Esc pauses it.`
+      : "Opening the arcade. Pick a game; Esc closes it.",
+    sources: [],
+  };
+}
+
 export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): Promise<Routed | null> {
   const text = raw.trim();
   if (!text) return null;
+
+  const slashed = routeSlash(text, briefing);
+  if (slashed) return slashed;
 
   // A pasted job posting: match it (the model, if available, only extracts the requirements).
   if (looksLikeJobDescription(text)) {
@@ -375,6 +506,9 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
   }
 
   const q = norm(text);
+
+  const arcade = routeArcade(q);
+  if (arcade) return arcade;
 
   // Actions (book a call, draft, message him, tailor the résumé, interview notes) are recognised from how the request
   // starts, so they work even with a long message after them.
@@ -431,7 +565,7 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
   if (CONTACT_Q.test(q) || (CONTACT_ANYWHERE.test(q) && q.split(" ").length <= 14)) {
     const kind = contactKind(q);
     const reg = new SourceRegistry();
-    const n = reg.addLink("contact", "How to contact Vishal", "/#contact");
+    const n = reg.addLink("contact", "How to contact Vishal", "/contact");
     const email = profile.contact.email;
     return {
       parts: [{ tool: "get_contact", part: contactCard(kind) }],
@@ -490,9 +624,16 @@ export async function routeIntent(raw: string, opts: { mode?: GridMode } = {}): 
       `${part.kind === "project" ? part.name : project} — case study`,
       `/work/${project}`,
     );
+    const stage = go ? demoPart(project) : null;
     return {
-      parts: [{ tool: "show_project", part }],
-      text: part.kind === "project" ? `Here is ${part.name}: ${part.tagline}. [${n}]` : "",
+      parts: [
+        { tool: "show_project", part },
+        ...(stage ? [{ tool: "play_demo" as const, part: stage }] : []),
+      ],
+      text:
+        part.kind === "project"
+          ? `Here is ${part.name}: ${part.tagline}.${stage ? " It's open on the Work stage." : ""} [${n}]`
+          : "",
       sources: reg.all(),
     };
   }

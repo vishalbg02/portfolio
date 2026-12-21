@@ -52,8 +52,8 @@ test.describe("3D Commit City", () => {
   });
 
   test("the buttons and the keyboard rotate, tilt and zoom, and Reset puts it back", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // jumps, so the values are final at once, and no idle turn
     const { city } = await openCity(page);
-    await page.emulateMedia({ reducedMotion: "reduce" }); // jumps, so the values are final at once
     const yaw0 = await num(city, "data-yaw");
     await city.getByRole("button", { name: "Rotate right" }).click();
     await expect.poll(() => num(city, "data-yaw")).toBeGreaterThan(yaw0 + 0.3);
@@ -134,6 +134,7 @@ test.describe("3D Commit City", () => {
   });
 
   test("a changed year redraws (the city is rebuilt for that year's weeks)", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const { section, city } = await openCity(page);
     const yaw = await city.getAttribute("data-yaw");
     await section.getByRole("button", { name: "2025" }).click();
@@ -167,6 +168,113 @@ test.describe("3D Commit City", () => {
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+});
+
+test.describe("the skyline as the first view", () => {
+  test.use({ activityView: null, viewport: { width: 1280, height: 900 } });
+
+  const firstView = async (page: Page) => {
+    await mockStatus(page);
+    await gotoHydrated(page, "/");
+    await loadIslands(page);
+    const section = page.locator("#github");
+    await section.scrollIntoViewIfNeeded();
+    return section;
+  };
+
+  test("a desktop mouse opens on the skyline, which turns slowly while nobody is using it and stops under the pointer", async ({
+    page,
+  }) => {
+    const section = await firstView(page);
+    const city = section.getByTestId("city");
+    await expect(city).not.toHaveAttribute("data-yaw", "");
+    await city.scrollIntoViewIfNeeded();
+    const y0 = await num(city, "data-yaw");
+    await expect.poll(() => num(city, "data-yaw"), { timeout: 6000 }).toBeGreaterThan(y0 + 0.05);
+    const box = (await section.getByTestId("city-canvas").boundingBox())!;
+    await page.mouse.move(box.x + 8, box.y + box.height - 8);
+    await page.waitForTimeout(150);
+    const held = await num(city, "data-yaw");
+    await page.waitForTimeout(700);
+    expect(await num(city, "data-yaw")).toBeCloseTo(held, 3);
+  });
+
+  test("the visitor's choice is remembered: after picking the calendar, a reload opens on it", async ({
+    page,
+  }) => {
+    const section = await firstView(page);
+    await section.getByRole("button", { name: "2D calendar" }).click();
+    await expect(section.getByTestId("contribution-calendar")).toBeVisible();
+    await page.reload();
+    await loadIslands(page);
+    await page.locator("#github").scrollIntoViewIfNeeded();
+    await expect(page.locator("#github").getByTestId("contribution-calendar")).toBeVisible();
+    await expect(page.getByTestId("city")).toHaveCount(0);
+  });
+
+  test("a flick keeps it turning after the release, slowing to a stop", async ({ page }) => {
+    const section = await firstView(page);
+    const city = section.getByTestId("city");
+    await expect(city).not.toHaveAttribute("data-yaw", "");
+    const canvas = section.getByTestId("city-canvas");
+    await canvas.scrollIntoViewIfNeeded();
+    const released = await canvas.evaluate(async (cv) => {
+      const r = cv.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      const fire = (type: string, x: number) =>
+        cv.dispatchEvent(
+          new PointerEvent(type, {
+            clientX: x,
+            clientY: y,
+            pointerId: 1,
+            pointerType: "mouse",
+            bubbles: true,
+            buttons: 1,
+          }),
+        );
+      const wait = (ms: number) => {
+        const t = performance.now();
+        while (performance.now() - t < ms);
+      };
+      let x = r.left + r.width * 0.3;
+      fire("pointerdown", x);
+      for (let i = 0; i < 8; i++) {
+        x += 18;
+        wait(12);
+        fire("pointermove", x);
+      }
+      fire("pointerup", x);
+      return Number(cv.parentElement!.closest("[data-yaw]")!.getAttribute("data-yaw"));
+    });
+    await expect.poll(() => num(city, "data-yaw")).toBeLessThan(released - 0.05);
+  });
+
+  test("the days around the mouse rise in a ripple, and settle when it leaves", async ({ page }) => {
+    const section = await firstView(page);
+    const city = section.getByTestId("city");
+    await expect(city).not.toHaveAttribute("data-yaw", "");
+    const canvas = section.getByTestId("city-canvas");
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + 8, box.y + box.height - 8);
+    const at = (await findBlock(page))!;
+    await page.mouse.move(box.x + at.x, box.y + at.y, { steps: 3 });
+    await expect.poll(() => num(city, "data-lifted")).toBeGreaterThan(3);
+    expect(await num(city, "data-lifted")).toBeLessThanOrEqual(25);
+    await page.mouse.move(box.x + box.width / 2, box.y - 60, { steps: 2 });
+    await expect.poll(() => num(city, "data-lifted")).toBe(0);
+  });
+
+  test("reduced motion and phones open on the flat calendar", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const section = await firstView(page);
+    await expect(section.getByTestId("contribution-calendar")).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await loadIslands(page);
+    await page.locator("#github").scrollIntoViewIfNeeded();
+    await expect(page.locator("#github").getByTestId("contribution-calendar")).toBeVisible();
   });
 });
 

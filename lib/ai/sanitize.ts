@@ -72,3 +72,29 @@ export function citedNumbers(text: string, maxCite: number): number[] {
   }
   return [...set].sort((a, b) => a - b);
 }
+
+export function citationOrder(text: string, maxCite: number): number[] {
+  const seen: number[] = [];
+  for (const m of normalizeModelText(text).matchAll(/\[(\d{1,2})\]/g)) {
+    const n = Number(m[1]);
+    if (n >= 1 && n <= maxCite && !seen.includes(n)) seen.push(n);
+  }
+  return seen;
+}
+
+export function citationLabels(text: string, maxCite: number): Map<number, number> {
+  return new Map(citationOrder(text, maxCite).map((n, i) => [n, i + 1]));
+}
+
+const CLOSER =
+  /(?:^|[.!\n]\s*)((?:want|would you like|shall i|should i|do you want|let me know|need anything|anything else|can i|happy to)\b[^.!?\n]*[?.!])\s*$/i;
+
+export function dropClosingQuestion(text: string): string {
+  const trimmed = text.trimEnd();
+  const m = CLOSER.exec(trimmed);
+  if (!m) return text;
+  const sentence = m[1]!;
+  if (!/\?$/.test(sentence) && !/^let me know|^happy to|^anything else/i.test(sentence)) return text;
+  const kept = trimmed.slice(0, trimmed.length - sentence.length).trimEnd();
+  return kept.length > 0 ? kept : text;
+}

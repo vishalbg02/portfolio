@@ -23,7 +23,7 @@ const MEASURE = `(async () => {
   }
   await new Promise((r) => setTimeout(r, 1200));
   const tabs = document.querySelector('[aria-label="Contribution period"]');
-  const cal = document.querySelector('[data-testid="contribution-calendar"]');
+  const cal = document.querySelector('[data-testid="contribution-calendar"], [data-testid="city"]');
   const stack = document.querySelector('[data-island="stack"]');
   const form = document.querySelector('[data-island="contact-form"] form');
   if (!tabs || !cal || !stack || !form) return null;

@@ -60,3 +60,37 @@ export function describe(l: Layout): string {
   const pairs = list(ls.map(([a, b]) => `${a} and ${b}`));
   return `${pairs} found each other by UDP broadcast on port 9998. Same passphrase, same key, so their messages cross encrypted on TCP 9999 at once.`;
 }
+
+export type Sample = { p: Pt; t: number };
+
+export const FLING_MIN_SPEED = 0.25;
+export const FLING_FRESH_MS = 80;
+
+export function flingVelocity(a: Sample | null, b: Sample | null, releasedAt: number): Pt | null {
+  if (!a || !b || releasedAt - b.t > FLING_FRESH_MS) return null;
+  const dt = b.t - a.t;
+  if (dt <= 0) return null;
+  const v = { x: (b.p.x - a.p.x) / dt, y: (b.p.y - a.p.y) / dt };
+  return Math.hypot(v.x, v.y) >= FLING_MIN_SPEED ? v : null;
+}
+const FRICTION_PER_MS = 0.0035;
+const BOUNCE = 0.5;
+const REST_SPEED = 0.02;
+
+function slide(x: number, v: number, keep: number, dtMs: number, min: number, max: number): [number, number] {
+  const vx = v * keep;
+  const next = x + vx * dtMs;
+  return next < min || next > max ? [Math.min(max, Math.max(min, next)), -vx * BOUNCE] : [next, vx];
+}
+
+export function glide(p: Pt, v: Pt, dtMs: number): { p: Pt; v: Pt; done: boolean } {
+  const keep = Math.exp(-FRICTION_PER_MS * dtMs);
+  const [x, vx] = slide(p.x, v.x, keep, dtMs, BOUNDS.minX, BOUNDS.maxX);
+  const [y, vy] = slide(p.y, v.y, keep, dtMs, BOUNDS.minY, BOUNDS.maxY);
+  return { p: { x, y }, v: { x: vx, y: vy }, done: Math.hypot(vx, vy) < REST_SPEED };
+}
+
+export function nearestPeer(l: Layout, at: Pt): PeerId {
+  const far = (id: PeerId) => Math.hypot(l[id].x - at.x, l[id].y - at.y);
+  return PEERS.reduce((best, id) => (far(id) < far(best) ? id : best));
+}

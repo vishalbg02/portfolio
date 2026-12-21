@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { unlock } from "@/lib/achievements";
+import { motionAllowed } from "@/lib/prefs";
 import { track } from "@/lib/analytics";
 import type { Milestone } from "@/lib/content/milestones";
 import type { RoleSpan } from "@/lib/content/roles";
@@ -32,6 +32,17 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const monthName = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
 const addDays = (iso: string, n: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+export const VIEW_KEY = "activity:view";
+function firstView(): "2d" | "3d" {
+  try {
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === "2d" || saved === "3d") return saved;
+  } catch {}
+  return motionAllowed() && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches
+    ? "3d"
+    : "2d";
+}
 
 const unit = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
@@ -62,7 +73,7 @@ export function ActivityPanel({
   const [key, setKey] = useState("last");
   const [loaded, setLoaded] = useState<Loaded>({ last: initial });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"2d" | "3d">("2d");
+  const [mode, setMode] = useState<"2d" | "3d">(firstView);
   const inflight = useRef(new Set<string>());
 
   const select = useCallback(
@@ -186,6 +197,7 @@ export function ActivityPanel({
                     data-testid="busiest-day"
                     onClick={() => {
                       track("milestone_open", { kind: "peak" });
+                      setMode("2d");
                       setSelectedId(`peak-${peaks[0]!.date}`);
                     }}
                     className="-m-1 min-h-11 rounded-sm p-1 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-link"
@@ -252,10 +264,10 @@ export function ActivityPanel({
               type="button"
               aria-pressed={mode === m}
               onClick={() => {
-                if (m === "3d" && mode !== "3d") {
-                  track("city_3d_on");
-                  unlock("city");
-                }
+                if (m === "3d" && mode !== "3d") track("city_3d_on");
+                try {
+                  localStorage.setItem(VIEW_KEY, m);
+                } catch {}
                 setMode(m);
               }}
               className={cn(

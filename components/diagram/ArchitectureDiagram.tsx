@@ -64,7 +64,12 @@ function NodeShape({
   );
 }
 
-export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
+export function buildOrder(graph: ArchitectureGraph): Record<string, number> {
+  const seq = [...new Set([...graph.flows[0]!.path, ...graph.nodes.map((n) => n.id)])];
+  return Object.fromEntries(seq.map((id, i) => [id, i]));
+}
+
+export function ArchitectureDiagram({ graph, build = false }: { graph: ArchitectureGraph; build?: boolean }) {
   const uid = useId();
   const accent = identityVar(graph.slug);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -79,6 +84,7 @@ export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
 
   const flow = graph.flows.find((f) => f.id === flowId) ?? graph.flows[0]!;
   const nodeById = Object.fromEntries(graph.nodes.map((n) => [n.id, n]));
+  const order = buildOrder(graph);
   const activeNodeId = pinned ?? focused ?? hovered;
 
   const stop = useCallback(() => {
@@ -234,6 +240,9 @@ export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
             return (
               <line
                 key={`${e.from}>${e.to}`}
+                className="arch-edge"
+                pathLength={1}
+                style={{ ["--n" as string]: Math.max(order[e.from]!, order[e.to]!) }}
                 x1={p0.x}
                 y1={p0.y}
                 x2={p1.x}
@@ -253,12 +262,13 @@ export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
             return (
               <g
                 key={node.id}
+                className="arch-node cursor-pointer outline-none [&:focus-visible>rect:first-of-type]:stroke-[3]"
+                style={{ ["--n" as string]: order[node.id] }}
                 tabIndex={0}
                 role="button"
                 aria-label={`${node.label}${node.sub ? ` ${node.sub}` : ""}. ${node.description}`}
                 aria-pressed={pinned === node.id}
                 aria-describedby={isActive ? `${uid}-${key}-tip` : undefined}
-                className="cursor-pointer outline-none [&:focus-visible>rect:first-of-type]:stroke-[3]"
                 onMouseEnter={() => setHovered(node.id)}
                 onMouseLeave={() => setHovered((h) => (h === node.id ? null : h))}
                 onFocus={() => setFocused(node.id)}
@@ -349,6 +359,7 @@ export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
     <figure
       ref={figure}
       data-bleed
+      data-build={build ? "" : undefined}
       className="case-bleed my-8 rounded-card border border-border bg-surface p-4 md:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -407,10 +418,11 @@ export function ArchitectureDiagram({ graph }: { graph: ArchitectureGraph }) {
             <li
               key={`${flow.id}-${id}-${i}`}
               data-step={i + 1}
+              style={{ ["--n" as string]: i }}
               data-on={here ? "true" : undefined}
               data-done={done ? "true" : undefined}
               className={cn(
-                "flex gap-3 rounded-sm border px-3 py-2.5 transition-colors",
+                "arch-step flex gap-3 rounded-sm border px-3 py-2.5 transition-colors",
                 here ? "border-accent bg-bg" : done ? "border-border-2" : "border-border text-muted",
               )}
             >

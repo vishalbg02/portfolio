@@ -4,13 +4,6 @@ import { Decode } from "./Decode";
 import { PixelText } from "./PixelText";
 import { Reveal } from "./Reveal";
 
-/**
- * Mono uppercase label with a green prefix and a 1px rule — echoes the GitHub profile.
- * e.g. <SectionHeader prefix="{ }" label="Work" />
- *
- * With `chapter` it is a home chapter opener (docs/DESIGN-V4.md §8): the chapter's number in pixel squares that fill
- * as it scrolls in, the mono label, and the H2 at the display size. Every home chapter opens the same way.
- */
 export function SectionHeader({
   prefix,
   label,
@@ -24,14 +17,22 @@ export function SectionHeader({
   label: string;
   id?: string;
   title?: string;
-  /** A question about this section: adds an "Ask about this" link that opens GRID with it. */
   ask?: string;
-  /** The home chapter number (1–6): draws the opener's pixel numeral and the display-size H2. */
   chapter?: number;
   className?: string;
 }) {
   return (
-    <header className={cn("mb-8 md:mb-10", className)}>
+    <header className={cn("relative mb-8 md:mb-10", className)}>
+      {chapter ? (
+        <span
+          aria-hidden="true"
+          data-depth=""
+          style={{ ["--depth" as string]: "0.35" }}
+          className="pointer-events-none absolute -top-6 right-0 -z-10 font-display text-[9rem] leading-none font-bold tracking-[-0.06em] text-transparent select-none text-outline md:-top-14 md:text-[16rem]"
+        >
+          {String(chapter).padStart(2, "0")}
+        </span>
+      ) : null}
       <div className="flex items-center gap-3 font-mono text-xs tracking-[0.12em] uppercase">
         {chapter ? (
           <Reveal threshold={0.6} className="shrink-0">
@@ -59,9 +60,9 @@ export function SectionHeader({
             prefetch={false}
             data-grid-open=""
             data-grid-question={ask}
-            data-cursor="ask"
+            data-cursor-label="Ask GRID"
             aria-label={`Ask about this: ${label}`}
-            className="needs-grid inline-flex items-center gap-1.5 rounded-sm text-[11px] tracking-normal text-muted normal-case transition-colors hover:text-accent pointer-coarse:min-h-11"
+            className="needs-grid inline-flex min-h-6 items-center gap-1.5 rounded-sm text-[11px] tracking-normal text-muted normal-case transition-colors hover:text-accent pointer-coarse:min-h-11"
           >
             <span aria-hidden="true" className="text-accent">
               ?
@@ -71,16 +72,17 @@ export function SectionHeader({
         ) : null}
       </div>
       {title ? (
-        <h2
-          className={cn(
-            "font-semibold text-text",
-            chapter
-              ? "mt-5 text-[2rem] leading-[1.08] tracking-[-0.035em] text-balance md:text-[3.5rem]"
-              : "mt-4 text-2xl md:text-3xl",
-          )}
-        >
-          <Decode text={title} />
-        </h2>
+        chapter ? (
+          <div data-reveal="rise" className="mt-5">
+            <h2 data-weight="" className="max-w-[22ch] display-lg text-balance text-text">
+              <Decode text={title} />
+            </h2>
+          </div>
+        ) : (
+          <h2 className="mt-4 text-2xl font-semibold text-text md:text-3xl">
+            <Decode text={title} />
+          </h2>
+        )
       ) : null}
     </header>
   );

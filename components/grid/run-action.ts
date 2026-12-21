@@ -2,10 +2,14 @@ import type { useRouter } from "next/navigation";
 import { unlock } from "@/lib/achievements";
 import { track } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
-import { cursorStyle, setCursorStyle } from "@/lib/cursor/prefs";
+import { CURSOR_CONFIRM, cursorStyle, setCursorStyle, toggledCursorStyle } from "@/lib/cursor/prefs";
 import { replayIntro } from "@/lib/intro/replay";
 import { toast } from "@/lib/toast";
+import { openArcade } from "@/lib/arcade/events";
+import { ACT_EVENT } from "@/lib/grid/events";
 import type { PaletteAction } from "@/components/palette/commands";
+import { openCollection } from "@/lib/achievements";
+import { openAmbient } from "@/lib/ambient";
 
 /** Carries out a command from the Omnibar (route, external link, download, call, copy, or an app event). */
 export async function runAction(action: PaletteAction, router: ReturnType<typeof useRouter>) {
@@ -28,6 +32,22 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
       a.remove();
       break;
     }
+    case "walkthrough":
+      window.dispatchEvent(
+        new CustomEvent(ACT_EVENT, {
+          detail: {
+            part: {
+              kind: "demo",
+              slug: action.slug,
+              name: action.name,
+              beat: null,
+              label: `${action.name} on the Work stage`,
+            },
+            manual: true,
+          },
+        }),
+      );
+      break;
     case "tel":
       window.location.assign(action.href);
       break;
@@ -41,13 +61,22 @@ export async function runAction(action: PaletteAction, router: ReturnType<typeof
       }
       break;
     }
+    case "arcade":
+      openArcade(action.game);
+      break;
     case "event":
       if (action.name === "toggle-cursor") {
-        const next = cursorStyle() === "classic" ? "signature" : "classic";
+        const next = toggledCursorStyle(cursorStyle());
         setCursorStyle(next);
-        toast.success(
-          next === "classic" ? "Classic cursor on: your system pointer is back." : "Signature cursor on.",
-        );
+        toast.success(CURSOR_CONFIRM[next]);
+        break;
+      }
+      if (action.name === "open-collection") {
+        openCollection();
+        break;
+      }
+      if (action.name === "open-ambient") {
+        openAmbient();
         break;
       }
       if (action.name === "replay-intro") {

@@ -94,3 +94,34 @@ export const emitFace = (state: FaceState) => {
   if (typeof window !== "undefined")
     window.dispatchEvent(new CustomEvent<FaceState>(FACE_EVENT, { detail: state }));
 };
+
+export type TraceLine = { step: Step; label: string; state: StepState };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export function traceLines(p: Pipeline): TraceLine[] {
+  const out: TraceLine[] = [];
+  const { steps, counts } = p;
+  if (p.router) out.push({ step: "route", label: "Matched a request, no model needed", state: "done" });
+  if (steps.retrieve === "active")
+    out.push({ step: "retrieve", label: "Searching the site", state: "active" });
+  else if (steps.retrieve === "done")
+    out.push({
+      step: "retrieve",
+      label: `Found ${plural(counts.retrieve ?? 0, "passage", "passages")}`,
+      state: "done",
+    });
+  if (steps.rank === "active") out.push({ step: "rank", label: "Ranking", state: "active" });
+  else if (steps.rank === "done")
+    out.push({
+      step: "rank",
+      label: counts.rank ? `Kept the best ${counts.rank}` : "Nothing close enough",
+      state: "done",
+    });
+  if (steps.answer === "active") out.push({ step: "answer", label: "Answering", state: "active" });
+  else if (steps.answer === "done") out.push({ step: "answer", label: "Answered", state: "done" });
+  else if (steps.answer === "error") out.push({ step: "answer", label: "Stopped", state: "error" });
+  if (out.length === 0 && p.running)
+    out.push({ step: "route", label: "Reading the question", state: "active" });
+  return out;
+}

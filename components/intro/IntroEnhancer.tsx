@@ -9,7 +9,8 @@ import { initSound, play } from "@/lib/sound";
 import { startTour } from "@/lib/tour/events";
 
 const GREETED = "intro:greeted";
-const STAY_MS = 6000;
+const STAY_MS = 8000;
+const IDLE_MS = 7000;
 
 type IntroState = { t0: number; kind: "full" | "short"; skippedAt?: number };
 const intro = () => (window as Window & { __intro?: IntroState }).__intro;
@@ -57,19 +58,33 @@ export default function IntroEnhancer() {
       else track("intro_played", { kind, engine: html.dataset.introFx ?? "css" });
     };
     // the engine takes the stage within 1.4 s, or the CSS fallback plays
-    at(1500, reportPlay);
+    at(1000, reportPlay);
 
     let greeted = false;
-    const greet = () => {
-      if (greeted || kind !== "full") return;
-      greeted = true;
+    let idleTimer = 0;
+    const activity = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
+    const disarm = () => {
+      window.clearTimeout(idleTimer);
+      activity.forEach((e) => window.removeEventListener(e, rearm, true));
+    };
+    const reveal = () => {
+      disarm();
       try {
         if (sessionStorage.getItem(GREETED)) return;
         sessionStorage.setItem(GREETED, "1");
-      } catch {
-        /* blocked: it shows this once anyway */
-      }
+      } catch {}
+      if (window.scrollY > window.innerHeight * 0.5) return;
       setShow(true);
+    };
+    const rearm = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(reveal, IDLE_MS);
+    };
+    const greet = () => {
+      if (greeted || kind !== "full") return;
+      greeted = true;
+      activity.forEach((e) => window.addEventListener(e, rearm, { capture: true, passive: true }));
+      rearm();
     };
 
     const settle = () => {
@@ -89,16 +104,15 @@ export default function IntroEnhancer() {
       }
       return false;
     };
-    if (settle()) return;
     const mo = new MutationObserver(() => {
       if (settle()) mo.disconnect();
     });
-    mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
+    if (!settle()) mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
 
     if (kind === "full") {
       initSound();
       const b = phone() ? BEATS.phone : BEATS.wide;
-      const line = phone() ? 110 : 120;
+      const line = phone() ? 90 : 100;
       const soon = (ms: number, cue: "tick" | "chime") => {
         if (ms >= Date.now() - I.t0) at(ms, () => play(cue)); // never a late burst of past cues
       };
@@ -107,6 +121,7 @@ export default function IntroEnhancer() {
     }
     return () => {
       mo.disconnect();
+      disarm();
       timers.forEach(clearTimeout);
     };
   }, []);

@@ -47,7 +47,7 @@ export function PixelMark({ size, padding = 0 }: { size: number; padding?: numbe
             top: padding + y * cell,
             width: cell,
             height: cell,
-            background: "#39d353",
+            background: "#45ad5c",
             display: "flex",
           }}
         />

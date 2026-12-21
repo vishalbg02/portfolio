@@ -11,8 +11,24 @@ import { z } from "zod";
 const url = z.url({ protocol: /^https?$/ });
 const nonEmpty = z.string().trim().min(1);
 
-export const ProjectSlugSchema = z.enum(["golden-verdict", "talnio", "lansymphony", "virtual-tour"]);
+export const ProjectSlugSchema = z.enum([
+  "golden-verdict",
+  "global-fire-harmonization",
+  "talnio",
+  "lansymphony",
+  "virtual-tour",
+]);
 export type ProjectSlug = z.infer<typeof ProjectSlugSchema>;
+
+export const MetricSchema = z.object({
+  label: nonEmpty,
+  value: nonEmpty.nullable(),
+  ask: nonEmpty,
+});
+export type Metric = z.infer<typeof MetricSchema>;
+
+export const filledMetrics = (metrics: Metric[]) =>
+  metrics.flatMap((m) => (m.value === null ? [] : [{ label: m.label, value: m.value }]));
 
 export const ProjectSchema = z.object({
   slug: ProjectSlugSchema,
@@ -29,8 +45,32 @@ export const ProjectSchema = z.object({
   stack: z.array(nonEmpty).min(1),
   summary: nonEmpty,
   highlights: z.array(nonEmpty).min(1),
+  metrics: z.array(MetricSchema),
 });
 export type Project = z.infer<typeof ProjectSchema>;
+
+export const AlsoBuiltSlugSchema = z.enum([
+  "suraksha-ai",
+  "intelligent-multi-mode-ai-agent",
+  "ksp-crimemind-ai",
+  "zeroconnect-workspace",
+]);
+export type AlsoBuiltSlug = z.infer<typeof AlsoBuiltSlugSchema>;
+
+export const AlsoBuiltSchema = z.object({
+  slug: AlsoBuiltSlugSchema,
+  name: nonEmpty,
+  tagline: nonEmpty,
+  context: nonEmpty,
+  period: nonEmpty,
+  badge: nonEmpty.nullable(),
+  live: url.nullable(),
+  repo: url,
+  stack: z.array(nonEmpty).min(1),
+  summary: nonEmpty,
+  metrics: z.array(MetricSchema),
+});
+export type AlsoBuilt = z.infer<typeof AlsoBuiltSchema>;
 
 export const ExperienceSchema = z.object({
   role: nonEmpty,
@@ -109,7 +149,8 @@ export const ProfileSchema = z
     }),
     education: z.array(EducationSchema).min(1),
     experience: z.array(ExperienceSchema).min(1),
-    projects: z.array(ProjectSchema).length(4),
+    projects: z.array(ProjectSchema).length(5),
+    alsoBuilt: z.array(AlsoBuiltSchema),
     recognition: z.array(RecognitionSchema),
     leadership: z.array(nonEmpty),
     /** Where the skills that no project or role shows were learned (stated by Vishal). */
@@ -130,7 +171,8 @@ export const ProfileSchema = z
   })
   .superRefine((p, ctx) => {
     const slugs = p.projects.map((x) => x.slug);
-    if (new Set(slugs).size !== slugs.length) {
+    const all = [...slugs, ...p.alsoBuilt.map((x) => x.slug)];
+    if (new Set(all).size !== all.length) {
       ctx.addIssue({ code: "custom", message: "Project slugs must be unique", path: ["projects"] });
     }
   });

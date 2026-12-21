@@ -12,9 +12,9 @@ import {
 
 describe("stack → project usage", () => {
   it.each([
-    ["React", ["talnio", "virtual-tour"]],
+    ["React", ["global-fire-harmonization", "talnio", "virtual-tour"]],
     ["Next.js", ["golden-verdict"]],
-    ["TypeScript", ["golden-verdict", "virtual-tour"]],
+    ["TypeScript", ["golden-verdict", "global-fire-harmonization", "virtual-tour"]],
     ["Tailwind CSS", ["golden-verdict", "talnio"]],
     ["Firebase", ["golden-verdict", "talnio"]],
     ["Firestore", ["golden-verdict", "talnio"]],
@@ -66,6 +66,7 @@ describe("roles on the Stack map", () => {
     expect(roleNodes().map((e) => e.short)).toEqual(["Social Agent", "Cove IoT"]);
     expect(buildUseNodes().map((n) => n.id)).toEqual([
       "golden-verdict",
+      "global-fire-harmonization",
       "talnio",
       "lansymphony",
       "virtual-tour",

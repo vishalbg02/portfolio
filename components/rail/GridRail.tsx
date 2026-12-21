@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { ACHIEVEMENT_IDS } from "@/lib/achievements";
 import { track } from "@/lib/analytics";
 import { TOUR_STEP_EVENT, type TourStepDetail } from "@/lib/tour/events";
 import { useAchievements } from "@/lib/use-achievements";
@@ -162,10 +162,10 @@ export default function GridRail({ sections }: { sections: RailSection[] }) {
           data-testid="rail-found"
           className="absolute top-full left-0 mt-4 grid w-[22px] grid-cols-2 gap-1"
         >
-          {ACHIEVEMENTS.map((a) => (
+          {ACHIEVEMENT_IDS.map((id) => (
             <li
-              key={a.id}
-              data-found={found.includes(a.id) ? "true" : undefined}
+              key={id}
+              data-found={found.includes(id) ? "true" : undefined}
               className="block size-2.5 rounded-[2px] border border-border bg-transparent data-[found=true]:border-accent data-[found=true]:bg-accent"
             />
           ))}

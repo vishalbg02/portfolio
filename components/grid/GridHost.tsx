@@ -1,5 +1,6 @@
 "use client";
 
+import { openArcade } from "@/lib/arcade/events";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +16,18 @@ const loadSheet = () => import("./GridSheet");
 const GridSheet = dynamic(loadSheet, { ssr: false });
 
 const fit = (q: string) => q.slice(0, inputLimit(q));
+
+const pointer = () => import("@/lib/grid/pointer");
+
+function pointTo(el: Element | null) {
+  if (!el) return;
+  void pointer().then((m) => m.pointAt(el));
+}
+
+const headingOf = (id: string) => {
+  const el = document.getElementById(id);
+  return el?.querySelector("h2, h3") ?? el;
+};
 
 /**
  * Always mounted, tiny. It opens GRID's panel (a window event, or any element marked `data-grid-open`), carries out
@@ -66,19 +79,27 @@ export function GridHost() {
     /** What GRID did: move the visitor. On a phone the full-screen chat steps away first so they can see it. */
     const onAct = (e: Event) => {
       const part = (e as CustomEvent<{ part: UiPart }>).detail?.part;
+      if (part?.kind === "game") {
+        if (!part.launch) return;
+        if (!wide()) setOpen(false);
+        return void window.setTimeout(() => openArcade(part.game), wide() ? 0 : 160);
+      }
       if (!part || (part.kind !== "navigate" && part.kind !== "demo" && part.kind !== "tour")) return;
       const reveal = wide() ? 0 : 160;
       if (!wide()) setOpen(false);
       window.setTimeout(() => {
         if (part.kind === "tour") return startTour();
         if (part.kind === "demo") {
-          if (pathRef.current === "/") workGo(part.slug, part.beat ?? undefined);
-          else router.push(`/work/${part.slug}`);
+          if (pathRef.current === "/") {
+            workGo(part.slug, part.beat ?? undefined);
+            pointTo(document.getElementById(`scene-${part.slug}-h`));
+          } else router.push(`/work/${part.slug}`);
           return;
         }
         const t = jumpTarget(part.href, pathRef.current);
-        if (t.type === "scroll") flashProof(t.id);
-        else if (t.href === pathRef.current) window.scrollTo({ top: 0, behavior: "smooth" });
+        if (t.type === "scroll") {
+          if (flashProof(t.id)) pointTo(headingOf(t.id));
+        } else if (t.href === pathRef.current) window.scrollTo({ top: 0, behavior: "smooth" });
         else router.push(t.href);
       }, reveal);
     };

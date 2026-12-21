@@ -21,6 +21,7 @@ const EVENTS = [
   "live_chat_start",
   "live_chat_message",
   "jd_match_run",
+  "fit_report_pdf",
   "project_live_click",
   "contact_submit",
   "easter_egg_found",
@@ -29,7 +30,6 @@ const EVENTS = [
   "scene_view",
   "media_fullscreen",
   "hero_terminal_command",
-  "hero_row_expand",
   "dock_tap",
   "milestone_open",
   "demo_launch",
@@ -47,11 +47,20 @@ const EVENTS = [
   "intro_skipped",
   "intro_completed",
   "intro_replay",
-  "cursor_classic",
+  "cursor_style",
   "try_live",
   "intro_greeting_click",
   // V5
   "portrait_reveal",
+  "path_choice",
+  "arcade_open",
+  "game_start",
+  "game_over",
+  "score_share",
+  "score_submit",
+  "contact_open",
+  "book_call",
+  "share_link",
 ];
 
 function* files(dir: string): Generator<string> {

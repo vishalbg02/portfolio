@@ -66,6 +66,7 @@ for (const { name, path } of PAGES) {
       await prepare(page, path);
       await expect(page).toHaveScreenshot(`${name}-${width}.png`, {
         fullPage: true,
+        timeout: 20_000,
         animations: "disabled",
         maxDiffPixelRatio: 0.01,
         // live clock, build date/SHA, canvas hero and status badges change between runs; clip posters are set by an

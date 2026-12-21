@@ -15,10 +15,10 @@ export function PaletteButton() {
       onPointerEnter={preloadOmnibar}
       onFocus={preloadOmnibar}
       aria-keyshortcuts="Control+K Meta+K"
-      className="hidden h-8 items-center gap-2 rounded-pill border border-border pr-1.5 pl-3 font-mono text-xs text-muted transition-colors hover:border-border-2 hover:text-text md:inline-flex pointer-coarse:h-11"
+      className="hidden h-8 items-center gap-2 rounded-pill border border-border pr-3 pl-3 font-mono text-xs text-muted transition-colors hover:border-border-2 hover:text-text md:inline-flex xl:pr-1.5 pointer-coarse:h-11"
     >
       Search
-      <span className="flex gap-1">
+      <span className="hidden gap-1 xl:flex">
         <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
         <Kbd>K</Kbd>
       </span>

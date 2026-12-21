@@ -1,4 +1,5 @@
 import { ProfileSchema, type Profile } from "@/lib/content/profile-schema";
+import { contact } from "./contact";
 
 /**
  * SINGLE SOURCE OF TRUTH for every fact about Vishal.
@@ -27,16 +28,7 @@ const data = {
       "RAG fundamentals",
     ],
   },
-  contact: {
-    phone: "+91 96639 72259",
-    phoneHref: "tel:+919663972259",
-    whatsapp: "https://wa.me/919663972259",
-    email: "vishalbg02@gmail.com",
-    collegeEmail: "vishal.bg@mca.christuniversity.in",
-    linkedin: "https://linkedin.com/in/vishalbg",
-    github: "https://github.com/vishalbg02",
-    calLink: "https://cal.com/vishal-b-g-02/15min", // his public 15-minute booking page (verified 2026-10-04)
-  },
+  contact,
 
   education: [
     {
@@ -55,7 +47,7 @@ const data = {
 
   experience: [
     {
-      role: "Full-Stack Developer",
+      role: "Freelance Full-Stack Developer",
       company: "Golden Verdict, Bengaluru",
       short: "Golden Verdict",
       period: "Jan 2026 – May 2026",
@@ -135,6 +127,52 @@ const data = {
         "Admin dashboards managing 50+ services, users, pricing and workflow assignments.",
         "Brevo APIs for automated invoice generation and email; CSRF protection, secure session handling, SEO-optimised public service pages.",
       ],
+      metrics: [
+        {
+          label: "Clients served",
+          value: null,
+          ask: "How many clients used it while you ran it, if Golden Verdict lets you say",
+        },
+      ],
+    },
+    {
+      slug: "global-fire-harmonization",
+      name: "Global Fire Harmonization",
+      tagline: "Did fire activity really change here, or only the satellites watching it?",
+      type: "Team of 3 · Project lead · NASA Space Apps Challenge 2026",
+      period: "Nov 2026",
+      badge: "NASA Space Apps 2026",
+      live: null,
+      repo: "https://github.com/vishalbg02/global-fire-harmonization",
+      store: null,
+      stack: [
+        "Python",
+        "DuckDB",
+        "pandas",
+        "FastAPI",
+        "React",
+        "TypeScript",
+        "deck.gl",
+        "MapLibre",
+        "ECharts",
+      ],
+      summary:
+        "NASA's MODIS and VIIRS fire detections put on one scale, with an honest monthly verdict for any place on a 3D globe.",
+      highlights: [
+        "Raw satellite fire counts stepped up 2.6 to 4.3 times when S-NPP VIIRS joined in 2012 and 1.6 to 2.1 times when NOAA-20 joined in 2018, only because the satellites changed. It puts NASA's MODIS and VIIRS hotspots on one scale.",
+        "Every 0.5° cell, country, continent or drawn area gets a monthly verdict from July 2002 to November 2026: above, within or below normal when at least 80% likely, with a 90% interval and the reasons, or “cannot determine” when the evidence is too weak.",
+        "The satellite-change steps disappear: the harmonized record stays within ±10% in 14 of 14 regions at 2012, and every number the app shows for method 0.1.0 matched the stored products, with 0 mismatches in 6,491,894 values.",
+        "Led a team of 3: set the scope, defined the validation cases, pre-registered the thresholds, and reviewed and merged every pull request. Of 38 results, 18 passed and 18 failed; in extreme months the converted VIIRS reads 20 to 40% low, our own rule rejected the fix, and the app says so.",
+      ],
+      metrics: [
+        { label: "Values checked", value: "6,491,894 · 0 mismatches", ask: "From the README" },
+        {
+          label: "Pre-registered tests",
+          value: "18 pass · 18 fail · 2 inconclusive",
+          ask: "From the README",
+        },
+        { label: "Space Apps result", value: null, ask: "The judging result, once NASA announces it" },
+      ],
     },
     {
       slug: "talnio",
@@ -155,6 +193,9 @@ const data = {
         "Cloud Firestore",
         "Agora SDK",
         "Google Generative AI",
+      ],
+      metrics: [
+        { label: "Play Store installs", value: null, ask: "The install count on the Play Store listing" },
       ],
       summary:
         "Dual-platform workforce platform with real-time sync, attendance, analytics, meetings and AI automation.",
@@ -184,6 +225,7 @@ const data = {
         "Continued as ZeroConnect with Sambhav Jain: automatic peer discovery over UDP broadcast, and chat, files and voice encrypted with Fernet (AES-128 + HMAC) under a PBKDF2-derived key.",
         "Under the hood: discovery on UDP port 9998 every 3 seconds, one TCP session on port 9999, a key from PBKDF2-HMAC-SHA256 with 100,000 iterations, and file transfers up to 100 MB.",
       ],
+      metrics: [{ label: "Teams at OpenBuild", value: "20+", ask: "From the OpenBuild results" }],
     },
     {
       slug: "virtual-tour",
@@ -201,6 +243,66 @@ const data = {
         "Interactive hotspots, multimedia integration, smooth navigation controls.",
         "Optimised for web and mobile with responsive design.",
       ],
+      metrics: [{ label: "Visitors", value: null, ask: "Visitors from Vercel Analytics, if you track them" }],
+    },
+  ],
+
+  alsoBuilt: [
+    {
+      slug: "suraksha-ai",
+      name: "SurakshaAI",
+      tagline: "Explains why a message looks like fraud",
+      context: "Solo · 24-Hour Hackathon 2026, CPCG, CHRIST University",
+      period: "Feb 2026",
+      badge: "2nd place",
+      live: "https://suraksha-ai-vishal.vercel.app/",
+      repo: "https://github.com/vishalbg02/SurakshaAI",
+      stack: ["FastAPI", "BART-MNLI", "Next.js", "Python"],
+      summary:
+        "Scores a message with rules, a zero-shot language model and a manipulation classifier, then explains which signals fired.",
+      metrics: [],
+    },
+    {
+      slug: "intelligent-multi-mode-ai-agent",
+      name: "Multi-Mode AI Agent",
+      tagline: "One chat that routes each question to the model, the web or your documents",
+      context: "Innovation Sprint 2026, Dept. of CS (PG), CHRIST University × NEOSTATS",
+      period: "Jun 2026",
+      badge: "2nd place",
+      live: null,
+      repo: "https://github.com/vishalbg02/intelligent-multi-mode-ai-agent",
+      stack: ["Groq", "LangChain", "ChromaDB", "Streamlit", "Python"],
+      summary:
+        "A fast classifier sends each question to general chat, cited web search or retrieval over uploaded PDFs.",
+      metrics: [],
+    },
+    {
+      slug: "ksp-crimemind-ai",
+      name: "KSP CrimeMind AI",
+      tagline: "Ask a police FIR database questions in plain language",
+      context: "Datathon 2026 · in progress",
+      period: "Jul 2026",
+      badge: null,
+      live: null,
+      repo: "https://github.com/vishalbg02/KSP-CrimeMind-AI",
+      stack: ["TypeScript", "Zoho Catalyst"],
+      summary:
+        "Built so no application code depends on one dataset: every source passes through validation, mapping and a canonical schema.",
+      metrics: [{ label: "Datathon result", value: "Took part", ask: "Vishal, 20 Dec 2026: did not win" }],
+    },
+    {
+      slug: "zeroconnect-workspace",
+      name: "ZeroConnect Workspace",
+      tagline: "A study group's chat, files and calls on the local network",
+      context: "Personal · for CHRIST University study groups",
+      period: "Dec 2026",
+      badge: null,
+      live: null,
+      repo: "https://github.com/vishalbg02/ZeroConnect",
+      stack: ["Python", "Streamlit", "SQLite", "WebRTC"],
+      summary:
+        "One computer hosts; others scan an invite and join in the browser over local HTTPS, and the group keeps working with the internet off.",
+      metrics: [],
     },
   ],
 
@@ -231,7 +333,7 @@ const data = {
       event: "Innovation Sprint 2026",
       org: "Dept. of CS (PG), CHRIST University × NEOSTATS",
       date: "Jun 2026",
-      detail: null,
+      detail: "built a multi-mode conversational AI agent",
     },
   ],
   leadership: [

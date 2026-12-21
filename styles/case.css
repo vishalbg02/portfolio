@@ -21,6 +21,45 @@
   animation-duration: 420ms;
   animation-timing-function: var(--ease-out, ease-out);
 }
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    140ms ease-in both vt-fade reverse,
+    320ms var(--ease-out, ease-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    200ms ease-out 120ms both vt-fade,
+    320ms var(--ease-out, ease-out) both vt-slide;
+}
+::view-transition-old(.nav-forward) {
+  --vt-offset: -32px;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset: 32px;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset: 32px;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset: -32px;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-offset) 0;
+  }
+}
+html[data-motion="reduce"]::view-transition-group(*),
+html[data-motion="reduce"]::view-transition-old(*),
+html[data-motion="reduce"]::view-transition-new(*) {
+  animation: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -1,0 +1,82 @@
+.hero-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+.hero-field[data-on] {
+  opacity: 1;
+}
+
+.portrait-ring {
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  transition: background-color 500ms var(--ease-out);
+  box-shadow:
+    0 1px 0 0 var(--hairline-light) inset,
+    var(--shadow-soft);
+}
+.portrait-frame {
+  background-color: var(--bg);
+  isolation: isolate;
+}
+.portrait-frame[data-field] {
+  background-color: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.portrait-photo {
+  transition:
+    opacity 600ms var(--ease-out),
+    filter 600ms var(--ease-out),
+    transform 900ms var(--ease-cine);
+}
+.portrait-frame:hover .portrait-photo {
+  transform: scale(1.025);
+}
+.portrait-frame[data-pixel] .portrait-photo {
+  opacity: 0;
+  filter: blur(6px) grayscale(1);
+  transform: scale(1.05);
+}
+.portrait-ring:has(.portrait-frame[data-field][data-pixel]) {
+  background-color: transparent;
+}
+.portrait-frame[data-field][data-pixel] {
+  background-color: transparent;
+}
+.portrait-frame[data-field][data-pixel] .portrait-photo {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: none;
+  -webkit-mask-image: var(--lens-mask);
+  mask-image: var(--lens-mask);
+}
+.portrait-static {
+  opacity: 0;
+  filter: grayscale(1) brightness(1.4);
+  transition: opacity 300ms var(--ease-out);
+}
+.portrait-frame[data-pixel]:not([data-field]) .portrait-static {
+  opacity: 1;
+}
+
+.kinetic-name {
+  display: inline;
+}
+.kinetic-ch {
+  display: inline-block;
+  white-space: pre;
+}
+.kinetic-ch[data-spin] {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hero-primary:focus-visible {
+  outline-offset: 4px;
+  border-radius: 999px;
+}
