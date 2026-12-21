@@ -3,7 +3,7 @@ export type Release = { version: string; date: string; title: string; notes: str
 export const releases: Release[] = [
   {
     version: "6.8",
-    date: "2026-12-20",
+    date: "2026-12-21",
     title: "Easy to reach",
     notes: [
       "A Let's talk panel on every page, with a topic-aware message form that accepts an email or a phone number.",
@@ -14,7 +14,7 @@ export const releases: Release[] = [
   },
   {
     version: "6.7",
-    date: "2026-12-20",
+    date: "2026-12-21",
     title: "Reasons to come back",
     notes: [
       "A daily Packet Router route, the same for everyone, with a local streak and a shareable result.",
