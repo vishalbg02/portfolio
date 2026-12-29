@@ -286,6 +286,7 @@ test.describe("pinned stage (desktop 1440)", () => {
   }
 
   test("every scene has no serious axe violations", async ({ page }) => {
+    test.setTimeout(90_000); // six scenes, each scrolled to, settled and scanned
     await mockStatus(page);
     await gotoReady(page, "/");
     for (const [i, slug] of SLUGS.entries()) {
