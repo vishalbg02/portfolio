@@ -218,11 +218,13 @@ test.describe("@1440 V5 reveal and products", () => {
     const y = await page.evaluate(() => {
       const pin = document.querySelector(".work-pin")!;
       const stick = document.querySelector(".work-stick")!;
+      const scenes = [...document.querySelectorAll<HTMLElement>(".scene")];
+      const scene = scenes.findIndex((el) => el.dataset.project === "lansymphony");
       return (
         pin.getBoundingClientRect().top +
         window.scrollY -
         56 +
-        (2.5 / 4) * (pin.clientHeight - stick.clientHeight)
+        ((scene + 0.5) / scenes.length) * (pin.clientHeight - stick.clientHeight)
       );
     });
     await page.evaluate((top) => window.scrollTo(0, top), y);
