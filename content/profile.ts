@@ -114,7 +114,7 @@ const data = {
       slug: "app-weft",
       name: "App Weft",
       tagline: "A local MCP server that lets Claude Code and Codex work together",
-      type: "Personal · Open source · On npm and PyPI",
+      type: "Solo · Open source · On npm and PyPI",
       period: "Dec 2026",
       badge: "Open source",
       live: "https://vishalbg02.github.io/AppWeft/",
