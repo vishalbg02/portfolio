@@ -57,7 +57,7 @@ const result = (r: ToolResult): ToolResult => r;
 const modelText = (o: ToolResult) => ({ type: "text" as const, value: o.summary });
 
 const slug = ProjectSlugSchema.describe(
-  "The project: golden-verdict, global-fire-harmonization, talnio, lansymphony or virtual-tour",
+  "The project: app-weft, golden-verdict, global-fire-harmonization, talnio, lansymphony or virtual-tour",
 );
 
 export function buildTools(ctx: ToolContext) {

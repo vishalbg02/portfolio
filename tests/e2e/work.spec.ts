@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 import { gotoHydrated, gotoReady, settleAnimations } from "./helpers";
 
 const SLUGS = [
+  "app-weft",
   "golden-verdict",
   "global-fire-harmonization",
   "talnio",
@@ -11,6 +12,7 @@ const SLUGS = [
   "virtual-tour",
 ] as const;
 const NAMES: Record<(typeof SLUGS)[number], string> = {
+  "app-weft": "App Weft",
   "golden-verdict": "Golden Verdict",
   "global-fire-harmonization": "Global Fire Harmonization",
   talnio: "Talnio",
@@ -22,6 +24,7 @@ const at = new Date().toISOString();
 const statusBody = (over: Record<string, unknown> = {}) => ({
   checkedAt: at,
   statuses: {
+    "app-weft": { slug: "app-weft", state: "live", latencyMs: 60, checkedAt: at },
     "golden-verdict": { slug: "golden-verdict", state: "live", latencyMs: 142, checkedAt: at },
     talnio: { slug: "talnio", state: null, latencyMs: null, checkedAt: at },
     lansymphony: { slug: "lansymphony", state: null, latencyMs: null, checkedAt: at },
@@ -68,6 +71,7 @@ test.describe("work cards & status", () => {
       await showProject(page, slug);
       return page.locator(`.scene[data-project='${slug}']`).getByRole("link", { name }).count();
     };
+    expect([await has("app-weft", /^Visit live site/), await has("app-weft", /^Code/)]).toEqual([1, 1]);
     expect([await has("golden-verdict", /^Visit live site/), await has("golden-verdict", /^Code/)]).toEqual([
       1, 0,
     ]);
@@ -146,7 +150,7 @@ test.describe("work cards & status", () => {
     expect(Object.keys(body.statuses).sort()).toEqual([...SLUGS].sort());
     expect(body.statuses.talnio.state).toBeNull();
     expect(body.statuses.lansymphony.state).toBeNull();
-    for (const slug of ["golden-verdict", "virtual-tour"]) {
+    for (const slug of ["app-weft", "golden-verdict", "virtual-tour"]) {
       expect(["live", "degraded", "offline"]).toContain(body.statuses[slug].state);
     }
     // the endpoint accepts no URL parameter (no SSRF surface)
@@ -241,13 +245,25 @@ test.describe("case studies", () => {
     await expect(page.getByRole("link", { name: /^Code\s*↗/ })).toHaveCount(0);
   });
 
+  test("App Weft says its captures show sample data, and links to its code", async ({ page }) => {
+    await mockStatus(page);
+    await page.goto("/work/app-weft");
+    await expect(page.locator("#gallery-h")).toHaveText("Captured from its public demo, with sample data");
+    await expect(page.getByRole("link", { name: /^Code\b/ }).first()).toHaveAttribute(
+      "href",
+      "https://github.com/vishalbg02/AppWeft",
+    );
+  });
+
   test("previous/next navigation wraps around", async ({ page }) => {
     await mockStatus(page);
     await page.goto("/work/golden-verdict");
     const nav = page.getByRole("navigation", { name: "More projects" });
-    await expect(nav.getByRole("link").first()).toHaveAttribute("href", "/work/virtual-tour");
+    await expect(nav.getByRole("link").first()).toHaveAttribute("href", "/work/app-weft");
     await nav.getByRole("link").nth(1).click();
     await expect(page).toHaveURL(/\/work\/global-fire-harmonization$/);
+    await page.goto("/work/app-weft");
+    await expect(nav.getByRole("link").first()).toHaveAttribute("href", "/work/virtual-tour");
   });
 
   test("unknown case study is a 404", async ({ page }) => {

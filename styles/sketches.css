@@ -291,3 +291,12 @@ svg.sketch.sketch-live * {
     transform: translateX(272px);
   }
 }
+
+.sk-aw-thread {
+  animation: sk-aw-thread 2.4s linear infinite;
+}
+@keyframes sk-aw-thread {
+  to {
+    stroke-dashoffset: -32;
+  }
+}

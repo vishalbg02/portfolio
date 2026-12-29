@@ -32,8 +32,15 @@ const status = (page: Page, e: Embeddable = { gv: false, vt: true }) =>
     }),
   );
 
-const workTop = (page: Page) =>
-  page.evaluate(() => document.getElementById("work")!.getBoundingClientRect().top + window.scrollY);
+/** Scrolls the pinned stage to Golden Verdict, the second of six scenes. */
+const toGoldenVerdict = async (page: Page) => {
+  await page.evaluate(() => {
+    const pin = document.querySelector(".work-pin")!;
+    const stick = document.querySelector(".work-stick")!;
+    const top = pin.getBoundingClientRect().top + window.scrollY - 56;
+    window.scrollTo(0, top + (1.5 / 6) * (pin.clientHeight - stick.clientHeight));
+  });
+};
 
 test.describe("A1 · Golden Verdict opens on its home page", () => {
   test("the first beat is the real home page capture, and no menu capture exists anywhere", async ({
@@ -41,7 +48,7 @@ test.describe("A1 · Golden Verdict opens on its home page", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await page.evaluate((y) => window.scrollTo(0, y + 200), await workTop(page));
+    await toGoldenVerdict(page);
     const img = page.locator('.scene[data-project="golden-verdict"] .beat[data-active] img');
     await expect(img).toBeVisible();
     expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain("gv-home-desktop");
@@ -64,7 +71,7 @@ test.describe("A7 · Work: one screen per project; beats advance by themselves",
     await page.clock.install();
     await status(page);
     await gotoReady(page, "/");
-    await page.evaluate((y) => window.scrollTo(0, y + 200), await workTop(page));
+    await toGoldenVerdict(page);
     const active = page.locator(
       '.scene[data-project="golden-verdict"] .beat-list li[data-active] .beat-label',
     );
@@ -138,7 +145,7 @@ test.describe("§4 · the live site: framed only when the site allows it", () =>
     const res = await page.goto("/");
     const csp = res!.headers()["content-security-policy"]!;
     expect(csp.split("; ").find((d) => d.startsWith("frame-src"))).toBe(
-      "frame-src https://virtual-tour-opal.vercel.app https://goldenverdict.com https://www.goldenverdict.com",
+      "frame-src https://vishalbg02.github.io https://virtual-tour-opal.vercel.app https://goldenverdict.com https://www.goldenverdict.com",
     );
   });
 

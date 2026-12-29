@@ -19,12 +19,13 @@ test.describe("Projects page: filters, sorting, also built", () => {
     await gotoReady(page, "/work");
     const filters = page.locator("[data-work-filters]");
     const status = filters.getByRole("status");
-    await expect(status).toHaveText("9 projects");
+    await expect(status).toHaveText("10 projects");
 
     await filters.getByRole("searchbox", { name: "Search" }).fill("python");
-    await expect(status).toHaveText("5 of 9 projects");
+    await expect(status).toHaveText("6 of 10 projects");
     await expect(page).toHaveURL(/\/work\?q=python$/);
     expect(await visibleItems(page)).toEqual([
+      "app-weft",
       "global-fire-harmonization",
       "lansymphony",
       "suraksha-ai",
@@ -34,11 +35,11 @@ test.describe("Projects page: filters, sorting, also built", () => {
 
     await filters.getByRole("button", { name: "Also built" }).click();
     await expect(filters.getByRole("button", { name: "Also built" })).toHaveAttribute("aria-pressed", "true");
-    await expect(status).toHaveText("3 of 9 projects");
+    await expect(status).toHaveText("3 of 10 projects");
     await expect(page.locator('[data-work-section]:has([data-work-list="featured"])')).toBeHidden();
 
     await filters.getByRole("button", { name: "Clear" }).click();
-    await expect(status).toHaveText("9 projects");
+    await expect(status).toHaveText("10 projects");
     await expect(page).toHaveURL(/\/work$/);
 
     await filters.getByRole("combobox", { name: "Technology" }).selectOption("React");
@@ -50,7 +51,7 @@ test.describe("Projects page: filters, sorting, also built", () => {
 
   test("a shared link opens with its filters applied, sorted newest first", async ({ page }) => {
     await gotoReady(page, "/work?tier=also&sort=newest");
-    await expect(page.locator("[data-work-filters]").getByRole("status")).toHaveText("4 of 9 projects");
+    await expect(page.locator("[data-work-filters]").getByRole("status")).toHaveText("4 of 10 projects");
     expect(await visibleItems(page)).toEqual([
       "zeroconnect-workspace",
       "ksp-crimemind-ai",
@@ -69,10 +70,10 @@ test.describe("Projects page: filters, sorting, also built", () => {
       "Multi-Mode AI Agent",
       "KSP CrimeMind AI",
       "ZeroConnect Workspace",
-      /^All 9 projects, with filters/,
+      /^All 10 projects, with filters/,
     ]);
     await expect(line.getByRole("link").first()).toHaveAttribute("href", "/work#suraksha-ai");
-    await expect(page.getByRole("link", { name: "All 9 projects, with filters" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "All 10 projects, with filters" })).toHaveAttribute(
       "href",
       "/work",
     );

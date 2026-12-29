@@ -17,6 +17,12 @@ import { TalnioDemo } from "./demos/TalnioDemo";
 export function Demo({ slug }: { slug: ProjectSlug }) {
   const project = profile.projects.find((p) => p.slug === slug)!;
   switch (slug) {
+    case "app-weft":
+      return (
+        <LiveSite slug={slug} src={project.live!} name={project.name}>
+          <MediaStill asset={mediaById("aw-bug-desktop") as Still} sizes="(min-width: 1024px) 720px, 92vw" />
+        </LiveSite>
+      );
     case "golden-verdict":
       return (
         <>

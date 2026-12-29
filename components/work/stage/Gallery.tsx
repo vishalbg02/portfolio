@@ -5,6 +5,9 @@ import { resolveMedia } from "./Media";
 import { GalleryViewer } from "./GalleryViewer";
 import { viewerItems } from "./viewer-items";
 
+/** Projects whose public site runs on sample data: the heading says so. */
+const SAMPLE_DATA = new Set<Project["slug"]>(["app-weft"]);
+
 /**
  * "Captures from the live product" on a case study: every still of the project, each opening the full-screen
  * viewer, and its clip with native controls (muted, nothing is downloaded until it is played). Projects with no
@@ -20,9 +23,11 @@ export function Gallery({ project }: { project: Project }) {
   return (
     <section aria-labelledby="gallery-h" className="mt-12">
       <h2 id="gallery-h" className="font-mono text-xs tracking-[0.12em] text-muted uppercase">
-        {project.live || project.store
-          ? "Captured from the live product"
-          : "Screenshots of the running app, from its repository"}
+        {SAMPLE_DATA.has(project.slug)
+          ? "Captured from its public demo, with sample data"
+          : project.live || project.store
+            ? "Captured from the live product"
+            : "Screenshots of the running app, from its repository"}
       </h2>
       <GalleryViewer slug={project.slug} name={project.name} items={items}>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

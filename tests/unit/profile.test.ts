@@ -7,8 +7,9 @@ describe("profile (single source of truth)", () => {
     expect(() => ProfileSchema.parse(profile)).not.toThrow();
   });
 
-  it("has the five featured projects with unique slugs", () => {
+  it("has the six featured projects with unique slugs", () => {
     expect(profile.projects.map((p) => p.slug)).toEqual([
+      "app-weft",
       "golden-verdict",
       "global-fire-harmonization",
       "talnio",

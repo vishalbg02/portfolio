@@ -48,6 +48,8 @@ export function tokenize(input: string): string[] {
 
 const { contact } = profile;
 const PROJECT_ALIASES: Record<string, string> = {
+  weft: "app-weft",
+  appweft: "app-weft",
   gv: "golden-verdict",
   golden: "golden-verdict",
   fire: "global-fire-harmonization",

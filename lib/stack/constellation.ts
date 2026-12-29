@@ -91,6 +91,24 @@ export function overlaps(bodies: Body[], at: Layout): number {
   return n;
 }
 
+/** A label wedged between two others bounces forever along one axis: step it out along the other one. */
+function unstick(bodies: Body[], at: Layout) {
+  for (let i = 0; i < bodies.length; i++) {
+    for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i]!;
+      const b = bodies[j]!;
+      const pa = at[a.id]!;
+      const pb = at[b.id]!;
+      const ox = (a.w + b.w) / 2 - Math.abs(pa.x - pb.x);
+      const oy = (a.h + b.h) / 2 - Math.abs(pa.y - pb.y);
+      if (ox <= 0.5 || oy <= 0.5) continue;
+      const [move, stay] = a.heavy ? [pb, pa] : [pa, pb];
+      if (ox < oy) move.y += (move.y < stay.y ? -1 : 1) * (oy + PAD);
+      else move.x += (move.x < stay.x ? -1 : 1) * (ox + PAD);
+    }
+  }
+}
+
 export function settle(bodies: Body[], width: number, height: number, rounds = 240): Layout {
   const at = seed(bodies, width, height);
   const home: Layout = Object.fromEntries(Object.entries(at).map(([id, p]) => [id, { ...p }]));
@@ -147,9 +165,10 @@ export function settle(bodies: Body[], width: number, height: number, rounds = 2
     separate(bodies, at);
     contain(bodies, at, width, height);
   }
-  for (let k = 0; k < 150 && overlaps(bodies, at) > 0; k++) {
+  for (let k = 0; k < 600 && overlaps(bodies, at) > 0; k++) {
     separate(bodies, at);
     contain(bodies, at, width, height);
+    if (k % 30 === 29) unstick(bodies, at);
   }
   for (const p of Object.values(at)) {
     p.x = Math.round(p.x * 10) / 10;

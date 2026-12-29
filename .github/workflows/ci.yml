@@ -16,8 +16,8 @@ jobs:
   verify:
     name: Lint · Typecheck · Test · Build · Budget · E2E
     runs-on: ubuntu-latest
-    # the e2e suite alone takes about 18 min on a runner (two workers); leave room for one retry
-    timeout-minutes: 30
+    # the e2e suite alone takes 20 to 27 min on a runner (two workers); leave room for retries
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -58,8 +58,12 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      # These measure milliseconds, so they get the runner to themselves; a second worker makes them fail at random.
+      - name: E2E · intro timing (one worker)
+        run: pnpm e2e intro.spec.ts --workers=1
+
       - name: E2E + axe
-        run: pnpm e2e
+        run: pnpm e2e --grep-invert "the opening sequence"
 
       - name: Upload Playwright report
         if: failure()

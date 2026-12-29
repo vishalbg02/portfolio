@@ -22,6 +22,7 @@ const RULES: Record<string, (stackItem: string) => boolean> = {
   Firebase: (s) => s.startsWith("firebase"),
   Firestore: (s) => s.includes("firestore"),
   "Generative AI APIs": (s) => s.includes("generativeai"),
+  "MCP servers": (s) => s === "mcp",
   "SQL/MySQL": (s) => s === "mysql" || s === "sql",
   "Socket programming": (s) => s.startsWith("socket"),
   "Encryption (Fernet)": (s) => s.startsWith("fernet") || s === "encryption",

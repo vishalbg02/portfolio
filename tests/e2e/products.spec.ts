@@ -8,6 +8,7 @@ import { gotoReady, settleAnimations } from "./helpers";
  * (and leaving with it), Talnio's install QR, and LanSymphony's protocol to play with.
  */
 const SLUGS = [
+  "app-weft",
   "golden-verdict",
   "global-fire-harmonization",
   "talnio",
@@ -80,7 +81,7 @@ test.describe("Golden Verdict: Try it live", () => {
     await spyOpen(page);
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 0);
+    await toScene(page, 1);
     const group = page.locator('.scene[data-project="golden-verdict"] [data-try-live-group]');
     const btn = group.getByRole("button", { name: /Try it live/ });
     await expect(btn).toBeVisible();
@@ -140,10 +141,10 @@ test.describe("Virtual Tour: live in its scene", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 3);
+    await toScene(page, 4);
     await expect(vtFrame(page)).toHaveCount(0);
 
-    await toScene(page, 4);
+    await toScene(page, 5);
     const frame = vtFrame(page);
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute("src", VT);
@@ -181,7 +182,7 @@ test.describe("Virtual Tour: live in its scene", () => {
     expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 
     // leaving the scene removes the frame and shows the captures again
-    await toScene(page, 2);
+    await toScene(page, 3);
     await expect(vtFrame(page)).toHaveCount(0);
     await expect(page.locator('.scene[data-project="virtual-tour"] [data-live-slot]').first()).toBeHidden();
   });
@@ -192,7 +193,7 @@ test.describe("Virtual Tour: live in its scene", () => {
     );
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 4);
+    await toScene(page, 5);
     await page.waitForTimeout(800);
     await expect(vtFrame(page)).toHaveCount(0);
   });
@@ -239,7 +240,7 @@ test.describe("LanSymphony: the protocol, to play with", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 3);
+    await toScene(page, 4);
     const sim = page.locator(".scene[data-active] .beat[data-active] [data-lan-sim]");
     await expect(sim).toBeVisible({ timeout: 8000 });
     await expect(sim.getByRole("group", { name: "Interactive illustration of the protocol." })).toBeVisible();
@@ -284,7 +285,7 @@ test.describe("LanSymphony: the protocol, to play with", () => {
   }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 3);
+    await toScene(page, 4);
     const sim = page.locator(".scene[data-active] .beat[data-active] [data-lan-sim]");
     await expect(sim).toBeVisible({ timeout: 8000 });
 
@@ -332,7 +333,7 @@ test.describe("LanSymphony: the protocol, to play with", () => {
   test("with reduced motion it is in its final state: both pairs connected", async ({ page }) => {
     await status(page);
     await gotoReady(page, "/");
-    await toScene(page, 3);
+    await toScene(page, 4);
     const sim = page.locator("[data-lan-sim]");
     await expect(sim).toHaveAttribute("data-links", "");
     await page.emulateMedia({ reducedMotion: "reduce" });

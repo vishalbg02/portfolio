@@ -11,6 +11,44 @@ import { ScenesSchema, type Scene } from "@/lib/content/scene-schema";
  */
 const scenes: Scene[] = [
   {
+    slug: "app-weft",
+    frame: "browser",
+    frameLabel: "vishalbg02.github.io/AppWeft",
+    outcome: "A local MCP server that lets Claude Code and Codex work together on one shared thread.",
+    proof: [
+      "Published on npm, PyPI and the MCP Registry",
+      "13 MCP tools on one SQLite job queue",
+      "No separate account or API key",
+    ],
+    hero: { type: "still", id: "aw-dashboard-desktop" },
+    beats: [
+      {
+        id: "dashboard",
+        label: "The dashboard",
+        caption: "Start a handoff, then find its files and jobs in one place. Shown with sample data.",
+        media: { type: "still", id: "aw-dashboard-desktop" },
+      },
+      {
+        id: "bug",
+        label: "Spot the extra $5",
+        caption: "A $50 cart should ship free, but the checkout charges $55.",
+        media: { type: "still", id: "aw-bug-desktop" },
+      },
+      {
+        id: "fix",
+        label: "Check the fix",
+        caption: "With >= in place of >, all three carts match the offer.",
+        media: { type: "still", id: "aw-fix-desktop" },
+      },
+      {
+        id: "thread",
+        label: "One shared thread",
+        caption: "Claude's review of two images, with a button to ask ChatGPT Desktop next.",
+        media: { type: "still", id: "aw-thread-desktop" },
+      },
+    ],
+  },
+  {
     slug: "golden-verdict",
     frame: "browser",
     frameLabel: "goldenverdict.com",

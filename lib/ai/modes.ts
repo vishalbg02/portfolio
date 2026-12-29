@@ -58,7 +58,7 @@ export const MODE_SUGGESTIONS: Record<GridMode, string[]> = {
     "Show the Golden Verdict architecture",
     "How does LanSymphony encrypt traffic?",
     "Why Firestore transactions for request tracking?",
-    "Show me the Talnio project",
+    "How does App Weft share one job queue?",
   ],
   interview: [
     "Tell me about yourself.",

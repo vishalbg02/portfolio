@@ -7,6 +7,7 @@ import { availability } from "@/content/availability";
 import { answeredNotes } from "@/content/interview";
 import { profile as defaultProfile } from "@/content/profile";
 import { filledMetrics, type Profile } from "@/lib/content/profile-schema";
+import { periodEnd } from "@/lib/content/period";
 import { workStatus } from "@/lib/content/work-status";
 import { slugify } from "@/lib/utils/slugify";
 import type { Chunk } from "./types";
@@ -140,6 +141,20 @@ export function profileChunks(p: Profile = defaultProfile): Chunk[] {
       ]),
     }),
   );
+
+  // "What is his latest project?": derived from the periods, so it follows the profile.
+  const newest = [...p.projects, ...p.alsoBuilt]
+    .sort((a, b) => periodEnd(b.period) - periodEnd(a.period))
+    .slice(0, 4);
+  chunks.push({
+    id: "latest-projects",
+    title: "Latest projects, newest first",
+    url: "/work",
+    text: join([
+      `The latest and most recent projects ${p.name} built, newest first:`,
+      ...newest.map((pr) => `${pr.name} (${pr.period}): ${pr.tagline}.`),
+    ]),
+  });
 
   const groups: Array<[string, string[]]> = [
     ["Backend", p.skills.backend],

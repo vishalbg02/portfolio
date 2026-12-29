@@ -191,7 +191,7 @@ test.describe("architecture diagram", () => {
 });
 
 test.describe("virtual tour: the live site only on click", () => {
-  test("no iframe and no request to the tour before the click; the CSP allows only that origin", async ({
+  test("no iframe and no request to the tour before the click; the CSP allows only the listed origins", async ({
     page,
   }) => {
     await mockStatus(page);
@@ -203,7 +203,7 @@ test.describe("virtual tour: the live site only on click", () => {
     expect(toTour).toEqual([]);
     const csp = res!.headers()["content-security-policy"]!;
     expect(csp.split("; ").find((d) => d.startsWith("frame-src"))).toBe(
-      `frame-src ${TOUR} https://goldenverdict.com https://www.goldenverdict.com`,
+      `frame-src https://vishalbg02.github.io ${TOUR} https://goldenverdict.com https://www.goldenverdict.com`,
     );
     // the poster state: sketch + button, with an Open in new tab link beside it
     const demo = page.locator("[data-live='virtual-tour']");

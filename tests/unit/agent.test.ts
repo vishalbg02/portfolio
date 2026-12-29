@@ -182,6 +182,8 @@ describe("the router (obvious commands, no model)", () => {
     expect(findProject(norm("the LAN symphony app"))).toBe("lansymphony");
     expect(findProject(norm("GV"))).toBe("golden-verdict");
     expect(findProject(norm("his campus tour"))).toBe("virtual-tour");
+    expect(findProject(norm("AppWeft"))).toBe("app-weft");
+    expect(findProject(norm("his MCP server"))).toBe("app-weft");
     expect(findProject(norm("something else"))).toBeNull();
   });
 });

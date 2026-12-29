@@ -144,6 +144,14 @@ describe("buildActivity", () => {
     expect(out.filter((a) => a.repo === "portfolio")).toHaveLength(1);
     expect(out.map((a) => a.at)).toEqual([...out.map((a) => a.at)].sort().reverse());
   });
+  it("leaves forks out, whether they come from a push or from the repo list", () => {
+    const fork = { ...repos[0]!, name: "a-fork", full_name: "u/a-fork", fork: true };
+    const out = buildActivity(
+      [{ type: "PushEvent", repo: { name: "u/a-fork" }, created_at: "2026-10-04T08:00:00Z" }],
+      [fork, ...repos],
+    );
+    expect(out.map((a) => a.repo)).toEqual(["portfolio", "old"]);
+  });
   it("uses the repo description when a push has no commit payload", () => {
     const out = buildActivity(
       [{ type: "PushEvent", repo: { name: "u/portfolio" }, created_at: "2026-10-03T08:00:00Z" }],

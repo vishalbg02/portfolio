@@ -361,9 +361,16 @@ describe("tailored résumé (re-orders, never writes)", () => {
   });
 
   it("puts matching skills first in their group and the best-matching project first", () => {
-    const { model, summary } = tailorResume(base, [{ skill: "Three.js", importance: "high" }], "Frontend");
-    expect(model.projects[0]!.title).toMatch(/Virtual Tour/);
-    expect(summary.movedUp.some((m) => m.includes("Virtual Tour"))).toBe(true);
+    const { model, summary } = tailorResume(
+      base,
+      [
+        { skill: "Three.js", importance: "high" },
+        { skill: "Sockets", importance: "high" },
+      ],
+      "Frontend",
+    );
+    expect(model.projects[0]!.title).toMatch(/LanSymphony/);
+    expect(summary.movedUp.some((m) => m.includes("LanSymphony"))).toBe(true);
     const group = model.skills.find((g) => g.text.includes("Three.js"))!;
     expect(group.text.split(", ")[0]).toBe("Three.js");
   });

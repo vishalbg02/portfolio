@@ -23,6 +23,7 @@ describe("stack → project usage", () => {
     ["Three.js", ["virtual-tour"]],
     ["Vercel", ["virtual-tour"]],
     ["Generative AI APIs", ["talnio"]],
+    ["MCP servers", ["app-weft"]],
   ])("%s → %j", (skill, expected) => {
     expect(projectsUsing(skill)).toEqual(expected);
   });
@@ -65,6 +66,7 @@ describe("roles on the Stack map", () => {
   it("internships are their own nodes; the Golden Verdict role is its project, so it is not drawn twice", () => {
     expect(roleNodes().map((e) => e.short)).toEqual(["Social Agent", "Cove IoT"]);
     expect(buildUseNodes().map((n) => n.id)).toEqual([
+      "app-weft",
       "golden-verdict",
       "global-fire-harmonization",
       "talnio",

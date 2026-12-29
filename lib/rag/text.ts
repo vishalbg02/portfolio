@@ -9,6 +9,8 @@ const STOP = new Set(
 );
 
 const JOINS: Array<[RegExp, string]> = [
+  [/\bclaude code\b/g, "claudecode"],
+  [/\bapp[- ]?weft\b/g, "appweft"],
   [/\bnode\.js\b/g, "nodejs"],
   [/\bnext\.js\b/g, "nextjs"],
   [/\breact\.js\b/g, "react"],
@@ -102,8 +104,8 @@ const EXPAND: Record<string, string[]> = {
   organization: ["experience", "employer"],
   workplace: ["experience", "status"],
   job: ["experience", "role", "status"],
-  latest: ["experience", "status"],
-  recent: ["experience", "status"],
+  latest: ["experience", "status", "newest"],
+  recent: ["experience", "status", "newest"],
   open: ["status", "role"],
   look: ["status", "role"],
   opportunity: ["status", "role"],

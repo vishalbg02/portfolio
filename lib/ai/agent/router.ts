@@ -55,6 +55,7 @@ export type Routed = {
 };
 
 const PROJECTS: Array<[ProjectSlug, RegExp]> = [
+  ["app-weft", /\bapp ?weft\b|\bweft\b|\bmcp (server|project|bridge)\b/],
   ["golden-verdict", /\bgolden ?verdict\b|\bgv\b/],
   [
     "global-fire-harmonization",
