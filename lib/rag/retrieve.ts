@@ -32,6 +32,9 @@ const KEEP_TOP = 3;
 /** Raw-text check (stemming would turn "working" into "work", which also means "work experience"). */
 const STATUS_QUESTION =
   /\b(currently|current|presently|right now|now|today|working|works|employed|employer|workplace|available|availability|latest|most recent)\b/i;
+/** "What is his latest project?" asks about work he built, not about his current job. */
+const LATEST_WORK =
+  /\b(latest|newest|(?:most )?recent(?:ly)?)\b.*\b(projects?|builds?|built|shipped|side projects?)\b/i;
 const INTENT_WORDS = [
   "fit",
   "suitable",
@@ -133,7 +136,7 @@ export class Retriever {
    */
   private pinEntities<T extends { chunk: EmbeddedChunk; score: number }>(query: string, ranked: T[]): T[] {
     ranked = this.addIntentChunks(query, ranked);
-    const q = query.toLowerCase();
+    const q = query.toLowerCase().replace(/\bappweft\b/g, "app weft");
     const pinned = this.chunks.filter(
       (c) => c.id.startsWith("project-") && q.includes(c.title.split(" — ")[0]!.toLowerCase()),
     );
@@ -155,6 +158,16 @@ export class Retriever {
     ranked: T[],
   ): T[] {
     const words = new Set(tokenize(query));
+    if (LATEST_WORK.test(query)) {
+      const latest = this.chunks.find((c) => c.id === "latest-projects");
+      if (latest) {
+        const hit = ranked.find((r) => r.chunk.id === "latest-projects");
+        return [
+          hit ?? ({ chunk: latest, score: 0 } as T),
+          ...ranked.filter((r) => r.chunk.id !== "latest-projects"),
+        ];
+      }
+    }
     if (STATUS_QUESTION.test(query)) {
       const status = this.chunks.find((c) => c.id === "status");
       if (status) {

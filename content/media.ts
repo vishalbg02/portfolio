@@ -17,6 +17,7 @@ import type { ProjectSlug } from "@/lib/content/profile-schema";
  */
 const GV = "https://www.goldenverdict.com";
 const VT = "https://virtual-tour-opal.vercel.app";
+export const APP_WEFT = "https://vishalbg02.github.io/AppWeft";
 const PLAY = "https://play.google.com/store/apps/details?id=com.talnio.talnio";
 
 const browser = (
@@ -81,6 +82,37 @@ export const FIRE_SHOTS: Record<string, string> = {
 const fireSource = (id: string) => `${FIRE_REPO}/blob/main/docs/figures/screenshots/${FIRE_SHOTS[id]}`;
 
 const assets: MediaAsset[] = [
+  // ── App Weft (its public demo pages: sample data, no sign-in) ──
+  browser(
+    "app-weft",
+    "aw-dashboard-desktop",
+    `${APP_WEFT}/sample.html`,
+    "App Weft’s sample dashboard: a “Start a handoff” panel with Ask an agent, Image batch and Research buttons, four recent image files (a fox, a crab, a pear and a boat) and a list of recent jobs.",
+  ),
+  browser(
+    "app-weft",
+    "aw-bug-desktop",
+    `${APP_WEFT}/`,
+    "App Weft’s “Can you spot the extra $5?” demo: a Paper Club checkout with a $50 cart charged $55, the code cart > 50, and the note “2/3 pass · $50 is overcharged”.",
+  ),
+  browser(
+    "app-weft",
+    "aw-fix-desktop",
+    `${APP_WEFT}/`,
+    "The same Paper Club checkout after Apply fix: the $50 cart has free delivery, the code reads cart >= 50, and the note says “3/3 pass · All carts match the offer”.",
+  ),
+  browser(
+    "app-weft",
+    "aw-thread-desktop",
+    `${APP_WEFT}/sample.html`,
+    "A finished job in App Weft’s sample dashboard, “Review the new icons for the homepage”: Claude’s reply about the fox and crab images, with Continue thread and Ask ChatGPT Desktop buttons.",
+  ),
+  mobile(
+    "app-weft",
+    "aw-dashboard-mobile",
+    `${APP_WEFT}/sample.html`,
+    "App Weft’s sample dashboard on a phone: the “Start a handoff” panel and four recent image files.",
+  ),
   // ── Golden Verdict (public pages only) ──
   browser(
     "golden-verdict",

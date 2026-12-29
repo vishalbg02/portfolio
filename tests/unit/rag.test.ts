@@ -54,7 +54,7 @@ describe("corpus (built from the same sources as the site)", () => {
       expect(c.text.length, c.id).toBeGreaterThan(30);
       expect(c.text.length, `${c.id} is over ~450 tokens`).toBeLessThanOrEqual(MAX_CHUNK_CHARS + 200);
       expect(c.url, c.id).toMatch(
-        /^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|work#[a-z-]+|resume|now|recruiter|arcade)?$/,
+        /^\/(#[a-z-]+|work\/[a-z-]+(#[a-z-]+)?|work#[a-z-]+|work|resume|now|recruiter|arcade)?$/,
       );
     }
   });
@@ -182,6 +182,10 @@ describe("keyword retrieval ranking", () => {
     ["Does he know Flutter?", "skills-mobile"],
     ["What AWS certification does he have?", "certifications"],
     ["Which languages does he speak?", "personal"],
+    ["What is App Weft?", "project-app-weft"],
+    ["Tell me about AppWeft", "project-app-weft"],
+    ["Has he built an MCP server?", "project-app-weft"],
+    ["What is his latest project?", "latest-projects"],
     ["Tell me about LanSymphony", "project-lansymphony"],
     ["Tell me about the CHRIST University Virtual Tour", "project-virtual-tour"],
   ])("%s → includes %s in the top 3", (q, id) => {
@@ -191,6 +195,14 @@ describe("keyword retrieval ranking", () => {
   it("puts the named project's overview first", () => {
     expect(top("Tell me about Talnio")[0]).toBe("project-talnio");
     expect(top("How does Golden Verdict handle roles?")[0]).toBe("project-golden-verdict");
+  });
+
+  it("a question about his latest project leads with the newest projects, a question about his job does not", () => {
+    expect(top("What is his latest project?")[0]).toBe("latest-projects");
+    expect(top("What has he built most recently?")).toContain("latest-projects");
+    expect(top("What is his most recent job?")[0]).toBe("status");
+    const { text } = profileChunks().find((c) => c.id === "latest-projects")!;
+    expect(text.indexOf("App Weft")).toBeLessThan(text.indexOf("Global Fire"));
   });
 
   it("finds case-study depth for technical questions", () => {

@@ -10,14 +10,14 @@ const mca = profile.education[0];
 const ws = workStatus(profile);
 
 export const now = {
-  updatedAt: "2026-12-13",
+  updatedAt: "2026-12-29",
   // Shown only while a role is marked current in profile.ts (the Social Agent internship ended Mar 2026).
   working: ws.currentRole
     ? `${ws.currentRole.role} at ${ws.currentRole.company.split(",")[0]} (${ws.currentRole.period}).`
     : null,
   studying: mca ? `${mca.degree} at ${mca.school}, ${mca.period}.` : null,
   building:
-    "A visual overhaul of this portfolio: GRID, the assistant that answers only from this site and shows its sources, at the centre, a git-graph career timeline, a stack constellation and a calmer design.",
+    "App Weft, an open-source MCP server that lets Claude Code and Codex work on one shared thread. Version 0.4.4 is on npm and PyPI.",
   lookingFor: `${profile.status}. ${profile.workPreferences.locations}; ${profile.workPreferences.modes.join(", ").toLowerCase()} all fine. ${profile.workPreferences.startDate}.`,
   reading: null as string | null, // TODO(vishal): a book or paper you're reading
   learning: "Pushing through the MCA programme at CHRIST, one semester at a time.",

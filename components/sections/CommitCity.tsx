@@ -41,6 +41,7 @@ const STEP_YAW = 0.2;
 const STEP_PITCH = 0.07;
 
 const IDENTITY: Record<string, string> = {
+  "app-weft": "--id-app-weft",
   "golden-verdict": "--id-golden-verdict",
   "global-fire-harmonization": "--id-global-fire-harmonization",
   talnio: "--id-talnio",

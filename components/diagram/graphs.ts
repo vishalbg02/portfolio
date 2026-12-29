@@ -2,7 +2,7 @@ import type { ProjectSlug } from "@/lib/content/profile-schema";
 import type { ArchitectureGraph, GraphLayout } from "./types";
 
 /**
- * Architecture graphs for the four case studies.
+ * Architecture graphs for the case studies.
  * Node descriptions restate facts from content/profile.ts. The request flows follow the
  * walkthroughs in the project brief.
  * TODO(vishal): review the flows/labels marked "brief" below — they are simplified walkthroughs.
@@ -18,6 +18,64 @@ function row(ids: string[], y: number, x0: number, step: number) {
 function column(ids: string[], x: number, y0: number, step: number) {
   return Object.fromEntries(ids.map((id, i) => [id, { x, y: y0 + i * step }]));
 }
+
+const appWeftIds = ["client", "entry", "queue", "worker", "assistant", "project"];
+const appWeft: ArchitectureGraph = {
+  slug: "app-weft",
+  title: "App Weft handoff flow",
+  nodes: [
+    {
+      id: "client",
+      label: "Your client",
+      sub: "where you ask",
+      kind: "actor",
+      description: "Claude Code, Codex, a terminal or the browser dashboard. Any of them can start a job.",
+    },
+    {
+      id: "entry",
+      label: "App Weft",
+      sub: "MCP · CLI · web",
+      kind: "service",
+      description: "13 MCP tools, a command line and a local dashboard, all calling the same operations.",
+    },
+    {
+      id: "queue",
+      label: "Job queue",
+      sub: "SQLite",
+      kind: "store",
+      description:
+        "Keeps every request, reply and status for the project, so a job can be paused, resumed or read from another client.",
+    },
+    {
+      id: "worker",
+      label: "Worker",
+      sub: "Python",
+      kind: "service",
+      description:
+        "Runs the steps in order. It adds the thread's recent replies and stops if an attached file has changed.",
+    },
+    {
+      id: "assistant",
+      label: "Assistant",
+      sub: "Claude · Codex",
+      kind: "external",
+      description: "The installed Claude Code or Codex client, using the sign-in you already have.",
+    },
+    {
+      id: "project",
+      label: "Your project",
+      sub: "saved files",
+      kind: "store",
+      description: "Reports and images are saved under new names. Applying a code change stays with you.",
+    },
+  ],
+  edges: appWeftIds.slice(1).map((to, i) => ({ from: appWeftIds[i]!, to })),
+  flows: [{ id: "handoff", label: "One handoff", path: appWeftIds }],
+  layouts: {
+    desktop: { width: 900, height: 250, node: D_NODE, positions: row(appWeftIds, 66, 72, 151.2) },
+    mobile: { width: 340, height: 6 * 74 + 8, node: M_NODE, positions: column(appWeftIds, 170, 36, 74) },
+  },
+};
 
 const goldenVerdictIds = ["customer", "app", "auth", "db", "brevo", "admin"];
 const goldenVerdict: ArchitectureGraph = {
@@ -319,6 +377,7 @@ const fire: ArchitectureGraph = {
 };
 
 export const graphs: Record<ProjectSlug, ArchitectureGraph> = {
+  "app-weft": appWeft,
   "golden-verdict": goldenVerdict,
   "global-fire-harmonization": fire,
   talnio,

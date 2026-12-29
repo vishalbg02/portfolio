@@ -110,6 +110,31 @@ const data = {
 
   projects: [
     {
+      // Facts from the project's README, VERIFICATION.md and package pages (checked 2026-12-29).
+      slug: "app-weft",
+      name: "App Weft",
+      tagline: "A local MCP server that lets Claude Code and Codex work together",
+      type: "Personal · Open source · On npm and PyPI",
+      period: "Dec 2026",
+      badge: "Open source",
+      live: "https://vishalbg02.github.io/AppWeft/",
+      repo: "https://github.com/vishalbg02/AppWeft",
+      store: null,
+      stack: ["Python", "MCP", "SQLite", "Pydantic", "Playwright", "JavaScript"],
+      summary:
+        "Hands a task from one AI coding assistant to the other on one shared thread, and saves the results as files in your project. Runs locally on macOS and Windows.",
+      highlights: [
+        "The worked example: a $50 cart that should ship free is charged $55. Claude Code reads the offer, Codex finds a > where the rule needs >=, and Claude Code checks the fix at $49, $50 and $51.",
+        "One SQLite job queue behind a command line, a browser dashboard and 13 MCP tools, so a job can be paused, resumed or picked up from another client.",
+        "Uses the sign-ins you already have, with no separate account or API key; you choose the model and reasoning effort for each step.",
+        "Version 0.4.4 is published on npm, PyPI and the MCP Registry under Apache 2.0, with automated checks on Linux, macOS and Windows.",
+      ],
+      metrics: [
+        { label: "MCP tools", value: "13", ask: "From the README" },
+        { label: "Local tests, v0.4.4", value: "178 passed", ask: "From VERIFICATION.md" },
+      ],
+    },
+    {
       slug: "golden-verdict",
       name: "Golden Verdict",
       tagline: "Legal & tax compliance SaaS",
@@ -280,7 +305,7 @@ const data = {
       slug: "ksp-crimemind-ai",
       name: "KSP CrimeMind AI",
       tagline: "Ask a police FIR database questions in plain language",
-      context: "Datathon 2026 · in progress",
+      context: "Datathon 2026",
       period: "Jul 2026",
       badge: null,
       live: null,
@@ -371,7 +396,7 @@ const data = {
     ],
     mobile: ["Flutter", "Dart", "React Native", "Kotlin", "Android"],
     dataCloud: ["Firebase", "Firestore", "MySQL", "MongoDB", "AWS"],
-    ai: ["Generative AI APIs", "RAG fundamentals", "Function calling / API integration"],
+    ai: ["Generative AI APIs", "MCP servers", "RAG fundamentals", "Function calling / API integration"],
     // Named by Vishal (2026-10-05): what LanSymphony is built on. The encryption is Fernet (checked in its code, 2026-10-06).
     networking: ["Socket programming", "Multithreading", "Encryption (Fernet)"],
     tools: ["Git", "GitHub", "Maven", "Postman", "IntelliJ IDEA", "VS Code", "Vercel"],

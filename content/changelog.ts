@@ -2,6 +2,16 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const releases: Release[] = [
   {
+    version: "6.9",
+    date: "2026-12-29",
+    title: "App Weft",
+    notes: [
+      "A sixth case study: App Weft, a local MCP server that lets Claude Code and Codex work together, with its real screens and a live demo.",
+      "GRID knows App Weft and can say which projects are the most recent.",
+      "The résumé, the Now page and the stack are up to date, and the activity feed leaves out forks.",
+    ],
+  },
+  {
     version: "6.8",
     date: "2026-12-21",
     title: "Easy to reach",

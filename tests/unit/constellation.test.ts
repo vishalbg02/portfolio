@@ -18,7 +18,7 @@ const bodies: Body[] = [
 ];
 
 describe("stack constellation layout", () => {
-  for (const width of [960, 1100, 1168]) {
+  for (const width of [960, 1000, 1040, 1100, 1168]) {
     it(`places every skill and place inside a ${width} px canvas with no two labels overlapping`, () => {
       const height = canvasHeight(width);
       const at = settle(bodies, width, height);

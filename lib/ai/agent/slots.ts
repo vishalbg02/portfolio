@@ -46,7 +46,7 @@ const COMPANIES = [
   new RegExp(`\\bfrom\\s+(${ORG})(?!\\s+(?:at|of)\\s+[A-Z])`, "g"),
 ];
 const NOT_COMPANY =
-  /^(?:Vishal|Him|You|Us|Me|My|Our|Your|The|A|An|This|That|Talnio|Golden Verdict|LanSymphony|GRID|Spring Boot|Java|React)\b/;
+  /^(?:Vishal|Him|You|Us|Me|My|Our|Your|The|A|An|This|That|Talnio|App Weft|Golden Verdict|LanSymphony|GRID|Spring Boot|Java|React)\b/;
 
 const ROLES = [
   /\b[Rr]ole:\s*([^,.;\n]{2,60})/g,

@@ -12,6 +12,7 @@ const url = z.url({ protocol: /^https?$/ });
 const nonEmpty = z.string().trim().min(1);
 
 export const ProjectSlugSchema = z.enum([
+  "app-weft",
   "golden-verdict",
   "global-fire-harmonization",
   "talnio",
@@ -149,7 +150,7 @@ export const ProfileSchema = z
     }),
     education: z.array(EducationSchema).min(1),
     experience: z.array(ExperienceSchema).min(1),
-    projects: z.array(ProjectSchema).length(5),
+    projects: z.array(ProjectSchema).length(6),
     alsoBuilt: z.array(AlsoBuiltSchema),
     recognition: z.array(RecognitionSchema),
     leadership: z.array(nonEmpty),

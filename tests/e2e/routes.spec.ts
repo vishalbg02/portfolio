@@ -9,6 +9,7 @@ import { gotoReady } from "./helpers";
 const ROUTES = [
   "/",
   "/work",
+  "/work/app-weft",
   "/work/golden-verdict",
   "/work/talnio",
   "/work/lansymphony",

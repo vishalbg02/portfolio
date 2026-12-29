@@ -12,6 +12,7 @@ const WIDTHS = [360, 768, 1280, 1920];
 const ROUTES = [
   "/",
   "/work",
+  "/work/app-weft",
   "/work/golden-verdict",
   "/work/virtual-tour",
   "/resume",

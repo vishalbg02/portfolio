@@ -1,6 +1,7 @@
 /**
- * The ONLY place model IDs live. Gemini IDs verified 2026-10-03 against Google's models page
- * (https://ai.google.dev/gemini-api/docs/models): all three are stable (GA), not preview.
+ * The ONLY place model IDs live. Checked 2026-12-29 against Google's deprecations page
+ * (https://ai.google.dev/gemini-api/docs/deprecations): no shutdown date for the chat model; the embedding model shuts
+ * down on 2028-05-14. Neither Groq model is on Groq's list (https://console.groq.com/docs/deprecations).
  * Google retires models — re-check before launch and whenever the build starts failing.
  */
 export const MODELS = {
@@ -15,7 +16,7 @@ export const MODELS = {
   groqChat: "openai/gpt-oss-120b",
   groqChatSmall: "openai/gpt-oss-20b",
   groqMatch: "openai/gpt-oss-120b",
-  /** Text embeddings (stable). `gemini-embedding-2` is still preview. Groq has no embeddings: keyword search then. */
+  /** Text embeddings (stable). `gemini-embedding-2` is its successor: moving means re-embedding everything. Groq has no embeddings: keyword search then. */
   embedding: "gemini-embedding-001",
 } as const;
 

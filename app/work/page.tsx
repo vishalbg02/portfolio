@@ -13,7 +13,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Work",
   description:
-    "Everything Vishal B G has built: a legal SaaS, NASA fire data on one scale, a workforce app, an offline P2P communicator, a 360° campus tour, and hackathon builds.",
+    "Everything Vishal B G has built: an MCP server for AI coding assistants, a legal SaaS, NASA fire data on one scale, a workforce app, an offline P2P communicator, a 360° campus tour, and hackathon builds.",
   path: "/work",
 });
 

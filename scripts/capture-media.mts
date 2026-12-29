@@ -267,6 +267,45 @@ const virtualTour: Stills = {
     }),
 };
 
+/** App Weft's public demo pages. APPWEFT_BASE can point at a local build of them (`python3 demo/build.py` in its repo). */
+const AW = process.env.APPWEFT_BASE ?? "https://vishalbg02.github.io/AppWeft";
+const openShop = async (p: Page) => {
+  await open(p, `${AW}/index.html`);
+  await p.locator("#shop").evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY));
+  await p.waitForTimeout(900);
+};
+const appWeft: Stills = {
+  "aw-dashboard-desktop": (b) =>
+    withPage(b, DESKTOP, async (p) => {
+      await open(p, `${AW}/sample.html`);
+      return shot(p);
+    }),
+  "aw-bug-desktop": (b) =>
+    withPage(b, DESKTOP, async (p) => {
+      await openShop(p);
+      return shot(p);
+    }),
+  "aw-fix-desktop": (b) =>
+    withPage(b, DESKTOP, async (p) => {
+      await openShop(p);
+      await p.getByRole("button", { name: "Apply fix" }).click();
+      await p.waitForTimeout(900);
+      return shot(p);
+    }),
+  "aw-thread-desktop": (b) =>
+    withPage(b, DESKTOP, async (p) => {
+      await open(p, `${AW}/sample.html`);
+      await p.getByText("Review the new icons for the homepage").first().click();
+      await p.waitForTimeout(900);
+      return shot(p);
+    }),
+  "aw-dashboard-mobile": (b) =>
+    withPage(b, MOBILE, async (p) => {
+      await open(p, `${AW}/sample.html`);
+      return shot(p);
+    }),
+};
+
 /**
  * Records a 1440×900 session. `setup` (loading the page) runs first and is trimmed off the front, so the
  * clip starts on a finished page; `act` is the choreography that ends up in the clip.
@@ -464,6 +503,7 @@ async function main() {
     }
   };
 
+  await doStills("app-weft", appWeft);
   await doStills("golden-verdict", goldenVerdict);
   await doClips("golden-verdict");
   await doStills("virtual-tour", virtualTour);

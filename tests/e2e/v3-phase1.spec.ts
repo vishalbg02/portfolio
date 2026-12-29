@@ -9,6 +9,7 @@ import { gotoReady, settleAnimations } from "./helpers";
  * The media are real captures (public/media), the frames are drawn in code.
  */
 const SLUGS = [
+  "app-weft",
   "golden-verdict",
   "global-fire-harmonization",
   "talnio",
@@ -68,12 +69,16 @@ const dissolveGone = (page: Page) =>
 test.describe("pinned stage (desktop 1440)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("starts on Golden Verdict with its real capture in a browser frame, and every scene has its copy", async ({
+  test("starts on App Weft; Golden Verdict shows its real capture in a browser frame, and every scene has its copy", async ({
     page,
   }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await toBeat(page, 0, 0);
+    await expect(activeScene(page)).toHaveAttribute("data-project", "app-weft");
+    await expect(activeScene(page).locator(".beat[data-active] img")).toBeVisible();
+    await toBeat(page, 1, 0);
+    await dissolveGone(page);
     const scene = activeScene(page);
     await expect(scene).toHaveAttribute("data-project", "golden-verdict");
     await expect(scene.getByRole("heading", { level: 3, name: "Golden Verdict" })).toBeVisible();
@@ -92,6 +97,7 @@ test.describe("pinned stage (desktop 1440)", () => {
     await expect(img).toHaveAttribute("alt", /One platform for all your legal & tax compliance/);
     // every scene is in the DOM, in order, each labelled by its heading
     expect(await page.locator(".scene h3").allTextContents()).toEqual([
+      "App Weft",
       "Golden Verdict",
       "Global Fire Harmonization",
       "Talnio",
@@ -105,9 +111,9 @@ test.describe("pinned stage (desktop 1440)", () => {
   }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await toBeat(page, 0, 0);
+    await toBeat(page, 1, 0);
     await expect(activeScene(page).locator(".beat-list li[data-active]")).toHaveText(/The home page/);
-    await toBeat(page, 0, 2);
+    await toBeat(page, 1, 2);
     await expect(activeScene(page).locator(".beat-list li[data-active]")).toContainText("How it works");
     await expect(activeScene(page).locator(".beat-list li[data-active] button")).toHaveAttribute(
       "aria-current",
@@ -117,13 +123,13 @@ test.describe("pinned stage (desktop 1440)", () => {
     await expect(
       activeScene(page).getByText(/an illustration: the real dashboards are private/),
     ).toBeVisible();
-    await toBeat(page, 1, 0);
+    await toBeat(page, 2, 0);
     await expect(activeScene(page)).toHaveAttribute("data-project", "global-fire-harmonization", {
       timeout: 6000,
     });
     await dissolveGone(page);
     await expect(activeScene(page).locator(".beat[data-active] img")).toHaveAttribute("alt", /Indonesia/);
-    await toBeat(page, 2, 0);
+    await toBeat(page, 3, 0);
     await expect(activeScene(page)).toHaveAttribute("data-project", "talnio", { timeout: 6000 });
     await dissolveGone(page);
     await expect(activeScene(page).locator(".beat[data-active] img")).toHaveAttribute(
@@ -131,37 +137,37 @@ test.describe("pinned stage (desktop 1440)", () => {
       /attendance screen/,
     );
     // the squares overlay was a real element while it ran, and is removed afterwards
-    await toBeat(page, 3, 1);
+    await toBeat(page, 4, 1);
     await expect(activeScene(page)).toHaveAttribute("data-project", "lansymphony", { timeout: 6000 });
     await dissolveGone(page);
     await expect(activeScene(page).locator(".beat[data-active] svg[role='img']")).toBeVisible();
-    await toBeat(page, 4, 0);
+    await toBeat(page, 5, 0);
     await expect(activeScene(page)).toHaveAttribute("data-project", "virtual-tour", { timeout: 6000 });
   });
 
   test("the index: one square per project, current one marked, clicking one goes there", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await toBeat(page, 0, 0);
+    await toBeat(page, 1, 0);
     const index = page.getByRole("navigation", { name: "Projects" });
     await expect(index.getByRole("button", { name: /^0\d / })).toHaveCount(SLUGS.length);
     await expect(index.getByRole("button", { name: "Pause the screens" })).toBeVisible();
-    await expect(index.getByRole("button", { name: "01 Golden Verdict" })).toHaveAttribute(
+    await expect(index.getByRole("button", { name: "02 Golden Verdict" })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await index.getByRole("button", { name: "04 LanSymphony" }).click();
+    await index.getByRole("button", { name: "05 LanSymphony" }).click();
     await expect(activeScene(page)).toHaveAttribute("data-project", "lansymphony", { timeout: 8000 });
-    await expect(index.getByRole("button", { name: "04 LanSymphony" })).toHaveAttribute(
+    await expect(index.getByRole("button", { name: "05 LanSymphony" })).toHaveAttribute(
       "aria-current",
       "true",
     );
   });
 
-  test("keys with the stage focused: ↓/↑ scenes, ←/→ beats, 1–5 a scene", async ({ page }) => {
+  test("keys with the stage focused: ↓/↑ scenes, ←/→ beats, 1–6 a scene", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await toBeat(page, 0, 0);
+    await toBeat(page, 1, 0);
     await page.getByRole("group", { name: /Selected work/ }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(activeScene(page).locator(".beat-list li[data-active]")).toContainText("Read a service");
@@ -169,7 +175,7 @@ test.describe("pinned stage (desktop 1440)", () => {
     await expect(activeScene(page)).toHaveAttribute("data-project", "global-fire-harmonization", {
       timeout: 8000,
     });
-    await page.keyboard.press("5");
+    await page.keyboard.press("6");
     await expect(activeScene(page)).toHaveAttribute("data-project", "virtual-tour", { timeout: 8000 });
     await page.keyboard.press("ArrowUp");
     await expect(activeScene(page)).toHaveAttribute("data-project", "lansymphony", { timeout: 8000 });
@@ -178,7 +184,7 @@ test.describe("pinned stage (desktop 1440)", () => {
   test("beat captions are buttons: choosing one moves the stage to it", async ({ page }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await toBeat(page, 0, 0);
+    await toBeat(page, 1, 0);
     await activeScene(page)
       .getByRole("button", { name: /Track REQ/ })
       .click();
@@ -195,7 +201,7 @@ test.describe("pinned stage (desktop 1440)", () => {
   }) => {
     await mockStatus(page);
     await gotoReady(page, "/");
-    await toBeat(page, 0, 1);
+    await toBeat(page, 1, 1);
     const open = activeScene(page).getByRole("button", { name: /Open Golden Verdict screens full screen/ });
     await open.click();
     const dialog = page.getByRole("dialog", { name: /Golden Verdict/ });
@@ -224,10 +230,10 @@ test.describe("pinned stage (desktop 1440)", () => {
       r.fulfill({ contentType: "text/html", body: "<title>tour</title><h1>tour</h1>" }),
     );
     await gotoReady(page, "/");
-    await toBeat(page, 3, 0);
+    await toBeat(page, 4, 0);
     await page.waitForTimeout(500);
     expect(requested).toEqual([]);
-    await toBeat(page, 4, 0);
+    await toBeat(page, 5, 0);
     await expect(activeScene(page)).toHaveAttribute("data-project", "virtual-tour", { timeout: 8000 });
     const frame = activeScene(page).locator("iframe");
     await expect(frame).toHaveCount(1);
@@ -356,8 +362,8 @@ test.describe("story deck (phone 390)", () => {
     expect(w0.width / 390).toBeLessThan(0.95);
     expect((await cards.nth(1).boundingBox())!.x).toBeLessThan(390); // the next card peeks
     const first = cards.first();
-    await expect(first.getByRole("heading", { level: 3 })).toHaveText("Golden Verdict");
-    await expect(first.locator(".scene-hero video")).toBeVisible();
+    await expect(first.getByRole("heading", { level: 3 })).toHaveText("App Weft");
+    await expect(cards.nth(1).locator(".scene-hero video")).toBeVisible();
     await expect(first.locator(".scene-proof li:visible")).toHaveCount(2);
     await expect(first.getByRole("link", { name: /Case study/ })).toBeVisible();
     // the beats are the desktop's: hidden here
@@ -369,6 +375,7 @@ test.describe("story deck (phone 390)", () => {
     await mockStatus(page);
     await gotoReady(page, "/");
     await page.locator(".work-scenes").scrollIntoViewIfNeeded();
+    await page.getByRole("navigation", { name: "Projects" }).getByRole("button").nth(1).click();
     const gv = page.locator(".scene[data-project='golden-verdict'] video");
     await expect.poll(() => gv.evaluate((v: HTMLVideoElement) => !v.paused), { timeout: 8000 }).toBe(true);
     const toggle = page
@@ -385,11 +392,11 @@ test.describe("story deck (phone 390)", () => {
     await mockStatus(page);
     await gotoReady(page, "/");
     const dots = page.getByRole("navigation", { name: "Projects" }).getByRole("button");
-    await dots.nth(3).scrollIntoViewIfNeeded();
+    await dots.nth(4).scrollIntoViewIfNeeded();
     await expect(dots).toHaveCount(SLUGS.length);
     await expect(dots.first()).toHaveAttribute("aria-current", "true");
-    await dots.nth(3).click();
-    await expect(dots.nth(3)).toHaveAttribute("aria-current", "true", { timeout: 5000 });
+    await dots.nth(4).click();
+    await expect(dots.nth(4)).toHaveAttribute("aria-current", "true", { timeout: 5000 });
     await expect
       .poll(async () => {
         const box = (await page.locator(".scene[data-project='lansymphony']").boundingBox())!;

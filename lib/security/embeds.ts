@@ -5,6 +5,7 @@
  *
  * - CHRIST Virtual Tour: allows framing today. Pointer lock is for dragging the 360° view; pop-ups (escaping the
  *   sandbox) let its "Enter VR Tour" open SeekBeak in a new tab.
+ * - App Weft: its demo is a static GitHub Pages site with sample data, no sign-in and no model calls.
  * - Golden Verdict: sends `X-Frame-Options: DENY` today, so the page shows real captures and a link instead. Both its
  *   hosts are listed because the apex redirects to www (frame-src is checked on every redirect). See
  *   docs/EMBEDDING-GOLDEN-VERDICT.md for the one change on that site that would turn the live embed on.
@@ -12,6 +13,10 @@
 export type Embed = { origin: string; sandbox: string };
 
 export const EMBEDS = [
+  {
+    origin: "https://vishalbg02.github.io",
+    sandbox: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox",
+  },
   {
     origin: "https://virtual-tour-opal.vercel.app",
     // popups: "Enter VR Tour" opens SeekBeak (which cannot be framed) in a tab of its own, outside this sandbox

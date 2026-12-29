@@ -14,7 +14,7 @@ import { ResumeConfigSchema } from "@/lib/resume/config-schema";
  * Wording below is transcribed from your current résumé (Vishal_BG_Resume.pdf).
  */
 export const resumeConfig = ResumeConfigSchema.parse({
-  updatedAt: "2026-10-03",
+  updatedAt: "2026-12-29",
 
   header: {
     subtitle: "Full-Stack Developer | Java, Spring Boot, React, Next.js, Kotlin, SQL",
@@ -24,6 +24,15 @@ export const resumeConfig = ResumeConfigSchema.parse({
 
   projects: [
     {
+      slug: "app-weft",
+      title: "App Weft – MCP Server for Claude Code and Codex",
+      stack: "Python, MCP, SQLite",
+      date: "Dec 2026",
+      bullets: [
+        "Published an open-source MCP server (npm, PyPI) that lets two AI assistants review work on one thread: 13 tools, CLI, dashboard.",
+      ],
+    },
+    {
       slug: "lansymphony",
       title: "LanSymphony (ZeroConnect) – Offline P2P",
       stack: "Python, Sockets, Fernet",
@@ -32,19 +41,11 @@ export const resumeConfig = ResumeConfigSchema.parse({
         "Built a serverless P2P app (team of 2): video calls, voice, screen sharing, UDP peer discovery, Fernet-encrypted chat and files.",
       ],
     },
-    {
-      slug: "virtual-tour",
-      title: "Virtual Tour – Immersive 360-Degree Web Experience",
-      stack: "React.js, Three.js",
-      date: "Jan 2025",
-      bullets: [
-        "Developed a 360-degree virtual tour with interactive hotspots and multimedia, optimised for web and mobile.",
-      ],
-    },
   ],
 
   // Talnio (Social Agent internship) and Golden Verdict (freelance role) are described under Work Experience.
   omittedProjects: [
+    { slug: "virtual-tour", reason: "Made room for App Weft on the one-page résumé (2026-12-29)" },
     { slug: "talnio", reason: "Already covered under Work Experience" },
     { slug: "golden-verdict", reason: "Already covered under Work Experience (freelance role)" },
     {
@@ -70,7 +71,7 @@ export const resumeConfig = ResumeConfigSchema.parse({
     { label: "Databases & Cloud", items: ["MySQL", "Firebase", "Firestore", "MongoDB", "AWS"] },
     {
       label: "AI",
-      items: ["Generative AI APIs", "RAG fundamentals", "Function calling / API integration"],
+      items: ["Generative AI APIs", "MCP servers", "RAG fundamentals", "Function calling / API integration"],
     },
     { label: "Tools", items: ["Git", "GitHub", "Maven", "Postman", "IntelliJ IDEA", "VS Code", "Vercel"] },
     { label: "Spoken Languages", items: ["English", "Kannada", "Telugu"] },

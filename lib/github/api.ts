@@ -88,7 +88,7 @@ type Repo = {
 
 const firstLine = (s: string) => s.split("\n")[0]!.trim();
 
-/** Merges recent public push events with repo descriptions into a short "latest activity" list. */
+/** Merges recent public push events with repo descriptions into a short "latest activity" list. Forks are left out. */
 export function buildActivity(events: PushEvent[], repos: Repo[], limit = 5): ActivityItem[] {
   const byFullName = new Map(repos.map((r) => [r.full_name, r]));
   const items: ActivityItem[] = [];
@@ -97,6 +97,7 @@ export function buildActivity(events: PushEvent[], repos: Repo[], limit = 5): Ac
   for (const e of events) {
     if (e.type !== "PushEvent" || seen.has(e.repo.name)) continue;
     const repo = byFullName.get(e.repo.name);
+    if (repo?.fork) continue;
     const message = e.payload?.commits?.at(-1)?.message;
     seen.add(e.repo.name);
     items.push({
@@ -109,7 +110,7 @@ export function buildActivity(events: PushEvent[], repos: Repo[], limit = 5): Ac
   // Top up with recently pushed repos that had no event in the window.
   for (const r of repos) {
     if (items.length >= limit) break;
-    if (seen.has(r.full_name) || !r.pushed_at) continue;
+    if (r.fork || seen.has(r.full_name) || !r.pushed_at) continue;
     seen.add(r.full_name);
     items.push({ repo: r.name, url: r.html_url, text: r.description ?? "Updated", at: r.pushed_at });
   }
@@ -124,7 +125,7 @@ export async function fetchActivity(login: string, token?: string, init: Init = 
   if (token) headers.Authorization = `Bearer ${token}`;
   const [eventsRes, reposRes] = await Promise.all([
     fetch(`https://api.github.com/users/${login}/events/public?per_page=50`, { ...init, headers }),
-    fetch(`https://api.github.com/users/${login}/repos?sort=pushed&per_page=10&type=owner`, {
+    fetch(`https://api.github.com/users/${login}/repos?sort=pushed&per_page=50&type=owner`, {
       ...init,
       headers,
     }),

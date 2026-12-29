@@ -21,6 +21,31 @@ const ZEROCONNECT = {
 };
 
 export const snippets: Record<string, Snippet> = {
+  "aw-submit": {
+    id: "aw-submit",
+    title: "A retry never runs the same job twice",
+    lang: "python",
+    caption:
+      "A request key becomes the job's ID. Sending the same key again returns the first job; reusing the key for different work is refused.",
+    source: {
+      label: "AppWeft · appweft/bridge.py",
+      href: "https://github.com/vishalbg02/AppWeft/blob/main/appweft/bridge.py",
+    },
+    code: `def submit(self, tasks: list[Task], thread="", preset="", sample=False, key=""):
+    …
+    spec = json.dumps(
+        [[t.specification() for t in tasks], thread, preset, sample], sort_keys=True
+    )
+    signature = files.digest(spec.encode())
+    job_id = identifier() if not key else files.digest(key.encode())[:32]
+    with self.transaction() as db:
+        if db.execute("SELECT 1 FROM jobs WHERE id=?", (job_id,)).fetchone():
+            existing = self.load(db, job_id)
+            if existing["signature"] != signature:
+                raise ValueError("Request key already used for another job")
+            return existing
+    …`,
+  },
   "gf-combine": {
     id: "gf-combine",
     title: "Combining the satellites, honestly",

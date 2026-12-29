@@ -9,7 +9,12 @@ describe("Content-Security-Policy", () => {
 
   it("frame-src allows exactly the live sites in lib/security/embeds.ts, and nothing else", () => {
     const tour = new URL(profile.projects.find((p) => p.slug === "virtual-tour")!.live!).origin;
-    expect([...EMBED_ORIGINS]).toEqual([tour, "https://goldenverdict.com", "https://www.goldenverdict.com"]);
+    expect([...EMBED_ORIGINS]).toEqual([
+      "https://vishalbg02.github.io",
+      tour,
+      "https://goldenverdict.com",
+      "https://www.goldenverdict.com",
+    ]);
     const directive = prod.split("; ").find((d) => d.startsWith("frame-src"))!;
     expect(directive).toBe(`frame-src ${EMBED_ORIGINS.join(" ")}`);
     expect(prod).not.toMatch(/frame-src[^;]*\*/);

@@ -1,0 +1,66 @@
+---
+slug: app-weft
+description: Case study of App Weft, an open-source local MCP server that lets Claude Code and Codex work on one shared thread and save the results in your project.
+glance:
+  role: Personal project
+  platform: macOS and Windows (local)
+  status: Published (v0.4.4)
+todo:
+  - "TODO(vishal): the Why / Trade-off lines are taken from the project's README, build plan and code, not from your own notes. Reword them in your voice if you want to."
+---
+
+## The problem
+
+A second opinion from another AI assistant usually means copying the question, the files and the first answer from one chat into another. The context gets lost on the way, and so does the record of who said what.
+
+## What I built
+
+App Weft is a local MCP server that passes a task between Claude Code and Codex on one shared thread, and saves the results as files in your project.
+
+- **Three ways in, one queue.** A command line, a browser dashboard and 13 MCP tools share the same jobs, so work started in one can be picked up in another.
+- **A choice for every step.** Pick the assistant, the model and the reasoning effort for each request, and attach only the files it needs.
+- **Results you can keep.** Replies become reports or images in the project folder. App Weft refuses to overwrite a different file.
+
+The worked example is a paper shop. A $50 cart should ship free, but the checkout charges $55. Claude Code reads the offer, Codex finds a `>` where the rule needs `>=`, and Claude Code checks the fix at $49, $50 and $51.
+
+## Try it
+
+The project's site has the checkout bug to play with and a sample dashboard. Both use sample data, with no sign-in and no model calls.
+
+<Demo />
+
+## Key decisions
+
+<Decisions>
+  <Decision
+    title="Use the assistants you already have"
+    why="App Weft runs the installed Claude Code and Codex clients with their own sign-ins, so there is no separate account or API key to manage."
+    tradeoff="Each provider's plan limits still apply, and a two-way handoff needs both clients signed in."
+  />
+  <Decision
+    title="One saved queue behind every entry point"
+    why="Requests, replies and status live in SQLite, so a job can be paused, resumed or read from a different client."
+    tradeoff="The clients must point at the same project folder and data directory to see the same jobs."
+  />
+  <Decision
+    title="Assistants suggest, the developer applies"
+    why="The assistants return answers and files. Changing the code stays with the person who asked for the review."
+    tradeoff="It takes one more manual step than an agent that edits the code by itself."
+  />
+</Decisions>
+
+## Architecture
+
+One handoff, from the question to the saved file. Hover or focus a step for its job, or press **Run request**.
+
+<Architecture />
+
+## Code in the wild
+
+How a retried request avoids running twice: a real excerpt from the queue.
+
+<Snippet id="aw-submit" />
+
+## Outcome
+
+Version 0.4.4 is published on npm, PyPI and the MCP Registry under the Apache 2.0 licence. Its release notes record 178 passing local tests, and automated checks run on Linux, macOS and Windows. Two limits remain: the desktop downloads are not signed by a trusted publisher, and App Weft cannot take over an ordinary cloud chat.
